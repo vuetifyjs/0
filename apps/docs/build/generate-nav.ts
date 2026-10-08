@@ -87,7 +87,7 @@ const SUBCATEGORY_ORDER: Record<string, string[]> = {
   guide: ['essentials', 'fundamentals', 'features', 'integration', 'tooling'],
   components: ['primitives', 'providers', 'actions', 'disclosure', 'forms', 'data', 'semantic'],
   composables: ['foundation', 'registration', 'selection', 'forms', 'data', 'semantic', 'reactivity', 'system', 'plugins', 'transformers'],
-  systems: ['bulma', 'emerald', 'md1'],
+  systems: ['bootstrap', 'bulma', 'emerald', 'md1'],
 }
 
 // Subcategory names that title case gets wrong
