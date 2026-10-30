@@ -482,11 +482,18 @@
     background: var(--md1-list-selected, rgba(0, 0, 0, 0.07));
   }
 
-  /* The end column stacks the time over the row's select checkbox. */
+  /*
+   * The end column stacks the time over the row's select checkbox, and the
+   * caption top-aligns with the primary text 14 dp down — the two-line tile's
+   * own text top ((72 - 44) / 2), the geometry the list docs give edge content
+   * beside multi-line text — rather than floating at the centred stack's top.
+   */
   .md1-demo-inbox-meta {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
+    align-self: stretch;
+    padding-block-start: 14px;
   }
 
   .md1-demo-inbox-time {

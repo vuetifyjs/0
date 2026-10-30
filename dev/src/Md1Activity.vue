@@ -146,11 +146,17 @@
     color: var(--md1-text-disabled, rgba(0, 0, 0, 0.38));
   }
 
-  /* The end column stacks the timestamp over the row's star. */
+  /*
+   * The end column stacks the timestamp over the row's star; the caption
+   * top-aligns with the primary text 14 dp down, the two-line tile's own text
+   * top, like the inbox rows.
+   */
   .md1-demo-activity__meta {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
+    align-self: stretch;
+    padding-block-start: 14px;
   }
 
   .md1-demo-activity__time {
