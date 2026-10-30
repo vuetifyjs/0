@@ -324,10 +324,13 @@
     margin: var(--md1-spacing-1, 8px) var(--md1-keyline-margin, 16px) 0;
   }
 
-  /* The lone caption top-aligns with the primary text 14 dp down, like the inbox and activity rows. */
-  .md1-demo-profile__time {
-    align-self: flex-start;
+  /* The lone caption top-aligns with the primary text 14 dp down — the two-line tile's own text top — like the inbox and activity rows. */
+  .md1-demo-profile__panel .md1-list__action {
+    align-self: start;
     margin-block-start: 14px;
+  }
+
+  .md1-demo-profile__time {
     font-size: var(--md1-type-caption-size, 12px);
     color: var(--md1-text-secondary, rgba(0, 0, 0, 0.54));
   }
