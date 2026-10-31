@@ -210,6 +210,6 @@ Error text uses the Caption style at 12 sp, so check its contrast against the su
 
 [^list-recede]: Our call: the figure dims the list without a value; 38% is the disabled ink. The two-letter minimum is the example's.
 
-[^snackbar-timeout]: Vuetify 1.5.24, components/VSnackbar/VSnackbar.ts:22-24. The 6000 ms `timeout` default.
+[^snackbar-timeout]: Vuetify 1.5.24, components/VSnackbar/VSnackbar.ts:22-24. `timeout` defaults to 6000 ms.
 
 [^mode-indicator]: Our call: a browser has no status bar, and no briefcase glyph ships, so a lock in the app bar stands in.

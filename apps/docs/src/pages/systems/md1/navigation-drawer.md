@@ -225,11 +225,11 @@ The guidelines open the drawer from the menu icon and by an edge swipe, and clos
 
 [^avatar]: Our call: 64 dp reads as the account's picture rather than a list avatar.
 
-[^seam]: Vuetify 1.5.24, stylus/components/_navigation-drawer.styl:7-9,33-38. A 1 px border in the divider colour on the inner edge of a non-floating drawer.
+[^seam]: Vuetify 1.5.24, stylus/components/_navigation-drawer.styl:7-9,33-38. A non-floating drawer carries a 1 px border in the divider colour on its inner edge.
 
 [^mini]: Vuetify 1.5.24, components/VNavigationDrawer/VNavigationDrawer.ts:53-56. `miniVariantWidth` defaults to 80.
 
-[^dark]: Material Design 1, [Color](https://m1.material.io/style/color.html): "If your app has both light and dark themes, the text should be available in a contrasting color against each theme" and "To create contrast between elements, you can use lighter or darker tones of your primary color." The tone is the first one from the 500 toward the 50 that reaches the 4.5:1 floor on Grey 800 under the selected band; Vuetify 1.5 kept the 500, at about 1.5:1.
+[^dark]: Our call: the colour page asks for text that contrasts with each theme and allows lighter tones of the primary, but names none; the ink is the first tone from the 500 toward the 50 that reaches the 4.5:1 floor on Grey 800 under the selected band. Vuetify 1.5 kept the 500, at about 1.5:1.
 
 [^gap]: Our call: one step of the 8 dp grid; Vuetify 1.5's floating drawer only drops its seam and does not detach.
 

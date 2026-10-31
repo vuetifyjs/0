@@ -261,9 +261,9 @@ The rows present when the list mounts fade and lift in, top to bottom, each 20 m
 
 Swipe gestures (leave-behinds) are touch gestures the package does not ship. Expose the same action through a visible control in the action column instead. Reordering ships through `Md1List.Reorder`, but only from its handle: a long press on the tile does not pick the row up.
 
-[^dark]: Material Design 1, [Color](https://m1.material.io/style/color.html): "If your app has both light and dark themes, the text should be available in a contrasting color against each theme" and "To create contrast between elements, you can use lighter or darker tones of your primary color." The tone is the first one from the 500 toward the 50 that reaches the 4.5:1 floor on Grey 800 under the selected band; Vuetify 1.5 kept the 500, at about 1.5:1.
+[^dark]: Our call: the colour page asks for text that contrasts with each theme and allows lighter tones of the primary, but names none; the ink is the first tone from the 500 toward the 50 that reaches the 4.5:1 floor on Grey 800 under the selected band. Vuetify 1.5 kept the 500, at about 1.5:1.
 
-[^avatar]: Our call: Vuetify 1.5's stylesheet sets no avatar fill; Grey 400 under white follows its own list examples.
+[^avatar]: Our call: the page names no avatar colour and Vuetify 1.5's stylesheet sets no fill; Grey 400 under white follows Vuetify 1.5's list examples.
 
 [^dense-type]: Our call: the dense redline gives one text size.
 
@@ -271,13 +271,13 @@ Swipe gestures (leave-behinds) are touch gestures the package does not ship. Exp
 
 [^lift]: Our call: the page gives no picked-up row; the card's 8 dp borrows the elevation page's picked-up value.
 
-[^part]: Our call, on the motion page's authority: material "can push other material out of the way", and the lists page shows the drag in video only. The parting rows replace a drop-line marker — Material Design 1 draws no line.
+[^part]: Our call: the motion page says material "can push other material out of the way", and the lists page shows the drag in video only; the parting rows replace a drop-line marker — Material Design 1 draws no line.
 
-[^cancel]: Our call: the page shows no cancel. Escape and an outside release restore the order the drag began from, the platform drag-and-drop convention.
+[^cancel]: Our call: the page shows no cancel; Escape and an outside release restore the order the drag began from, the platform drag-and-drop convention.
 
 [^reorder-keys]: Our call: the notes ask for move-up and move-down actions on the handle; direct arrow moves skip a separate grab mode.
 
-[^scrim]: Material Design 1, [Navigation drawer](https://m1.material.io/patterns/navigation-drawer.html), the "List item selected" figures: `#E8E8E8` across the selected row on the `#FAFAFA` drawer, black at about 7%. The figures show the light theme only, so white 7% on dark is our call; the dark primary tone reads at 5.1:1 on it.
+[^scrim]: Our call: the navigation drawer page's "List item selected" figures show `#E8E8E8` on the `#FAFAFA` sheet, black at about 7%; the figures show the light theme only, so white 7% on dark is ours, and the dark primary tone reads at 5.1:1 on it.
 
 [^duration]: Our call: the lists: controls page gives no timing; the standard duration is the motion page's default for on-screen changes.
 

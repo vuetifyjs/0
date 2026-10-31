@@ -214,10 +214,10 @@ Never label an icon inside an interactive element. The element takes the name, `
 
 The icon is not focusable and has no keyboard behaviour. Its touch target, 48 dp around a 24 dp icon and 40 dp around a 20 dp one, belongs to the control that hosts it.
 
-[^icon-redraw]: Our call: parity with upstream Material Icons over period fidelity; the 3.0.2 strings stay in `spec/icons.md`.
+[^icon-redraw]: Our call: upstream parity wins over period fidelity; the 3.0.2 strings stay in `spec/icons.md`.
 
 [^icon-padding]: Our call: the page says 4 dp of padding around a 20 dp live area in a 24 dp trim, which only adds up as 2 dp per side.
 
 [^icon-dense-keylines]: Our call: the page draws no dense keylines, so the example scales the standard ones by 16/20.
 
-[^icon-dark-active]: Our call: the table's 70% is the dark secondary-text tier, so it is read as a transcription slip. Vuetify 1.5.24 also draws an active dark icon at 100% white (stylus/settings/_theme.styl:136).
+[^icon-dark-active]: Our call: the state table's 70% is the dark secondary-text tier, so the colour section's 100% wins; Vuetify 1.5.24 draws an active dark icon at 100% white (stylus/settings/_theme.styl:136).

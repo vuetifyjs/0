@@ -141,7 +141,7 @@ Do not rely on color or a dimmed row alone to say that something is unavailable 
 
 [^dark-active-icon]: Our call: the icons page's state table gives 70%, which is the dark secondary-text tier, so its colour section's 100% wins.
 
-[^snackbar-timeout]: Vuetify 1.5.24, components/VSnackbar/VSnackbar.ts:22-24. The 6000 ms `timeout` default.
+[^snackbar-timeout]: Vuetify 1.5.24, components/VSnackbar/VSnackbar.ts:22-24. `timeout` defaults to 6000 ms.
 
 [^download-ring]: Our call: the page shows the progress indicator without a size; matching the 24 dp glyph keeps the row still.
 

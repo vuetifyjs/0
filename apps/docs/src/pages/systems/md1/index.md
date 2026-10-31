@@ -320,6 +320,6 @@ What the edition does not do, and why, is listed in one place: the [known limita
 > [!NOTE]
 > Material Design 1 is in preview. Component APIs can change between minor versions. Prop tables on these pages are written by hand until generated API reference covers `@paper/*`.
 
-[^bridge-severities]: Vuetify 1.5.24, components/Vuetify/mixins/theme.ts:9-11. The info, success and warning defaults; the white ink on them is Vuetify's `text.theme`, stylus/settings/_theme.styl:25.
+[^bridge-severities]: Vuetify 1.5.24, components/Vuetify/mixins/theme.ts:9-11 and stylus/settings/_theme.styl:25. The info, success and warning colours are the defaults; the white ink on them is Vuetify's `text.theme`.
 
 [^icons-commit]: Our call: the pinned commit is a current master, so two glyphs redrawn after 2017 ship as redrawn; upstream parity wins over period fidelity.

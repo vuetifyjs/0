@@ -304,7 +304,7 @@ The 56 dp FAB exceeds the 48 dp minimum. The mini FAB and every speed dial actio
 
 [^phase-split]: Our call: the page says height leads width but gives no split; half and half keeps both phases readable.
 
-[^duration]: Our call: no transform duration on the page, so it takes the standard duration for on-screen changes.
+[^duration]: Our call: the page gives no transform duration; the standard duration is the motion page's default for on-screen changes.
 
 [^padding]: Our call: the page asks for enough padding without a number; this clears the FAB and its margins.
 
