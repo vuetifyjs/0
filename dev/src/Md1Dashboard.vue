@@ -499,8 +499,7 @@
   }
 
   /* A to-do row is no destination: mute the current-item paint a valued
-     (reorderable) tile takes on tap, leaving the drop line its primary ink.
-     The tap itself stays a package gap. */
+     (reorderable) tile takes on tap. The tap itself stays a package gap. */
   .md1-demo-todo .md1-list__item[data-selected] .md1-list__body,
   .md1-demo-todo .md1-list__item[data-selected] .md1-list__primary {
     color: inherit;
