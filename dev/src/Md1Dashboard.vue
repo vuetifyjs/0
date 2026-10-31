@@ -219,26 +219,28 @@
              page, secondary actions). A tile press can't be the toggle: the
              rows carry values for the reorder handle, and a valued tile press
              marks the row the list's current destination. -->
-        <Md1List.Item
-          v-for="todo in todos.all.value"
-          :key="todo.id"
-          :data-done="todo.done || undefined"
-          :value="todo.id"
-        >
-          <Md1List.Content>
-            <Md1List.Primary>{{ todo.text }}</Md1List.Primary>
-          </Md1List.Content>
+        <TransitionGroup move-class="md1-demo-slide">
+          <Md1List.Item
+            v-for="todo in todos.all.value"
+            :key="todo.id"
+            :data-done="todo.done || undefined"
+            :value="todo.id"
+          >
+            <Md1List.Content>
+              <Md1List.Primary>{{ todo.text }}</Md1List.Primary>
+            </Md1List.Content>
 
-          <Md1List.Action>
-            <Md1Checkbox
-              :aria-label="`Done: ${todo.text}`"
-              :model-value="todo.done"
-              @update:model-value="todos.toggle(todo.id)"
-            />
-          </Md1List.Action>
+            <Md1List.Action>
+              <Md1Checkbox
+                :aria-label="`Done: ${todo.text}`"
+                :model-value="todo.done"
+                @update:model-value="todos.toggle(todo.id)"
+              />
+            </Md1List.Action>
 
-          <Md1List.Reorder />
-        </Md1List.Item>
+            <Md1List.Reorder />
+          </Md1List.Item>
+        </TransitionGroup>
       </Md1List>
 
       <div class="md1-demo-add" @keydown.enter="onAdd">
@@ -463,6 +465,27 @@
     font-size: var(--md1-type-body-1-size, 14px);
     line-height: var(--md1-type-body-1-leading, 20px);
     color: var(--md1-text-secondary, rgba(0, 0, 0, 0.54));
+  }
+
+  /* Rows slide to their new seat on a reorder, pointer or arrow key alike
+     (motion: the 225 ms decelerate the list's own entrance uses). */
+  .md1-demo-todo .md1-demo-slide {
+    transition: transform var(--md1-duration-enter, 225ms) var(--md1-easing-decelerate, cubic-bezier(0, 0, 0.2, 1));
+  }
+
+  /* The lifted row answers to the pointer, not the slide. */
+  .md1-demo-todo .md1-demo-slide[data-dragging] {
+    transition: none;
+  }
+
+  body[data-reduced-motion='reduce'] .md1-demo-todo .md1-demo-slide {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body:not([data-reduced-motion='no-preference']) .md1-demo-todo .md1-demo-slide {
+      transition: none;
+    }
   }
 
   /* Two trailing targets, the box and the handle: each takes a column of its
