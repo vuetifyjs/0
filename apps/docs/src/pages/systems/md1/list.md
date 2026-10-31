@@ -88,7 +88,7 @@ The first child of every interactive tile is a [Md1Ripple](/systems/md1/ripple).
 
 A secondary action is a separate target, so `Md1List.Item` renders `Md1List.Action` beside the tile rather than inside it, where a switch or a checkbox would nest one control inside a button. The text column stops short of the action column either way. `Md1List.Reorder` takes the same column.
 
-Reordering composes two v0 primitives the first handle builds. [createSortable](/composables/data/create-sortable) holds the `v-model:order` array as tickets and performs each move; the new order is written back to the model. [useDragDrop](/composables/system/use-drag-drop) carries the pointer drag with its `PointerAdapter`: each handle registers as a draggable, the `ul` as a vertical drop zone, and the zone's drop slot becomes the item's `data-drop` line. The keyboard path is the handle's own, as in v0's [Kanban](/components/data/kanban): the drag-and-drop keyboard adapter nudges a point by pixels, where a list moves by whole rows. Each item carries `data-dragging` while it is lifted.
+Reordering composes two v0 primitives the first handle builds. [createSortable](/composables/data/create-sortable) holds the `v-model:order` array as tickets and performs each move; the new order is written back to the model. [useDragDrop](/composables/system/use-drag-drop) carries the pointer drag with its `PointerAdapter`: each handle registers as a draggable, the `ul` as a vertical drop zone, and each midpoint the pointer crosses writes the order at once, so the other rows part around the lifted one and the moving gap marks where it lands. Escape, or a release outside the list, restores the order the drag began from. The keyboard path is the handle's own, as in v0's [Kanban](/components/data/kanban): the drag-and-drop keyboard adapter nudges a point by pixels, where a list moves by whole rows. Each item carries `data-dragging` while it is lifted.
 
 ## Examples
 
@@ -151,7 +151,7 @@ Text in the column is secondary info, set in Caption at 12 sp and 54%. Keep the 
 
 The lists: controls page puts a reorder handle in the secondary column, a drag handle that "allows dragging the item to other locations within the list", usually in an editing mode. `Md1List.Reorder` is that handle. Bind the order of the rows to the root with `v-model:order`, render the items from the same array, and give each item the `value` it has there. A move writes the new array back, and Vue moves the row.
 
-Drag the handle with a mouse or a finger: the row lifts to 8 dp and follows the pointer, and a 2 dp line in the primary colour marks where it will land. The page shows the drag in video only; the lifted depth is the elevation page's picked-up card and the line is a decision.[^lift] From the keyboard, focus the handle and press Arrow Up or Arrow Down to move the row one place, or Home and End to send it to the top or the bottom.[^reorder-keys] Focus stays on the handle as the row moves, and a polite live region announces where it went: "Clair de lune moved to position 2 of 5".
+Drag the handle with a mouse or a finger: the row lifts to 8 dp[^lift] and follows the pointer, and the other rows part around it as it crosses their midpoints — each crossing writes the order back, so the moving gap marks where the row will land.[^part] Escape, or letting go outside the list, puts everything back where the drag found it.[^cancel] The package writes the order; the motion is the consumer's, as in this example's `TransitionGroup` move class on the standard 225 ms decelerate curve. From the keyboard, focus the handle and press Arrow Up or Arrow Down to move the row one place, or Home and End to send it to the top or the bottom.[^reorder-keys] Focus stays on the handle as the row moves, and a polite live region announces where it went: "Clair de lune moved to position 2 of 5". A pointer drag speaks once, at the release, and a cancelled drag announces the return.
 :::
 
 ::: ds-example
@@ -241,10 +241,11 @@ A list with `select="single"` or `"multiple"` follows the WAI-ARIA Listbox patte
 | Enter, Space on a group header | Opens or closes the group |
 | Arrow Up, Arrow Down on a reorder handle | Moves the row one place up or down and announces its new position |
 | Home, End on a reorder handle | Moves the row to the top or the bottom of the list |
+| Escape during a pointer drag | Cancels the drag and returns the row where it started |
 
 ### Naming
 
-A tile's accessible name is its text, primary then secondary. The avatar's image is decorative by default (`alt=""`), and icons and check marks are hidden from assistive technology. A control in `Md1List.Action` sits outside the tile, so it needs its own name, usually `aria-label` repeating the row's primary text. `Md1List.Reorder` names itself "Reorder" plus the row's primary text, describes its keys through `aria-describedby`, and lists them in `aria-keyshortcuts`; its moves are announced through a polite live region at the end of the list. All three strings go through the locale: `Md1.reorder` (`{item}`), `Md1.reorderHint` and `Md1.reordered` (`{item}`, `{position}`, `{size}`). Name a listbox with `aria-label` or `aria-labelledby` on the root.
+A tile's accessible name is its text, primary then secondary. The avatar's image is decorative by default (`alt=""`), and icons and check marks are hidden from assistive technology. A control in `Md1List.Action` sits outside the tile, so it needs its own name, usually `aria-label` repeating the row's primary text. `Md1List.Reorder` names itself "Reorder" plus the row's primary text, describes its keys through `aria-describedby`, and lists them in `aria-keyshortcuts`; its moves are announced through a polite live region at the end of the list. All four strings go through the locale: `Md1.reorder` (`{item}`), `Md1.reorderHint`, and `Md1.reordered` and `Md1.reorderCancelled` (both `{item}`, `{position}`, `{size}`). Name a listbox with `aria-label` or `aria-labelledby` on the root.
 
 ### Focus and states
 
@@ -268,7 +269,11 @@ Swipe gestures (leave-behinds) are touch gestures the package does not ship. Exp
 
 [^dense-prop]: Our call: the page says measurements may be condensed, not that they must be, so it is opt-in.
 
-[^lift]: Our call: the page gives no picked-up row and no drop marker; the card's 8 dp and a primary line borrow existing values.
+[^lift]: Our call: the page gives no picked-up row; the card's 8 dp borrows the elevation page's picked-up value.
+
+[^part]: Our call, on the motion page's authority: material "can push other material out of the way", and the lists page shows the drag in video only. The parting rows replace a drop-line marker — Material Design 1 draws no line.
+
+[^cancel]: Our call: the page shows no cancel. Escape and an outside release restore the order the drag began from, the platform drag-and-drop convention.
 
 [^reorder-keys]: Our call: the notes ask for move-up and move-down actions on the handle; direct arrow moves skip a separate grab mode.
 
