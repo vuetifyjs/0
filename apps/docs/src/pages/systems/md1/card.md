@@ -285,4 +285,4 @@ Media and avatar images are decorative by default (`alt=""`). Pass `alt` on `Md1
 
 [^region]: Our call: the page gives no height or focus rule; the example caps the thread at 280 px.
 
-[^alpha]: Our call: the selection page names the accent but no alpha; 30% keeps the card's content readable under it.
+[^alpha]: Our call: the selection page names the accent and states no opacity; 30% keeps the card's content readable under it.

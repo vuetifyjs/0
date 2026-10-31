@@ -195,6 +195,6 @@ The input is a `combobox` with `aria-expanded`, `aria-controls` pointing at the 
 | Backspace | In an empty input under `multiple`, moves to the last chip |
 | Delete, Backspace | On a focused chip, removes it |
 
-[^radius]: Vuetify 1.5.24, stylus/components/_menus.styl:21. The menu sheet's 2 px radius; the menus page states none.
+[^radius]: Vuetify 1.5.24, stylus/components/_menus.styl:21. The menu sheet has a 2 px radius; the menus page states none.
 
-[^highlight]: Vuetify 1.5.24, stylus/components/_lists.styl:20-23 and stylus/settings/_theme.styl:52,146. A highlighted tile takes `list-tile.hover`, black 4% or white 8%.
+[^highlight]: Vuetify 1.5.24, stylus/components/_lists.styl:20-23 and stylus/settings/_theme.styl:52,146. A highlighted tile takes `list-tile.hover`, black 4% in the light theme and white 8% in the dark.

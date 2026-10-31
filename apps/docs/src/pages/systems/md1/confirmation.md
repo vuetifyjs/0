@@ -92,6 +92,6 @@ Each row's delete button is an `Md1Button` icon in `Md1List.Action`, the end col
 
 A snackbar that leaves on a timer is hard to reach for someone moving slowly through the page, which is why it pauses while hovered or focused. Do not make Undo the only way to recover something important: deleted items should still be recoverable from a trash or history view when the action matters.
 
-[^snackbar-timeout]: Vuetify 1.5.24, components/VSnackbar/VSnackbar.ts:22-24. The 6000 ms `timeout` default.
+[^snackbar-timeout]: Vuetify 1.5.24, components/VSnackbar/VSnackbar.ts:22-24. `timeout` defaults to 6000 ms.
 
 [^snackbar-pause]: Our call: the snackbars page says nothing about pausing; the timer holds while the message has hover or focus.

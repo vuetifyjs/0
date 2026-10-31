@@ -204,7 +204,7 @@ Give every sheet a `Title`, or an `aria-label` on the root when it has no header
 
 The guidelines dismiss a sheet by swiping it down, tapping outside it, tapping the X or pressing Back. Swipe gestures are not shipped; tapping the scrim above a modal sheet, the X of the expanded sheet, and Escape are the paths, and every one of them is reachable without a pointer gesture.
 
-[^states]: Vuetify 1.5.24, stylus/settings/_theme.styl:52,146. `list-tile.hover` is black 4% and white 8%; the list tile has no focus fill.
+[^states]: Vuetify 1.5.24, stylus/settings/_theme.styl:52,146. `list-tile.hover` is black 4% in the light theme and white 8% in the dark; the list tile has no focus fill.
 
 [^caption]: Our call: Caption is the type style that fits the 16 dp label row.
 

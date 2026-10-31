@@ -194,7 +194,7 @@ The guidelines give a focused button a 12% overlay: 12% of the button's own ink 
 
 The 36 dp button answers to a 48 dp tall hit area, the minimum touch target of the metrics page, without taking that space in the layout. In a row, the 8 dp the guidelines put between buttons keeps the targets apart, because the hit area only extends vertically. Stacked buttons need 20 dp between them (8 dp between the 48 dp targets) or the areas overlap. The dense form extends its area further, and the footer and icon-only forms are 48 dp already.
 
-[^hover]: Vuetify 1.5.24, stylus/components/_buttons.styl:54,62-72. The 12% `currentColor` hover overlay on `.v-btn`, cleared under `(hover: none)`.
+[^hover]: Vuetify 1.5.24, stylus/components/_buttons.styl:54,62-72. `.v-btn` takes the 12% `currentColor` hover overlay, cleared under `(hover: none)`.
 
 [^dense]: Our call: the page makes the reduction optional, so it is a prop rather than a `(pointer: fine)` switch.
 
