@@ -183,21 +183,10 @@
     return mergeProps({ 'aria-disabled': disabled || undefined }, attrs)
   })
 
-  // Reorder: the row under a pointer drag follows it, and the row beside the drop slot draws the line.
+  // Reorder: the row under a pointer drag follows it; the others part around
+  // it as the order is written live, so the moving gap marks where it lands.
   const engine = toRef(() => list?.reordering.value)
   const dragged = toRef(() => !isUndefined(value) && !isUndefined(engine.value) && engine.value.dragging.value === value)
-
-  const drop = toRef(() => {
-    const indicator = engine.value?.indicator.value
-
-    if (!indicator || isUndefined(value)) return undefined
-
-    const at = engine.value!.index(value)
-
-    if (indicator.index === 0) return at === 0 ? 'before' : undefined
-
-    return at === indicator.index - 1 ? 'after' : undefined
-  })
 
   const motion = toRef(() => {
     if (dragged.value) return { transform: `translateY(${engine.value!.offset.value}px)` }
@@ -219,7 +208,6 @@
     class="md1-list__item"
     :data-disabled="disabled || undefined"
     :data-dragging="dragged || undefined"
-    :data-drop="drop"
     :data-enter="enter || undefined"
     :data-inset="inset || undefined"
     :data-lines="String(count)"

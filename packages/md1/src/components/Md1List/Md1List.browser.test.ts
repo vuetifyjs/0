@@ -1317,13 +1317,14 @@ describe('quList reorder', () => {
     expect(order.value[0]).toBe('Gymnopédie No. 1')
   })
 
-  it('should move a row by dragging its handle with the pointer, lifting it at 8 dp and marking the drop', async () => {
+  it('should part the rows around a pointer drag, writing the order live and lifting the row at 8 dp', async () => {
     const order = shallowRef([...SONGS])
     const host = playlist(order)
     await settle()
 
     const handle = handles(host)[0]!
     const start = handle.getBoundingClientRect()
+    const home = items(host)[0]!.getBoundingClientRect()
     const target = items(host)[2]!.getBoundingClientRect()
     const x = start.left + start.width / 2
     const y = start.top + start.height / 2
@@ -1336,12 +1337,19 @@ describe('quList reorder', () => {
     document.dispatchEvent(new PointerEvent('pointermove', { ...init, clientY: below }))
     await settle()
 
-    const lifted = items(host)[0]!
+    // The crossing already wrote the model: the rows part before any release.
+    expect(order.value).toEqual(['Gymnopédie No. 1', 'Arabesque No. 1', 'Clair de lune', 'Rêverie'])
 
+    const lifted = items(host)[2]!
+
+    expect(lifted.textContent).toContain('Clair de lune')
     expect(lifted.dataset.dragging).toBe('true')
     expect(getComputedStyle(lifted).transform).not.toBe('none')
     expect(getComputedStyle(lifted).boxShadow).toContain('rgba(0, 0, 0, 0.2) 0px 5px 5px -3px')
-    expect(items(host)[2]!.dataset.drop).toBe('after')
+    // The moving gap is the marker: no drop line draws, and the lifted row
+    // hangs under the pointer rather than snapping to its live slot.
+    expect(host.querySelector('[data-drop]')).toBeNull()
+    expect(Math.abs(lifted.getBoundingClientRect().top - (below - (y - home.top)))).toBeLessThanOrEqual(2)
 
     document.dispatchEvent(new PointerEvent('pointerup', { ...init, clientY: below }))
     await settle()
@@ -1349,6 +1357,63 @@ describe('quList reorder', () => {
     expect(order.value).toEqual(['Gymnopédie No. 1', 'Arabesque No. 1', 'Clair de lune', 'Rêverie'])
     expect(status(host)).toBe('Clair de lune moved to position 3 of 4')
     expect(items(host).some(el => Object.hasOwn(el.dataset, 'dragging'))).toBe(false)
+  })
+
+  it('should restore the order when Escape cancels the drag', async () => {
+    const order = shallowRef([...SONGS])
+    const host = playlist(order)
+    await settle()
+
+    const handle = handles(host)[0]!
+    const start = handle.getBoundingClientRect()
+    const target = items(host)[2]!.getBoundingClientRect()
+    const init = { bubbles: true, pointerId: 7, button: 0, clientX: start.left + start.width / 2 }
+    const below = target.top + target.height * 0.75
+
+    handle.dispatchEvent(new PointerEvent('pointerdown', { ...init, clientY: start.top + start.height / 2 }))
+    document.dispatchEvent(new PointerEvent('pointermove', { ...init, clientY: below }))
+    await settle()
+
+    expect(order.value).not.toEqual(SONGS)
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await settle()
+
+    expect(order.value).toEqual(SONGS)
+    expect(items(host).some(el => Object.hasOwn(el.dataset, 'dragging'))).toBe(false)
+    expect(status(host)).toBe('Clair de lune returned to position 1 of 4')
+
+    // The stale press releases into nothing: no move, no second sentence.
+    document.dispatchEvent(new PointerEvent('pointerup', { ...init, clientY: below }))
+    await settle()
+
+    expect(order.value).toEqual(SONGS)
+    expect(status(host)).toBe('Clair de lune returned to position 1 of 4')
+  })
+
+  it('should restore the order when the pointer releases outside the list', async () => {
+    const order = shallowRef([...SONGS])
+    const host = playlist(order)
+    await settle()
+
+    const handle = handles(host)[0]!
+    const start = handle.getBoundingClientRect()
+    const target = items(host)[2]!.getBoundingClientRect()
+    const init = { bubbles: true, pointerId: 7, button: 0, clientX: start.left + start.width / 2 }
+    const below = target.top + target.height * 0.75
+
+    handle.dispatchEvent(new PointerEvent('pointerdown', { ...init, clientY: start.top + start.height / 2 }))
+    document.dispatchEvent(new PointerEvent('pointermove', { ...init, clientY: below }))
+    await settle()
+
+    expect(order.value).not.toEqual(SONGS)
+
+    document.dispatchEvent(new PointerEvent('pointermove', { ...init, clientX: -200, clientY: below }))
+    document.dispatchEvent(new PointerEvent('pointerup', { ...init, clientX: -200, clientY: below }))
+    await settle()
+
+    expect(order.value).toEqual(SONGS)
+    expect(status(host)).toBe('Clair de lune returned to position 1 of 4')
   })
 
   it('should leave a disabled row in place', async () => {
