@@ -159,9 +159,9 @@ A snackbar does not take focus and does not block the page. Its action is a nati
 
 A snackbar times out, so it must never be the only route to something. Put the same action somewhere permanent: an undo in the toolbar, a retry in the list. Swipe to dismiss is not shipped; the timeout and the action cover dismissal.
 
-[^timeout]: Vuetify 1.5.24, components/VSnackbar/VSnackbar.ts:22-24. `timeout` defaults to 6000.
+[^timeout]: Vuetify 1.5.24, components/VSnackbar/VSnackbar.ts:22-24. `timeout` defaults to 6000 ms.
 
-[^pause]: Our call: the page is silent on pausing; WCAG 2.2.1 asks for it.
+[^pause]: Our call: the page says nothing about pausing; WCAG 2.2.1 asks for it.
 
 [^measure]: Our call: the page draws the 112 dp form but gives no trigger, so the 128 dp threshold is ours.
 

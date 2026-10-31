@@ -332,8 +332,8 @@ The dropdown's control is a `combobox` with `aria-expanded`, `aria-controls` poi
 
 [^five]: Our call: the page gives the text area no height; five Body 1 lines hold a short paragraph.
 
-[^align]: Vuetify 1.5.24, components/VMenu/mixins/menu-position.js:24-28. `calcLeftAuto` offsets the sheet so its text lines up with the activator's.
+[^align]: Vuetify 1.5.24, components/VMenu/mixins/menu-position.js:24-28. `calcLeftAuto` puts the sheet 16 px (`defaultOffset * 2`) before the activator so the tile text meets the field text.
 
 [^below]: Our call: the over-the-field rule is written for a chosen option, so an empty select keeps the anchored placement.
 
-[^highlight]: Vuetify 1.5.24, stylus/components/_lists.styl:20-23 and stylus/settings/_theme.styl:52,146. A highlighted tile takes `list-tile.hover`, black 4% or white 8%.
+[^highlight]: Vuetify 1.5.24, stylus/components/_lists.styl:20-23 and stylus/settings/_theme.styl:52,146. A highlighted tile takes `list-tile.hover`, black 4% in the light theme and white 8% in the dark.

@@ -121,4 +121,4 @@ The secondary ink clears the 4.5:1 floor of the guidelines' accessibility page o
 
 [^heading-level]: Our call: the page gives the subheader no semantics; level 2 is the ARIA default made explicit.
 
-[^dark]: Material Design 1, [Color](https://m1.material.io/style/color.html): "If your app has both light and dark themes, the text should be available in a contrasting color against each theme" and "To create contrast between elements, you can use lighter or darker tones of your primary color." The tone is the first one from the 500 toward the 50 that reaches the 4.5:1 floor on Grey 800 under the selected band; Vuetify 1.5 kept the 500, at about 1.5:1.
+[^dark]: Our call: the colour page asks for text that contrasts with each theme and allows lighter tones of the primary, but names none; the ink is the first tone from the 500 toward the 50 that reaches the 4.5:1 floor on Grey 800 under the selected band. Vuetify 1.5 kept the 500, at about 1.5:1.

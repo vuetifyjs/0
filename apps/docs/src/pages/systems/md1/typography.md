@@ -220,11 +220,11 @@ The page sets a contrast floor of 4.5:1 for text, with 7:1 preferred. The style 
 
 Sizes are in px, the web reading of sp. The page's reason for sp is that a platform can scale type for readers who need it. Browser zoom scales px; a reader's default font size setting does not, because the tokens are px rather than rem. Button labels are capitalised by `text-transform`, so screen readers announce the sentence-case source text rather than spelling out capitals. Set `lang` on every passage in another language: the dense and tall rules depend on it, and so does the voice a screen reader picks.
 
-[^tracking-v15]: Vuetify 1.5.24, stylus/settings/_variables.styl:99-100, 104. The `letter-spacing` of its Display 4, Display 3 and Title headings.
+[^tracking-v15]: Vuetify 1.5.24, stylus/settings/_variables.styl:99-100,104. Display 4, Display 3 and Title set these `letter-spacing` values.
 
-[^display-3-leading]: Vuetify 1.5.24, stylus/settings/_variables.styl:100. The 1.35 `line-height` on Display 3.
+[^display-3-leading]: Vuetify 1.5.24, stylus/settings/_variables.styl:100. Display 3 sets a 1.35 `line-height`.
 
-[^single-line]: Vuetify 1.5.24, stylus/settings/_variables.styl:99, 104. `line-height: 1` on Display 4 and Title; Caption, Button and Menu follow it by our call, as Vuetify sets no leading on them.
+[^single-line]: Vuetify 1.5.24, stylus/settings/_variables.styl:99,104. Display 4 and Title set `line-height: 1`; Caption, Button and Menu follow it by our call, as Vuetify sets no leading on them.
 
 [^tracking-unit]: Our call: the page prints no unit, and Adobe's 1/1000 em is the unit its numbers fit.
 

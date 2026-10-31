@@ -190,7 +190,7 @@ The root is a `<form role="search">`, a search landmark named by `placeholder`. 
 
 The field draws no focus ring: the caret in the accent colour and the up arrow mark focus inside the box. Pointer presses on the nav, clear and voice actions keep the caret in the field. Releasing the bar, by the up arrow or a submit, moves focus out, the web counterpart of the pattern dismissing the on-screen keyboard.
 
-[^height]: Vuetify 1.5.24, stylus/components/_text-fields.styl:318-319. The solo field's 48 px minimum height, the same value.
+[^height]: Vuetify 1.5.24, stylus/components/_text-fields.styl:318-319. The solo field's minimum height is the same 48 px.
 
 [^open]: Our call: the elevation page gives no open state for the bar.
 
