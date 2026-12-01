@@ -81,7 +81,7 @@
     "vitest": "catalog:",
     "vue-tsc": "catalog:"
   },
-  "packageManager": "pnpm@12.14.0",
+  "packageManager": "pnpm@12.25.1",
   "engines": {
     "node": ">=26"
   },
