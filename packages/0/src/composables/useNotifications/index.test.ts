@@ -1053,6 +1053,10 @@ describe('createNotifications', () => {
     })
 
     describe('persist/restore', () => {
+      // Expired snoozes are dropped on restore and on the next persist write.
+      // A fixed calendar date fails the day it passes; keep this one ahead of now.
+      const until = new Date(Date.now() + 86_400_000)
+
       it('should not create notifications from storage', () => {
         const app = createApp({ render: () => null })
         app.use(createStoragePlugin({ adapter: new MemoryStorageAdapter() }))
@@ -1070,13 +1074,12 @@ describe('createNotifications', () => {
       })
 
       it('should merge saved state onto a notification registered after restore', () => {
-        const until = '2026-12-01T00:00:00.000Z'
         const readAt = '2026-01-01T00:00:00.000Z'
         const app = createApp({ render: () => null })
         app.use(createStoragePlugin({ adapter: new MemoryStorageAdapter() }))
 
         app.runWithContext(() => {
-          useStorage().set('notifications', { banner: { readAt, snoozedUntil: until } })
+          useStorage().set('notifications', { banner: { readAt, snoozedUntil: until.toISOString() } })
         })
 
         app.use(createNotificationsPlugin({ persist: true }))
@@ -1086,7 +1089,7 @@ describe('createNotifications', () => {
 
         expect(ticket.subject).toBe('Hello')
         expect(ticket.readAt?.toISOString()).toBe(readAt)
-        expect(ticket.snoozedUntil?.toISOString()).toBe(until)
+        expect(ticket.snoozedUntil?.toISOString()).toBe(until.toISOString())
       })
 
       it('should persist only interaction state, never content', async () => {
@@ -1094,8 +1097,6 @@ describe('createNotifications', () => {
         app.use(createStoragePlugin({ adapter: new MemoryStorageAdapter() }))
         app.use(createNotificationsPlugin({ persist: true }))
         app.mount(document.createElement('div'))
-
-        const until = new Date('2026-12-01T00:00:00.000Z')
 
         app.runWithContext(() => {
           const context = useNotifications()
@@ -1185,7 +1186,7 @@ describe('createNotifications', () => {
         app.use(createStoragePlugin({ adapter: new MemoryStorageAdapter() }))
 
         app.runWithContext(() => {
-          useStorage().set('notifications', [{ id: 'banner', subject: 'Old', snoozedUntil: '2026-12-01T00:00:00.000Z' }])
+          useStorage().set('notifications', [{ id: 'banner', subject: 'Old', snoozedUntil: until.toISOString() }])
         })
 
         app.use(createNotificationsPlugin({ persist: true }))
@@ -1217,7 +1218,6 @@ describe('createNotifications', () => {
       })
 
       it('should merge saved state onto a notification registered by an adapter', () => {
-        const until = '2026-12-01T00:00:00.000Z'
         const adapter = {
           setup: (ctx: { register: (input: { id: string, subject: string }) => unknown }) => {
             ctx.register({ id: 'banner', subject: 'from-adapter' })
@@ -1228,7 +1228,7 @@ describe('createNotifications', () => {
         app.use(createStoragePlugin({ adapter: new MemoryStorageAdapter() }))
 
         app.runWithContext(() => {
-          useStorage().set('notifications', { banner: { snoozedUntil: until } })
+          useStorage().set('notifications', { banner: { snoozedUntil: until.toISOString() } })
         })
 
         app.use(createNotificationsPlugin({ persist: true, adapter }))
@@ -1238,7 +1238,7 @@ describe('createNotifications', () => {
 
         // Content comes from the adapter; only interaction state is restored.
         expect(ticket?.subject).toBe('from-adapter')
-        expect(ticket?.snoozedUntil?.toISOString()).toBe(until)
+        expect(ticket?.snoozedUntil?.toISOString()).toBe(until.toISOString())
       })
 
       it('should not restore when persist is off', () => {

@@ -86,7 +86,14 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: pnpm exec playwright install chromium
       - name: Install Playwright system dependencies
-        run: pnpm exec playwright install-deps chromium
+        # apt mirrors time out on the font debs often enough to red the job.
+        run: |
+          for attempt in 1 2 3; do
+            pnpm exec playwright install-deps chromium && exit 0
+            echo "playwright install-deps failed (attempt ${attempt}/3)"
+            sleep 15
+          done
+          exit 1
       # Uploaded under the `browser` flag so Codecov merges it with the unit
       # flag. Scoping this job to component .vue threw away every .ts line a
       # *.browser.test.ts was the only test to exercise, which is what forced
@@ -135,7 +142,14 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: pnpm exec playwright install chromium
       - name: Install Playwright system dependencies
-        run: pnpm exec playwright install-deps chromium
+        # apt mirrors time out on the font debs often enough to red the job.
+        run: |
+          for attempt in 1 2 3; do
+            pnpm exec playwright install-deps chromium && exit 0
+            echo "playwright install-deps failed (attempt ${attempt}/3)"
+            sleep 15
+          done
+          exit 1
       # --reporter=verbose because the default reporter swallows console output
       # from browser tests, and the report the sweep prints is the deliverable.
       - name: Run accessibility sweep
