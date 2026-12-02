@@ -134,9 +134,10 @@
       "description": "Gregorian month grid with single and range selection. Days outside min and max are disabled, and a list or a predicate can disable individual days."
     },
     "createDatePicker": {
-      "level": "draft",
+      "level": "preview",
+      "since": null,
       "category": "forms",
-      "description": "Picker chrome around a month grid: popover, text field, and preset ranges. The grid itself is createCalendar."
+      "description": "Picker chrome around a month grid: a text field, open state, and named presets. The grid itself is createCalendar."
     },
     "createTimePicker": {
       "level": "preview",
@@ -567,12 +568,16 @@
       "description": "Headless text input with integrated validation and automatic form registration."
     },
     "DatePicker": {
-      "level": "draft",
-      "category": "forms"
+      "level": "preview",
+      "since": null,
+      "category": "forms",
+      "description": "Headless month grid for choosing one day. The value is a YYYY-MM-DD string."
     },
     "DateRangePicker": {
-      "level": "draft",
-      "category": "forms"
+      "level": "preview",
+      "since": null,
+      "category": "forms",
+      "description": "Headless month grid for choosing a start and an end. The value is { start, end }."
     },
     "NumberField": {
       "level": "preview",

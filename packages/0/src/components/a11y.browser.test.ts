@@ -14,6 +14,8 @@ import CollapsibleFixture from './fixtures/Collapsible.vue'
 import ComboboxFixture from './fixtures/Combobox.vue'
 import DataGridFixture from './fixtures/DataGrid.vue'
 import DataTableFixture from './fixtures/DataTable.vue'
+import DatePickerFixture from './fixtures/DatePicker.vue'
+import DateRangePickerFixture from './fixtures/DateRangePicker.vue'
 import AlertDialogDegenerate from './fixtures/degenerate/AlertDialog.vue'
 import AvatarDegenerate from './fixtures/degenerate/Avatar.vue'
 import ButtonDegenerate from './fixtures/degenerate/Button.vue'
@@ -139,6 +141,8 @@ const FIXTURES = {
   Combobox: ComboboxFixture,
   DataGrid: DataGridFixture,
   DataTable: DataTableFixture,
+  DatePicker: DatePickerFixture,
+  DateRangePicker: DateRangePickerFixture,
   Dialog: DialogFixture,
   ExpansionPanel: ExpansionPanelFixture,
   Form: FormFixture,
