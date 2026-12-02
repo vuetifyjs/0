@@ -199,6 +199,20 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/components/forms/date-picker': RouteRecordInfo<
+      '/components/forms/date-picker',
+      '/components/forms/date-picker',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/components/forms/date-range-picker': RouteRecordInfo<
+      '/components/forms/date-range-picker',
+      '/components/forms/date-range-picker',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/components/forms/form': RouteRecordInfo<
       '/components/forms/form',
       '/components/forms/form',
@@ -482,6 +496,13 @@ declare module 'vue-router/auto-routes' {
     '/composables/forms/create-combobox': RouteRecordInfo<
       '/composables/forms/create-combobox',
       '/composables/forms/create-combobox',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/composables/forms/create-date-picker': RouteRecordInfo<
+      '/composables/forms/create-date-picker',
+      '/composables/forms/create-date-picker',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -1207,6 +1228,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/introduction/nightly-builds': RouteRecordInfo<
+      '/introduction/nightly-builds',
+      '/introduction/nightly-builds',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/introduction/security': RouteRecordInfo<
       '/introduction/security',
       '/introduction/security',
@@ -1839,6 +1867,22 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/pages/components/forms/date-picker.md': {
+      routes:
+        | '/components/forms/date-picker'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/components/forms/date-range-picker.md': {
+      routes:
+        | '/components/forms/date-range-picker'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/pages/components/forms/form.md': {
       routes:
         | '/components/forms/form'
@@ -2162,6 +2206,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/composables/forms/create-combobox.md': {
       routes:
         | '/composables/forms/create-combobox'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/composables/forms/create-date-picker.md': {
+      routes:
+        | '/composables/forms/create-date-picker'
       views:
         | never
       pathParamNames:
@@ -2986,6 +3038,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/introduction/license.md': {
       routes:
         | '/introduction/license'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/introduction/nightly-builds.md': {
+      routes:
+        | '/introduction/nightly-builds'
       views:
         | never
       pathParamNames:

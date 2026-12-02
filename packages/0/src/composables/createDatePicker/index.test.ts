@@ -1,0 +1,337 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+// Composables
+import { provideContext } from '#v0/composables/createContext'
+
+// Adapters
+import { V0PlainDateAdapter } from '#v0/composables/useDate/adapters/plain'
+
+import { createDatePicker } from './index'
+
+// Utilities
+import { isString } from '#v0/utilities'
+import { mount } from '@vue/test-utils'
+import { computed, defineComponent, effectScope, nextTick, shallowRef, watchEffect } from 'vue'
+
+// Types
+import type { CalendarValue } from '#v0/composables/createCalendar'
+import type { DatePickerContext, DatePickerOptions } from './index'
+
+describe('createDatePicker', () => {
+  let stop: (() => void) | undefined
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 7, 4, 12, 0, 0))
+  })
+
+  afterEach(() => {
+    stop?.()
+    stop = undefined
+    vi.useRealTimers()
+  })
+
+  function setup (options: DatePickerOptions = {}) {
+    stop?.()
+
+    let picker!: DatePickerContext
+    const scope = effectScope()
+
+    scope.run(() => {
+      picker = createDatePicker(options)
+    })
+
+    stop = () => scope.stop()
+
+    return picker
+  }
+
+  it('should commit a typed day', async () => {
+    const picker = setup({ month: '2026-08' })
+
+    picker.edit('2026-08-12')
+
+    expect(picker.commit()).toBe(true)
+    await nextTick()
+    expect(picker.value.value).toBe('2026-08-12')
+    expect(picker.text.value).toBe('2026-08-12')
+  })
+
+  it('should refuse a day the grid would refuse', () => {
+    const picker = setup({ month: '2026-08', days: ['2026-08-12'] })
+
+    picker.edit('2026-02-31')
+    expect(picker.commit()).toBe(false)
+    expect(picker.value.value).toBeUndefined()
+    expect(picker.input.errors.value).toContain('Invalid date')
+
+    picker.edit('2026-08-12')
+    expect(picker.commit()).toBe(false)
+    expect(picker.value.value).toBeUndefined()
+  })
+
+  it('should clear on an empty commit', async () => {
+    const value = shallowRef<CalendarValue>('2026-08-12')
+    const picker = setup({ value, month: '2026-08' })
+
+    expect(picker.value.value).toBe('2026-08-12')
+    picker.edit('')
+    expect(picker.commit()).toBe(true)
+    await nextTick()
+    expect(value.value).toBeUndefined()
+    expect(picker.text.value).toBe('')
+  })
+
+  it('should keep a mandatory day on an empty commit', async () => {
+    const value = shallowRef<CalendarValue>('2026-08-12')
+    const picker = setup({ value, month: '2026-08', mandatory: true })
+
+    picker.edit('')
+    expect(picker.commit()).toBe(false)
+    await nextTick()
+    expect(value.value).toBe('2026-08-12')
+  })
+
+  it('should commit a range string and swap reversed ends', async () => {
+    const picker = setup({ mode: 'range', month: '2026-08' })
+
+    picker.edit('2026-08-10/2026-08-02')
+    expect(picker.commit()).toBe(true)
+    await nextTick()
+    expect(picker.value.value).toEqual({ start: '2026-08-02', end: '2026-08-10' })
+    expect(picker.text.value).toBe('2026-08-02/2026-08-10')
+  })
+
+  it('should apply a preset that spans months', async () => {
+    const picker = setup({ mode: 'range', month: '2026-08' })
+
+    expect(picker.apply('last-7')).toBe(true)
+    await nextTick()
+    expect(picker.value.value).toEqual({ start: '2026-07-29', end: '2026-08-04' })
+    expect(picker.anchor.value).toBe('2026-07')
+  })
+
+  it('should not open while disabled', () => {
+    const picker = setup({ disabled: true, month: '2026-08' })
+
+    picker.show()
+    expect(picker.open.value).toBe(false)
+    picker.toggle()
+    expect(picker.open.value).toBe(false)
+    picker.select('2026-08-12')
+    expect(picker.value.value).toBeUndefined()
+  })
+
+  it('should offer no presets when presets is false', () => {
+    const picker = setup({ presets: false, month: '2026-08' })
+
+    expect(picker.presets.value).toEqual([])
+    expect(picker.apply('today')).toBe(false)
+  })
+
+  it('should swap range ends from edge', async () => {
+    const picker = setup({ mode: 'range', month: '2026-08' })
+
+    picker.edit('2026-08-10/2026-08-20')
+    expect(picker.commit()).toBe(true)
+    await nextTick()
+    expect(picker.edge('start', '2026-08-28')).toBe(true)
+    await nextTick()
+    expect(picker.value.value).toEqual({ start: '2026-08-20', end: '2026-08-28' })
+    expect(picker.edge('end', 'nope')).toBe(false)
+  })
+
+  it('should clear one side and keep the other', async () => {
+    const value = shallowRef<CalendarValue>({ start: '2026-08-02', end: '2026-08-10' })
+    const picker = setup({ mode: 'range', value, month: '2026-08' })
+
+    expect(picker.edge('end', '')).toBe(true)
+    await nextTick()
+    expect(value.value).toEqual({ start: '2026-08-02' })
+    expect(picker.text.value).toBe('2026-08-02/')
+    expect(picker.input.isValid.value).not.toBe(false)
+
+    expect(picker.edge('start', '   ')).toBe(true)
+    await nextTick()
+    expect(value.value).toEqual({})
+    expect(picker.text.value).toBe('')
+    expect(picker.input.errors.value).not.toContain('Invalid date')
+  })
+
+  it('should keep a lone end when the start is cleared', async () => {
+    const value = shallowRef<CalendarValue>({ start: '2026-08-02', end: '2026-08-10' })
+    const picker = setup({ mode: 'range', value, month: '2026-08' })
+
+    expect(picker.edge('start', '')).toBe(true)
+    await nextTick()
+    expect(value.value).toEqual({ end: '2026-08-10' })
+    expect(picker.text.value).toBe('/2026-08-10')
+    expect(picker.month.value.weeks.flat().some(cell => cell.iso === '2026-08-10' && cell.selected)).toBe(true)
+  })
+
+  it('should not mark an empty side invalid', () => {
+    const picker = setup({ mode: 'range', month: '2026-08' })
+
+    expect(picker.edge('start', '')).toBe(true)
+    expect(picker.text.value).toBe('')
+    expect(picker.input.errors.value).not.toContain('Invalid date')
+  })
+
+  it('should keep a mandatory range when its last side is cleared', async () => {
+    const value = shallowRef<CalendarValue>({ start: '2026-08-02' })
+    const picker = setup({ mode: 'range', value, mandatory: true, month: '2026-08' })
+
+    expect(picker.edge('start', '')).toBe(false)
+    await nextTick()
+    expect(value.value).toEqual({ start: '2026-08-02' })
+    expect(picker.input.isValid.value).toBe(false)
+  })
+
+  it('should refuse edge in single mode', () => {
+    const picker = setup({ month: '2026-08' })
+
+    expect(picker.edge('start', '2026-08-12')).toBe(false)
+    expect(picker.value.value).toBeUndefined()
+  })
+
+  it('should close when a selection becomes complete', async () => {
+    const open = shallowRef(true)
+    const picker = setup({ open, month: '2026-08' })
+
+    await nextTick()
+    expect(open.value).toBe(true)
+    picker.edit('2026-08-12')
+    expect(picker.commit()).toBe(true)
+    await nextTick()
+    expect(open.value).toBe(false)
+  })
+
+  it('should not close on the value it was created with', async () => {
+    const open = shallowRef(true)
+    const value = shallowRef<CalendarValue>('2026-08-04')
+    const picker = setup({ open, value, month: '2026-08' })
+
+    await nextTick()
+    expect(open.value).toBe(true)
+    expect(picker.value.value).toBe('2026-08-04')
+  })
+
+  it('should not close when a range is still open', async () => {
+    const open = shallowRef(true)
+    const picker = setup({ open, mode: 'range', month: '2026-08' })
+
+    picker.edit('2026-08-10/')
+    expect(picker.commit()).toBe(true)
+    await nextTick()
+    expect(picker.value.value).toEqual({ start: '2026-08-10' })
+    expect(open.value).toBe(true)
+    picker.edit('2026-08-10/2026-08-12')
+    expect(picker.commit()).toBe(true)
+    await nextTick()
+    expect(open.value).toBe(false)
+  })
+
+  it('should not commit while readonly', () => {
+    const picker = setup({ readonly: true, month: '2026-08' })
+
+    picker.show()
+    expect(picker.open.value).toBe(true)
+    picker.edit('2026-08-12')
+    expect(picker.commit()).toBe(false)
+    expect(picker.value.value).toBeUndefined()
+    expect(picker.apply('today')).toBe(false)
+  })
+
+  it('should keep a typed day that is already selected', async () => {
+    const value = shallowRef<CalendarValue>('2026-08-12')
+    const picker = setup({ value, month: '2026-08' })
+
+    picker.edit('  2026-08-12')
+    expect(picker.commit()).toBe(true)
+    expect(picker.draft.value).toBe('2026-08-12')
+    await nextTick()
+    expect(value.value).toBe('2026-08-12')
+    expect(picker.value.value).toBe('2026-08-12')
+  })
+
+  it('should rewrite a draft that repeats the current range', async () => {
+    const value = shallowRef<CalendarValue>({ start: '2026-08-02', end: '2026-08-10' })
+    const picker = setup({ mode: 'range', value, month: '2026-08' })
+
+    picker.edit('2026-08-10/2026-08-02')
+    expect(picker.commit()).toBe(true)
+    expect(picker.draft.value).toBe('2026-08-02/2026-08-10')
+    await nextTick()
+    expect(picker.value.value).toEqual({ start: '2026-08-02', end: '2026-08-10' })
+  })
+
+  it('should clear a parse error when the preset is already selected', () => {
+    const value = shallowRef<CalendarValue>('2026-08-04')
+    const picker = setup({ value, month: '2026-08' })
+
+    picker.edit('nope')
+    expect(picker.commit()).toBe(false)
+    expect(picker.input.isValid.value).toBe(false)
+    expect(picker.apply('today')).toBe(true)
+    expect(picker.draft.value).toBe('2026-08-04')
+    expect(picker.input.isValid.value).not.toBe(false)
+  })
+
+  it('should fail required when a range is cleared', async () => {
+    const value = shallowRef<CalendarValue>({ start: '2026-08-02', end: '2026-08-10' })
+    const picker = setup({ mode: 'range', value, required: true, month: '2026-08' })
+
+    picker.edit('')
+    expect(picker.commit()).toBe(true)
+    expect(picker.text.value).toBe('')
+    await picker.input.validate()
+    expect(picker.input.isValid.value).toBe(false)
+  })
+
+  it('should follow a live installed locale', async () => {
+    const adapter = new V0PlainDateAdapter('de-DE')
+    const locale = shallowRef<string | undefined>('de-DE')
+    const firstDayOfWeek = computed(() => locale.value === 'en-US' ? 0 : 1)
+    let picker: DatePickerContext | undefined
+
+    const Child = defineComponent({
+      setup () {
+        picker = createDatePicker({ month: '2026-02' })
+      },
+      template: '<span />',
+    })
+
+    const Parent = defineComponent({
+      components: { Child },
+      setup () {
+        // Same sync the date plugin does: the grid reads `adapter.locale`
+        // when it rebuilds, and the rebuild is keyed off `context.locale`.
+        watchEffect(() => {
+          const next = locale.value
+
+          if (isString(next) && adapter.locale !== next) adapter.locale = next
+
+          adapter.firstDayOfWeek = firstDayOfWeek.value
+        })
+
+        provideContext('v0:date', { adapter, locale, firstDayOfWeek })
+      },
+      template: '<Child />',
+    })
+
+    const wrapper = mount(Parent)
+
+    expect(picker!.label.value).toContain('Februar')
+    expect(picker!.weekdays.value[0]).toBe('M')
+    expect(picker!.month.value.weeks[0]![0]!.iso).toBe('2026-01-26')
+
+    locale.value = 'en-US'
+    await nextTick()
+
+    expect(picker!.label.value).toContain('February')
+    expect(picker!.weekdays.value[0]).toBe('S')
+    expect(picker!.month.value.weeks[0]![0]!.iso).toBe('2026-02-01')
+
+    wrapper.unmount()
+  })
+})
