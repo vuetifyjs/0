@@ -9,7 +9,7 @@ jobs:
   nightly:
     runs-on: ubuntu-latest
     if: github.repository_owner == 'vuetifyjs'
-    environment: preview
+    environment: Preview
     permissions:
       contents: read
       id-token: write
@@ -120,7 +120,8 @@ jobs:
 
       # OIDC cannot create the package name. The first @vuetify/v0-nightly
       # publish is a manual `npm publish`, then a trusted publisher for
-      # workflow nightly.yml and environment preview.
+      # workflow nightly.yml and environment Preview. The claim is
+      # case-sensitive and must match the publisher.
       - name: Publish
         if: steps.check-commits.outputs.should-release == 'true'
         env:
