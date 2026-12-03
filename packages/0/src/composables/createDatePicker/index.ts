@@ -343,7 +343,10 @@ export function createDatePicker<Z = Date> (options: DatePickerOptions<Z> = {}):
   const grid = {
     namespace,
     month,
-    value: guarded,
+    // The raw model. A mode change clears through the grid's commit, and the
+    // guarded setter would drop that write while disabled or readonly.
+    // select already no-ops in that state.
+    value: model,
     mode,
     min,
     max,
@@ -696,9 +699,10 @@ export function createDatePicker<Z = Date> (options: DatePickerOptions<Z> = {}):
       open.value = false
     })
 
+    // Immediate, so a picker created disabled and open still closes.
     watch(() => toValue(disabled) === true, on => {
       if (on) open.value = false
-    })
+    }, { immediate: true })
 
     if (IN_BROWSER) {
       const timer = useTimer(() => {

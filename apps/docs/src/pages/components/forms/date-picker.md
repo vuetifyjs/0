@@ -69,7 +69,7 @@ Type a day into the field, or click a cell. Today is the built-in preset. Arrow 
 
 ## Architecture
 
-Root owns the value, the field text, and whether the popover is open. Grid is one tab stop. Day is one cell, and you render one for each day Grid gives you. Title names the grid. Prev and Next page the month. Preset writes a named selection. Field edits the canonical text. Description and Error hold help text and validation messages. HiddenInput submits that text when you set `name`.
+Root owns the value, the field text, and whether the popover is open. Grid is one tab stop. Day is one cell, and you render one for each day Grid gives you. Title names the grid. Prev and Next page the month. Preset writes a named selection. Field edits the canonical text. Description and Error hold help text and validation messages. Set `name` and Root renders HiddenInput for you. Do not also place `DatePicker.HiddenInput` yourself. With `name`, both inputs submit the text. Without `name`, the placed input submits nothing.
 
 ```mermaid "DatePicker Architecture"
 flowchart TD
@@ -109,12 +109,12 @@ The keys apply while Grid is focused. A disabled grid ignores them and leaves th
 
 | Key | Action |
 | --- | --- |
-| `ArrowLeft` / `ArrowRight` | Move one day. Left and right swap under RTL |
-| `ArrowUp` / `ArrowDown` | Move one week |
+| `ArrowLeft` / `ArrowRight` | Move one day inside the visible grid, including a spill day. Left and right swap under RTL. The month changes when the day leaves the grid |
+| `ArrowUp` / `ArrowDown` | Move one week inside the visible grid. The month changes when the week leaves the grid |
 | `Home` / `End` | Move to the first or last day of the focused week. A spill day in that week keeps the visible month |
 | `PageUp` / `PageDown` | Previous or next month |
 | `Shift+PageUp` / `Shift+PageDown` | Previous or next year |
-| `Enter` / `Space` | Select the focused day |
+| `Enter` / `Space` | Select the focused day when it belongs to the visible month. A spill day is not a selection |
 | `Escape` | Close the popover when it is open |
 
 `readonly` still moves focus. Enter and Space do not change the selection. Prev and Next stay available. `disabled` takes the grid out of the tab order, disables Prev, Next, Preset, and Trigger, and closes an open popover.
@@ -150,7 +150,7 @@ After the selection becomes complete, while the popover is already open. The val
 
 ??? What do the presets do?
 
-With `presets` omitted, single mode offers Today. An array replaces that set. `false` or `[]` offers none. A preset writes the selection in one step, including a day that is not on the visible month, then pages to it. A preset is refused when an endpoint is outside `min`, `max`, or `days`.
+With `presets` omitted, single mode offers Today. An array replaces that set. `false` or `[]` offers none. A preset writes the selection in one step, including a day that is not on the visible month, then pages to it. A preset is refused when an endpoint is outside `min`, `max`, or `days`. The preset button shows the catalog string for `DatePicker.preset.<id>` when that key exists. The preset's own label is used only when the key is missing, so an id of `today`, `last-7`, or `month` shows Today, Last 7 days, or This month.
 
 ??? How does the field validate?
 

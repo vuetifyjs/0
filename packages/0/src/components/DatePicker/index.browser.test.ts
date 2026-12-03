@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Components
 import { DatePicker } from './index'
@@ -15,7 +15,14 @@ import type { VueWrapper } from '@vue/test-utils'
 
 const wrappers: VueWrapper[] = []
 
+beforeEach(() => {
+  vi.useFakeTimers()
+  vi.setSystemTime(new Date(2026, 11, 2, 12, 0, 0))
+})
+
 afterEach(() => {
+  vi.useRealTimers()
+
   while (wrappers.length > 0) {
     wrappers.pop()!.unmount()
   }
@@ -98,6 +105,44 @@ describe('datePicker', () => {
 
     expect(next.attributes('aria-activedescendant')).toContain('2026-07-26')
     expect(next.attributes('aria-label')).toContain('August')
+  })
+
+  it('should keep the month when an arrow stays on a visible spill day', async () => {
+    const { wrapper } = mountPicker()
+
+    await nextTick()
+
+    await wrapper.get('[role="grid"]').trigger('keydown', { key: 'Home' })
+    await nextTick()
+    await wrapper.get('[role="grid"]').trigger('keydown', { key: 'ArrowRight' })
+    await nextTick()
+
+    const grid = wrapper.get('[role="grid"]')
+
+    expect(grid.attributes('aria-activedescendant')).toContain('2026-07-27')
+    expect(grid.attributes('aria-label')).toContain('August')
+  })
+
+  it('should not select a spill day', async () => {
+    const { model, wrapper } = mountPicker()
+
+    await nextTick()
+
+    await wrapper.get('[role="grid"]').trigger('keydown', { key: 'Home' })
+    await nextTick()
+
+    const cell = wrapper.get('[id$="-day-2026-07-26"]')
+
+    expect(cell.attributes('aria-disabled')).toBe('true')
+    expect(cell.attributes('data-disabled')).toBeUndefined()
+    expect(cell.attributes('data-outside')).toBe('true')
+
+    await wrapper.get('[role="grid"]').trigger('keydown', { key: 'Enter' })
+    await cell.trigger('click')
+    await nextTick()
+
+    expect(model.value).toBeUndefined()
+    expect(wrapper.get('[role="grid"]').attributes('aria-label')).toContain('August')
   })
 
   it('should not reuse the group id on the field', async () => {

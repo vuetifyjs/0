@@ -122,6 +122,41 @@ describe('createDatePicker', () => {
     expect(picker.value.value).toBeUndefined()
   })
 
+  it('should clear the model when mode changes while disabled', async () => {
+    const mode = shallowRef<'single' | 'range'>('single')
+    const value = shallowRef<CalendarValue>('2026-08-12')
+    const picker = setup({ mode, value, disabled: true, month: '2026-08' })
+
+    expect(picker.value.value).toBe('2026-08-12')
+
+    mode.value = 'range'
+    await nextTick()
+
+    expect(value.value).toEqual({})
+    expect(picker.value.value).toEqual({})
+    expect(picker.text.value).toBe('')
+  })
+
+  it('should close when created disabled and open', () => {
+    const open = shallowRef(true)
+    const picker = setup({ disabled: true, open, month: '2026-08' })
+
+    expect(open.value).toBe(false)
+    expect(picker.open.value).toBe(false)
+  })
+
+  it('should close when disabled becomes true', async () => {
+    const disabled = shallowRef(false)
+    const open = shallowRef(true)
+    const picker = setup({ disabled, open, month: '2026-08' })
+
+    expect(open.value).toBe(true)
+    disabled.value = true
+    await nextTick()
+    expect(open.value).toBe(false)
+    expect(picker.open.value).toBe(false)
+  })
+
   it('should offer no presets when presets is false', () => {
     const picker = setup({ presets: false, month: '2026-08' })
 
@@ -236,10 +271,41 @@ describe('createDatePicker', () => {
 
     picker.show()
     expect(picker.open.value).toBe(true)
+    picker.select('2026-08-12')
+    expect(picker.value.value).toBeUndefined()
     picker.edit('2026-08-12')
     expect(picker.commit()).toBe(false)
     expect(picker.value.value).toBeUndefined()
     expect(picker.apply('today')).toBe(false)
+  })
+
+  it('should stay open when close is false', async () => {
+    const open = shallowRef(true)
+    const picker = setup({ open, close: false, month: '2026-08' })
+
+    await nextTick()
+    picker.edit('2026-08-12')
+    expect(picker.commit()).toBe(true)
+    await nextTick()
+    expect(open.value).toBe(true)
+    expect(picker.value.value).toBe('2026-08-12')
+  })
+
+  it('should keep a range when a day between the ends is disabled', async () => {
+    const picker = setup({ mode: 'range', month: '2026-08', days: ['2026-08-11'] })
+
+    picker.edit('2026-08-10/2026-08-12')
+    expect(picker.commit()).toBe(true)
+    await nextTick()
+    expect(picker.value.value).toEqual({ start: '2026-08-10', end: '2026-08-12' })
+    expect(picker.month.value.weeks.flat().some(cell => cell.iso === '2026-08-11' && cell.selected && cell.disabled)).toBe(true)
+  })
+
+  it('should refuse a preset whose endpoint is disabled', () => {
+    const picker = setup({ month: '2026-08', days: ['2026-08-04'] })
+
+    expect(picker.apply('today')).toBe(false)
+    expect(picker.value.value).toBeUndefined()
   })
 
   it('should keep a typed day that is already selected', async () => {

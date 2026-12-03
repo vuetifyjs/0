@@ -326,6 +326,26 @@ describe('createCalendar', () => {
       stop()
     })
 
+    it('should fill the missing start of an end-only range', () => {
+      const earlier = setup({ month: '2026-08', mode: 'range', value: { end: '2026-08-10' } })
+
+      expect(cell(earlier.calendar, '2026-08-10').selected).toBe(true)
+
+      earlier.calendar.select('2026-08-04')
+
+      expect(earlier.calendar.value.value).toEqual({ start: '2026-08-04', end: '2026-08-10' })
+
+      earlier.stop()
+
+      const later = setup({ month: '2026-08', mode: 'range', value: { end: '2026-08-10' } })
+
+      later.calendar.select('2026-08-20')
+
+      expect(later.calendar.value.value).toEqual({ start: '2026-08-10', end: '2026-08-20' })
+
+      later.stop()
+    })
+
     it('should refuse outside days and days a predicate disables', () => {
       const { calendar, stop } = setup({
         month: '2026-02',

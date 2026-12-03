@@ -772,6 +772,14 @@ export function createCalendar<Z = Date> (options: CalendarOptions<Z> = {}): Cal
       const start = isObject(current) ? current.start : undefined
       const end = isObject(current) ? current.end : undefined
 
+      // An end with no start is a range waiting for the other day.
+      // A click before that end fills the start. A later click swaps.
+      if (!isString(start) && isString(end)) {
+        commit(iso > end ? { start: end, end: iso } : { start: iso, end })
+
+        return
+      }
+
       if (!isString(start) || isString(end)) {
         commit({ start: iso })
 

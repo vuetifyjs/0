@@ -2,9 +2,9 @@ export { default as DateRangePickerEnd } from './DateRangePickerEnd.vue'
 export { default as DateRangePickerRoot } from './DateRangePickerRoot.vue'
 export { default as DateRangePickerStart } from './DateRangePickerStart.vue'
 
-export type { DateRangePickerEndProps } from './DateRangePickerEnd.vue'
+export type { DateRangePickerEndProps, DateRangePickerEndSlotProps } from './DateRangePickerEnd.vue'
 export type { DateRangePickerRootProps, DateRangePickerRootSlotProps } from './DateRangePickerRoot.vue'
-export type { DateRangePickerStartProps } from './DateRangePickerStart.vue'
+export type { DateRangePickerStartProps, DateRangePickerStartSlotProps } from './DateRangePickerStart.vue'
 
 // Components
 import {
