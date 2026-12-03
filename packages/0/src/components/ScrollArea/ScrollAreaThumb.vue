@@ -76,6 +76,8 @@
 
   const origin = shallowRef({ pointer: 0, offset: 0 })
   let latest = 0
+  // The page's own inline user-select, restored when the drag ends
+  let selection = ''
 
   function coordinate (e: PointerEvent) {
     return isVertical ? e.clientY : e.clientX
@@ -96,14 +98,15 @@
   function release () {
     /* v8 ignore next 3 -- IN_BROWSER always true in the browser test env */
     if (IN_BROWSER) {
-      document.documentElement.style.userSelect = ''
+      document.documentElement.style.userSelect = selection
     }
     root.onEndDrag()
   }
 
   useToggleScope(isDragging, () => {
-    /* v8 ignore next 3 -- IN_BROWSER always true in the browser test env */
+    /* v8 ignore next 4 -- IN_BROWSER always true in the browser test env */
     if (IN_BROWSER) {
+      selection = document.documentElement.style.userSelect
       document.documentElement.style.userSelect = 'none'
     }
 

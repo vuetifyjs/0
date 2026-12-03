@@ -165,6 +165,10 @@ Yes. The vertical scrollbar and the corner use logical insets, so they move to t
 
 The thumb length is the visible share of the content multiplied by the track length, with an 18px minimum so it stays easy to grab on very long content.
 
+??? Why do I see the browser's scrollbar too?
+
+The viewport hides native scrollbars with `scrollbar-width: none`, which needs Chromium 121 (Electron 29), Firefox 64, or Safari and iOS 18.2. Older engines ignore it. To hide them there, add `.your-viewport::-webkit-scrollbar { display: none }` to your stylesheet.
+
 :::
 
 <DocsApi />

@@ -115,6 +115,18 @@ describe('scrollArea', () => {
       expect(viewport.style.scrollbarWidth).toBe('none')
     })
 
+    it('should keep content to the viewport width without a horizontal scrollbar', async () => {
+      // Lets text-overflow: ellipsis and right padding work in vertical-only areas
+      const vertical = await mountArea({ axes: ['vertical'], content: { width: 400, height: 1000 } })
+      const wrapper = vertical.viewport.firstElementChild as HTMLElement
+
+      expect(wrapper.offsetWidth).toBe(vertical.viewport.clientWidth)
+
+      const both = await mountArea({ axes: ['vertical', 'horizontal'], content: { width: 400, height: 1000 } })
+
+      expect((both.viewport.firstElementChild as HTMLElement).offsetWidth).toBe(400)
+    })
+
     it('should be focusable when it overflows on a scrollable axis', async () => {
       const { viewport } = await mountArea()
 
@@ -154,6 +166,7 @@ describe('scrollArea', () => {
       const { viewport, thumb } = await mountArea({ content: { width: 100, height: 200 } })
       const el = thumb('vertical')
       el.setPointerCapture = vi.fn()
+      document.documentElement.style.userSelect = 'text'
 
       el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientY: 10, pointerId: 1 }))
       await nextTick()
@@ -163,11 +176,15 @@ describe('scrollArea', () => {
       // 25px of thumb travel over a 50px room scrolls 50px of a 100px range
       expect(viewport.scrollTop).toBe(50)
       expect(el.dataset.dragging).toBe('true')
+      expect(document.documentElement.style.userSelect).toBe('none')
 
       document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }))
       await settle()
 
       expect(el.dataset.dragging).toBeUndefined()
+      // The page's own user-select comes back, not an empty value
+      expect(document.documentElement.style.userSelect).toBe('text')
+      document.documentElement.style.userSelect = ''
     })
 
     it('should be hidden when the content fits', async () => {

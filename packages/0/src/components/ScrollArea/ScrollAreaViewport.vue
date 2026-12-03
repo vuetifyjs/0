@@ -113,7 +113,8 @@
   >
     <slot v-if="renderless" v-bind="slotProps" />
 
-    <div v-else :style="{ minWidth: '100%', display: 'table' }">
+    <!-- A table wrapper grows to its content's width; only wanted when that width can scroll -->
+    <div v-else :style="{ minWidth: '100%', display: root.hasScrollbar('horizontal') ? 'table' : 'block' }">
       <slot v-bind="slotProps" />
     </div>
   </Atom>
