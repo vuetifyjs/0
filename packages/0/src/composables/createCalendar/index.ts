@@ -278,6 +278,17 @@ export interface CalendarContext {
   /** `YYYY-MM` or `YYYY-MM-DD`. Pages and focuses. */
   goto: (value: string) => void
   /**
+   * Focus a day and leave the visible month where it is.
+   * Home and End use this for a spill day already in the week.
+   *
+   * @example
+   * ```ts
+   * calendar.focus('2026-07-26')
+   * calendar.anchor.value // unchanged
+   * ```
+   */
+  focus: (iso: string) => void
+  /**
    * Walks the focused day and pages when it leaves the month.
    * A step past `min` or `max` lands on that wall.
    */
@@ -508,6 +519,12 @@ export function createCalendar<Z = Date> (options: CalendarOptions<Z> = {}): Cal
     place(target)
   }
 
+  function focus (value: string) {
+    if (!day(value) || !adapter.isValid(value)) return
+
+    focused.value = value
+  }
+
   function step (count: number) {
     const target = wall(key(ordinal(anchor.value) + count))
 
@@ -660,7 +677,7 @@ export function createCalendar<Z = Date> (options: CalendarOptions<Z> = {}): Cal
       const start = current.start
       const end = current.end
 
-      if (!isString(start)) return false
+      if (!isString(start)) return isString(end) && iso === end
       if (!isString(end)) return iso === start
 
       const ends = [start, end].toSorted()
@@ -754,6 +771,14 @@ export function createCalendar<Z = Date> (options: CalendarOptions<Z> = {}): Cal
       const current = selection.value
       const start = isObject(current) ? current.start : undefined
       const end = isObject(current) ? current.end : undefined
+
+      // An end with no start is a range waiting for the other day.
+      // A click before that end fills the start. A later click swaps.
+      if (!isString(start) && isString(end)) {
+        commit(iso > end ? { start: end, end: iso } : { start: iso, end })
+
+        return
+      }
 
       if (!isString(start) || isString(end)) {
         commit({ start: iso })
@@ -866,6 +891,7 @@ export function createCalendar<Z = Date> (options: CalendarOptions<Z> = {}): Cal
     prev: () => step(-1),
     step,
     goto,
+    focus,
     move,
     first: () => {
       const low = limit(min)

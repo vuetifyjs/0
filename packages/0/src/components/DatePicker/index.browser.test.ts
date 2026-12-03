@@ -1,0 +1,205 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+// Components
+import { DatePicker } from './index'
+
+// Utilities
+import { isUndefined } from '#v0/utilities'
+import { mount } from '@vue/test-utils'
+import { defineComponent, h, nextTick, shallowRef } from 'vue'
+
+// Types
+import type { CalendarValue } from '#v0/composables/createCalendar'
+import type { DatePickerGridSlotProps } from './index'
+import type { VueWrapper } from '@vue/test-utils'
+
+const wrappers: VueWrapper[] = []
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  vi.setSystemTime(new Date(2026, 11, 2, 12, 0, 0))
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+
+  while (wrappers.length > 0) {
+    wrappers.pop()!.unmount()
+  }
+})
+
+function cells (grid: DatePickerGridSlotProps) {
+  return grid.weeks.flat().map(cell => h(DatePicker.Day, { iso: cell.iso, key: cell.iso }))
+}
+
+function mountPicker (props: Record<string, unknown> = {}) {
+  const model = shallowRef<CalendarValue>(props.modelValue as CalendarValue)
+
+  const Host = defineComponent({
+    setup () {
+      return () => h(DatePicker.Root, {
+        'month': '2026-08',
+        ...props,
+        'modelValue': model.value,
+        'onUpdate:modelValue': (value: CalendarValue) => {
+          model.value = value
+        },
+      }, {
+        default: () => h(DatePicker.Grid, null, { default: cells }),
+      })
+    },
+  })
+
+  const wrapper = mount(Host, { attachTo: document.body })
+
+  wrappers.push(wrapper)
+
+  return { model, wrapper }
+}
+
+function day (wrapper: VueWrapper, text: string) {
+  return wrapper.findAll('[role="gridcell"]').find(node => {
+    return node.text() === text && isUndefined(node.attributes('data-outside'))
+  })
+}
+
+describe('datePicker', () => {
+  it('should select a day from the grid', async () => {
+    const { model, wrapper } = mountPicker()
+
+    await nextTick()
+    await day(wrapper, '12')!.trigger('click')
+    await nextTick()
+
+    expect(model.value).toBe('2026-08-12')
+  })
+
+  it('should move the focused day with the arrow keys', async () => {
+    const { wrapper } = mountPicker()
+
+    await nextTick()
+
+    const grid = wrapper.get('[role="grid"]')
+
+    expect(grid.attributes('aria-activedescendant')).toContain('2026-08-01')
+
+    await grid.trigger('keydown', { key: 'ArrowRight' })
+    await nextTick()
+
+    expect(wrapper.get('[role="grid"]').attributes('aria-activedescendant')).toContain('2026-08-02')
+  })
+
+  it('should keep the month when Home lands on a spill day', async () => {
+    const { wrapper } = mountPicker()
+
+    await nextTick()
+
+    const grid = wrapper.get('[role="grid"]')
+
+    expect(grid.attributes('aria-label')).toContain('August')
+
+    await grid.trigger('keydown', { key: 'Home' })
+    await nextTick()
+
+    const next = wrapper.get('[role="grid"]')
+
+    expect(next.attributes('aria-activedescendant')).toContain('2026-07-26')
+    expect(next.attributes('aria-label')).toContain('August')
+  })
+
+  it('should keep the month when an arrow stays on a visible spill day', async () => {
+    const { wrapper } = mountPicker()
+
+    await nextTick()
+
+    await wrapper.get('[role="grid"]').trigger('keydown', { key: 'Home' })
+    await nextTick()
+    await wrapper.get('[role="grid"]').trigger('keydown', { key: 'ArrowRight' })
+    await nextTick()
+
+    const grid = wrapper.get('[role="grid"]')
+
+    expect(grid.attributes('aria-activedescendant')).toContain('2026-07-27')
+    expect(grid.attributes('aria-label')).toContain('August')
+  })
+
+  it('should not select a spill day', async () => {
+    const { model, wrapper } = mountPicker()
+
+    await nextTick()
+
+    await wrapper.get('[role="grid"]').trigger('keydown', { key: 'Home' })
+    await nextTick()
+
+    const cell = wrapper.get('[id$="-day-2026-07-26"]')
+
+    expect(cell.attributes('aria-disabled')).toBe('true')
+    expect(cell.attributes('data-disabled')).toBeUndefined()
+    expect(cell.attributes('data-outside')).toBe('true')
+
+    await wrapper.get('[role="grid"]').trigger('keydown', { key: 'Enter' })
+    await cell.trigger('click')
+    await nextTick()
+
+    expect(model.value).toBeUndefined()
+    expect(wrapper.get('[role="grid"]').attributes('aria-label')).toContain('August')
+  })
+
+  it('should not reuse the group id on the field', async () => {
+    const model = shallowRef<CalendarValue>()
+    const Host = defineComponent({
+      setup () {
+        return () => h(DatePicker.Root, {
+          'month': '2026-08',
+          'modelValue': model.value,
+          'onUpdate:modelValue': (value: CalendarValue) => {
+            model.value = value
+          },
+        }, {
+          default: () => h(DatePicker.Field),
+        })
+      },
+    })
+    const wrapper = mount(Host, { attachTo: document.body })
+
+    wrappers.push(wrapper)
+    await nextTick()
+
+    const group = wrapper.get('[role="group"]')
+    const field = wrapper.get('input')
+
+    expect(field.attributes('id')).toBe(`${group.attributes('id')}-field`)
+  })
+
+  it('should not select a day while disabled', async () => {
+    const { model, wrapper } = mountPicker({ disabled: true })
+
+    await nextTick()
+    await day(wrapper, '12')!.trigger('click')
+    await nextTick()
+
+    expect(model.value).toBeUndefined()
+    expect(wrapper.get('[role="grid"]').attributes('aria-activedescendant')).toBeUndefined()
+  })
+
+  it('should open from a non-button trigger', async () => {
+    const Host = defineComponent({
+      setup () {
+        return () => h(DatePicker.Root, { month: '2026-08' }, {
+          default: () => h(DatePicker.Trigger, { as: 'div' }, () => 'Open'),
+        })
+      },
+    })
+    const wrapper = mount(Host, { attachTo: document.body })
+
+    wrappers.push(wrapper)
+    await nextTick()
+
+    const trigger = wrapper.get('[role="button"]')
+
+    expect(trigger.attributes('aria-expanded')).toBe('false')
+    await trigger.trigger('click')
+    await nextTick()
+    expect(trigger.attributes('aria-expanded')).toBe('true')
+  })
+})

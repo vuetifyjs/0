@@ -1,0 +1,7 @@
+---
+"@vuetify/v0": minor
+---
+
+feat(DatePicker): select a day or a range from a month grid
+
+DatePicker and DateRangePicker open a month grid. The value is a `YYYY-MM-DD` day, or `{ start, end }` for a range. Presets write a named selection.
