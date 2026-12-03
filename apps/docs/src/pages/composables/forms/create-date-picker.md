@@ -107,7 +107,7 @@ No. [createCalendar](/composables/forms/create-calendar) is the grid. This compo
 
 ??? Why does apply not call select?
 
-`select` accepts a cell on the visible month that is not a spill day and not disabled. A range of seven days is not two such calls. A second `select` on the selected day clears it. `apply` writes the model, then pages to the start.
+`select` accepts a cell on the visible month that is not a spill day and not disabled. A range of seven days is not two such calls. A second `select` on the selected day clears it. An end with no start is completed by the click, and a click after that end swaps the two. `apply` writes the model, then pages to the start.
 
 ??? What does days do?
 

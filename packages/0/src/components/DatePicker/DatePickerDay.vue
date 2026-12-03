@@ -5,8 +5,10 @@
  *
  * @remarks
  * One day cell. It is not a tab stop. The grid points at it with
- * `aria-activedescendant`. A click selects the day when the cell is present
- * and the grid has not disabled it.
+ * `aria-activedescendant`. A click selects the day when it belongs to the
+ * visible month and the grid has not disabled it. A spill day is not a
+ * selection. `aria-disabled` covers that day. `data-disabled` stays the
+ * grid's own disabled flag, so the two attributes do not collapse.
  */
 
 <script lang="ts">
@@ -94,7 +96,7 @@
 
     const cell = lookup()
 
-    if (!cell || cell.disabled) return
+    if (!cell || cell.disabled || cell.outside) return
 
     root.select(iso)
   }
@@ -102,7 +104,7 @@
   const slotProps = toRef((): DatePickerDaySlotProps => {
     const cell = lookup()
     const selected = cell?.selected === true
-    const blocked = !cell || cell.disabled || root.isDisabled.value
+    const shut = !cell || cell.disabled || root.isDisabled.value
     const today = cell?.today === true
     const outside = cell?.outside === true
     const focused = cell?.focused === true
@@ -112,7 +114,7 @@
       day,
       iso,
       isSelected: selected,
-      isDisabled: blocked,
+      isDisabled: shut || outside,
       isToday: today,
       isOutside: outside,
       isFocused: focused,
@@ -120,9 +122,9 @@
         'id': `${root.id}-day-${iso}`,
         'role': 'gridcell',
         'aria-selected': selected,
-        'aria-disabled': blocked,
+        'aria-disabled': shut || outside,
         'data-selected': selected || undefined,
-        'data-disabled': blocked || undefined,
+        'data-disabled': shut || undefined,
         'data-today': today || undefined,
         'data-outside': outside || undefined,
         'data-focused': focused || undefined,

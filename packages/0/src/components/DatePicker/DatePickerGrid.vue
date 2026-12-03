@@ -4,9 +4,10 @@
  * @see https://0.vuetifyjs.com/components/forms/date-picker
  *
  * @remarks
- * One tab stop for the month. Arrow keys move a day, Home and End move to
- * the week edges, PageUp and PageDown change the month, and Shift plus
- * those keys change the year. Days are not tabbable. The grid names itself
+ * One tab stop for the month. Arrow keys move inside the visible grid,
+ * including a spill day, and page when the day leaves it. Home and End
+ * move to the week edges. PageUp and PageDown change the visible month,
+ * and Shift plus those keys change the year. Days are not tabbable. The grid names itself
  * with the title when Title is mounted, and with the month label otherwise.
  * A missing `aria-labelledby` id would override that label.
  */
@@ -74,6 +75,45 @@
   const root = useDatePickerRoot(namespace)
   const { isRtl } = useRtl()
 
+  function neighbor (offset: number, week: boolean) {
+    const weeks = root.month.value.weeks
+
+    if (week) {
+      for (let index = 0; index < weeks.length; index++) {
+        const row = weeks[index]
+
+        if (!row) continue
+
+        const column = row.findIndex(cell => cell.iso === root.focused.value)
+
+        if (column === -1) continue
+
+        const cell = weeks[index + offset]?.[column]
+
+        if (!cell) return false
+
+        root.focus(cell.iso)
+
+        return true
+      }
+
+      return false
+    }
+
+    const flat = weeks.flat()
+    const index = flat.findIndex(cell => cell.iso === root.focused.value)
+
+    if (index === -1) return false
+
+    const cell = flat[index + offset]
+
+    if (!cell) return false
+
+    root.focus(cell.iso)
+
+    return true
+  }
+
   function weekEdge (last: boolean) {
     const focused = root.focused.value
 
@@ -96,28 +136,32 @@
 
     if (key === 'ArrowLeft') {
       event.preventDefault()
-      root.move('day', -step)
+
+      if (!neighbor(-step, false)) root.move('day', -step)
 
       return
     }
 
     if (key === 'ArrowRight') {
       event.preventDefault()
-      root.move('day', step)
+
+      if (!neighbor(step, false)) root.move('day', step)
 
       return
     }
 
     if (key === 'ArrowUp') {
       event.preventDefault()
-      root.move('week', -1)
+
+      if (!neighbor(-1, true)) root.move('week', -1)
 
       return
     }
 
     if (key === 'ArrowDown') {
       event.preventDefault()
-      root.move('week', 1)
+
+      if (!neighbor(1, true)) root.move('week', 1)
 
       return
     }
@@ -141,6 +185,8 @@
 
       const forward = key === 'PageDown'
 
+      // Page the visible month. A focused spill day keeps its day number.
+      // Stepping a month from that day would stay on this page.
       if (event.shiftKey) root.move('year', forward ? 1 : -1)
       else if (forward) root.next()
       else root.prev()

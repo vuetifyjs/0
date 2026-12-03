@@ -16,9 +16,11 @@
   import { mergeProps, useAttrs } from 'vue'
 
   // Types
-  import type { DatePickerFieldProps } from '#v0/components/DatePicker'
+  import type { DatePickerFieldProps, DatePickerFieldSlotProps } from '#v0/components/DatePicker'
 
   export type DateRangePickerStartProps = Omit<DatePickerFieldProps, 'side'>
+
+  export type DateRangePickerStartSlotProps = DatePickerFieldSlotProps
 </script>
 
 <script setup lang="ts">
@@ -26,8 +28,16 @@
 
   const attrs = useAttrs()
   const props = defineProps<DateRangePickerStartProps>()
+
+  defineSlots<{
+    default: (props: DatePickerFieldSlotProps) => any
+  }>()
 </script>
 
 <template>
-  <DatePickerField v-bind="mergeProps(attrs, props)" side="start" />
+  <DatePickerField v-bind="mergeProps(attrs, props)" side="start">
+    <template #default="slotProps">
+      <slot v-bind="slotProps" />
+    </template>
+  </DatePickerField>
 </template>

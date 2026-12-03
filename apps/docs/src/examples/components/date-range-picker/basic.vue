@@ -48,7 +48,7 @@
         <DateRangePicker.Day
           v-for="cell in week"
           :key="cell.iso"
-          class="size-8 rounded text-sm data-[disabled]:opacity-40 data-[outside]:opacity-40 data-[selected]:bg-primary data-[selected]:text-on-primary"
+          class="size-8 rounded text-sm data-[disabled]:opacity-40 data-[focused]:outline data-[focused]:outline-primary data-[outside]:opacity-40 data-[selected]:bg-primary data-[selected]:text-on-primary"
           :iso="cell.iso"
         />
       </div>

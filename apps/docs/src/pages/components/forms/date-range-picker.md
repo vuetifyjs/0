@@ -25,7 +25,7 @@ Choose a start and an end from one month grid. The value is `{ start, end }`. Ea
 
 ## Usage
 
-The first click sets the start. A later click on or after that day sets the end. Start and End are separate fields, so the two ends do not share one draft. The built-in presets are Today, Last 7 days, and This month.
+The first click sets the start and clears an end. While the end is open, a click on or after the start sets the end. A click before the start replaces the start. A click after both ends exist starts a new range. Start and End are separate fields, so the two ends do not share one draft. The built-in presets are Today, Last 7 days, and This month.
 
 ::: gn-example
 /components/date-range-picker/basic
@@ -65,13 +65,15 @@ A day that `days` disables can sit between the ends. It cannot be an endpoint. A
     <DateRangePicker.Description />
 
     <DateRangePicker.Error />
+
+    <DateRangePicker.HiddenInput />
   </DateRangePicker.Root>
 </template>
 ```
 
 ## Architecture
 
-Root is its own provider. It does not render [DatePicker](/components/forms/date-picker) around the slot, because a provider inside that slot cannot see the slot's contents. The grid parts are the DatePicker parts, reached as `DateRangePicker.Grid` and the rest. Start and End are Field with the side fixed.
+Root is its own provider. It does not render [DatePicker](/components/forms/date-picker) around the slot, because a provider inside that slot cannot see the slot's contents. The grid parts are the DatePicker parts, reached as `DateRangePicker.Grid` and the rest. Start and End are Field with the side fixed. Set `name` and Root renders HiddenInput for you. Do not also place `DateRangePicker.HiddenInput` yourself. With `name`, both inputs submit the text. Without `name`, the placed input submits nothing.
 
 ```mermaid "DateRangePicker Architecture"
 flowchart TD
@@ -118,7 +120,7 @@ No. Each side keeps the text it is editing. The other field updates when the sel
 
 ??? Which days can sit inside the range?
 
-A disabled day can sit between the ends. It cannot be an endpoint. A preset is refused when either endpoint is outside `min`, `max`, or `days`.
+A disabled day can sit between the ends. It cannot be an endpoint. A preset is refused when either endpoint is outside `min`, `max`, or `days`. The preset button shows the catalog string for `DatePicker.preset.<id>` when that key exists. The preset's own label is used only when the key is missing.
 
 :::
 

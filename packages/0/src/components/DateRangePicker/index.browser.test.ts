@@ -8,7 +8,7 @@ import { mount } from '@vue/test-utils'
 import { defineComponent, h, nextTick, shallowRef } from 'vue'
 
 // Types
-import type { DatePickerGridSlotProps } from '#v0/components/DatePicker'
+import type { DatePickerFieldSlotProps, DatePickerGridSlotProps } from '#v0/components/DatePicker'
 import type { CalendarValue } from '#v0/composables/createCalendar'
 import type { VueWrapper } from '@vue/test-utils'
 
@@ -65,5 +65,39 @@ describe('dateRangePicker', () => {
     await nextTick()
 
     expect(model.value).toEqual({ start: '2026-08-10', end: '2026-08-12' })
+  })
+
+  it('should render the start field', async () => {
+    const Host = defineComponent({
+      setup () {
+        return () => h(DateRangePicker.Root, { month: '2026-08' }, {
+          default: () => h(DateRangePicker.Start),
+        })
+      },
+    })
+    const wrapper = mount(Host, { attachTo: document.body })
+
+    wrappers.push(wrapper)
+    await nextTick()
+
+    expect(wrapper.get('input').attributes('id')).toContain('-start')
+  })
+
+  it('should render a renderless start field', async () => {
+    const Host = defineComponent({
+      setup () {
+        return () => h(DateRangePicker.Root, { month: '2026-08' }, {
+          default: () => h(DateRangePicker.Start, { renderless: true }, {
+            default: (slot: DatePickerFieldSlotProps) => h('input', { ...slot.attrs, id: 'custom-start' }),
+          }),
+        })
+      },
+    })
+    const wrapper = mount(Host, { attachTo: document.body })
+
+    wrappers.push(wrapper)
+    await nextTick()
+
+    expect(wrapper.get('#custom-start').attributes('aria-label')).toBeDefined()
   })
 })
