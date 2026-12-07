@@ -836,8 +836,24 @@ describe('createDate', () => {
 
       it('should use the Monday world default for unparseable locales', () => {
         // 'root' and '' both throw in the Intl.Locale constructor
-        expect(deriveWeekInfo('root')).toEqual({ firstDay: 1, minimalDays: 1 })
-        expect(deriveWeekInfo('')).toEqual({ firstDay: 1, minimalDays: 1 })
+        expect(deriveWeekInfo('root')).toEqual({ firstDay: 1, minimalDays: 1, weekend: [0, 6] })
+        expect(deriveWeekInfo('')).toEqual({ firstDay: 1, minimalDays: 1, weekend: [0, 6] })
+      })
+
+      it('should derive weekend days from CLDR data', () => {
+        expect(deriveWeekInfo('en-US').weekend).toEqual([0, 6])
+        expect(deriveWeekInfo('de-DE').weekend).toEqual([0, 6])
+        expect(deriveWeekInfo('ar-EG').weekend).toEqual([5, 6])
+        expect(deriveWeekInfo('fa-IR').weekend).toEqual([5])
+        expect(deriveWeekInfo('ps-AF').weekend).toEqual([4, 5])
+        expect(deriveWeekInfo('en-IN').weekend).toEqual([0])
+        expect(deriveWeekInfo('en-UG').weekend).toEqual([0])
+        expect(deriveWeekInfo('ar-DJ').weekend).toEqual([0, 6])
+        expect(deriveWeekInfo('he-IL').weekend).toEqual([5, 6])
+        // Week-start keyword does not move the weekend
+        expect(deriveWeekInfo('en-US-u-fw-mon').weekend).toEqual([0, 6])
+        expect(new V0PlainDateAdapter('ar-EG').weekendDays()).toEqual([5, 6])
+        expect(new V0PlainDateAdapter('en-US').weekendDays('fa-IR')).toEqual([5])
       })
 
       it('should parse the region from the tag when Intl.Locale is unavailable', () => {
@@ -853,7 +869,7 @@ describe('createDate', () => {
         try {
           expect(deriveWeekInfo('de-DE').firstDay).toBe(1)
           expect(deriveWeekInfo('en-US').firstDay).toBe(0)
-          expect(deriveWeekInfo('zh-Hant-TW')).toEqual({ firstDay: 0, minimalDays: 1 })
+          expect(deriveWeekInfo('zh-Hant-TW')).toEqual({ firstDay: 0, minimalDays: 1, weekend: [0, 6] })
           expect(deriveWeekInfo('en-001').firstDay).toBe(1)
           // Bare tags cannot maximize without Intl - world default applies
           expect(deriveWeekInfo('de').firstDay).toBe(1)
@@ -893,11 +909,16 @@ describe('createDate', () => {
         for (const a of letters) {
           for (const b of letters) {
             const region = a + b
-            const icu = (new Intl.Locale(`und-${region}`) as Intl.Locale & {
-              getWeekInfo: () => { firstDay: number }
-            }).getWeekInfo().firstDay % 7
-            const table = deriveWeekInfo(`und-${region}`).firstDay
-            if (icu !== table) mismatches.push(`${region}: icu=${icu} table=${table}`)
+            const info = (new Intl.Locale(`und-${region}`) as Intl.Locale & {
+              getWeekInfo: () => { firstDay: number, weekend: number[] }
+            }).getWeekInfo()
+            const icu = info.firstDay % 7
+            const table = deriveWeekInfo(`und-${region}`)
+            const icuWeekend = info.weekend.map(day => day % 7).toSorted((left, right) => left - right)
+
+            if (icu !== table.firstDay || icuWeekend.join(',') !== table.weekend.join(',')) {
+              mismatches.push(`${region}: icu=${icu}/${icuWeekend.join(',')} table=${table.firstDay}/${table.weekend.join(',')}`)
+            }
           }
         }
         expect(mismatches).toEqual([])

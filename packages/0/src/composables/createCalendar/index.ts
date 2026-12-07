@@ -73,6 +73,11 @@ export interface CalendarCell {
   selected: boolean
   /** This cell is the focused day. It may also be disabled. */
   focused: boolean
+  /**
+   * This cell falls on the locale's weekend. Saturday and Sunday is the
+   * default. The date adapter's `weekendDays` supplies the days.
+   */
+  weekend: boolean
 }
 
 /** One visible month. Not a list of months. */
@@ -698,6 +703,9 @@ export function createCalendar<Z = Date> (options: CalendarOptions<Z> = {}): Cal
     const start = weekStartOf(adapter.startOfMonth(cursor), first)
     const end = adapter.endOfDay(adapter.addDays(weekStartOf(adapter.endOfMonth(cursor), first), 6))
     const today = now.value
+    const weekend = new Set(
+      isFunction(adapter.weekendDays) ? adapter.weekendDays(resolvedLocale()) : [0, 6],
+    )
     let current = start
     const weeks: CalendarCell[][] = []
 
@@ -719,6 +727,7 @@ export function createCalendar<Z = Date> (options: CalendarOptions<Z> = {}): Cal
           today: round && iso === today,
           selected: round && chosen(iso),
           focused: round && iso === focused.value,
+          weekend: weekend.has(adapter.toJsDate(current).getDay()),
         })
 
         current = adapter.addDays(current, 1)

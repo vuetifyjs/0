@@ -140,6 +140,10 @@ Names come from [useLocale](/composables/plugins/use-locale). Without a translat
 
 A `YYYY-MM-DD` string, or nothing. The field shows that string. There is no format token. Set `mode="range"` on Root when you want `{ start, end }` on this same compound. [DateRangePicker](/components/forms/date-range-picker) is that mode with its own start and end fields.
 
+??? How do I style weekends?
+
+Day sets `data-weekend` when that day is a weekend in the active locale. The date adapter's `weekendDays` reads CLDR week data for the locale. Saturday and Sunday is the default, including `en-US`. `ar-EG` uses Friday and Saturday, `fa-IR` uses Friday, and `en-IN` uses Sunday. The attribute is absent on every other day, so `[data-weekend]` styles only the weekend. Changing `firstDayOfWeek` moves the columns and leaves the weekend days where they are.
+
 ??? What is the difference between disabled and days?
 
 `disabled` blocks the control. It does not open, and it does not commit, apply, or select. `days` is the grid. `true` refuses every day, an array refuses those `YYYY-MM-DD` days, and a function refuses the days it returns true for. Paging still runs. `readonly` blocks commit, apply, and select, and the popover can still open.

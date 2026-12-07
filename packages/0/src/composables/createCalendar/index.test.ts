@@ -17,6 +17,13 @@ import { computed, customRef, defineComponent, effectScope, nextTick, shallowRef
 // Types
 import type { CalendarCell, CalendarContext, CalendarDisabled, CalendarOptions, CalendarRange, CalendarValue } from './index'
 
+/** Weekend is Friday, whatever the locale says. */
+class FridayAdapter extends V0PlainDateAdapter {
+  override weekendDays (_locale?: string): readonly number[] {
+    return [5]
+  }
+}
+
 /** `addMonths` overflows the way `Date` does, so 31 January becomes 3 March. */
 class OverflowMonthAdapter extends V0PlainDateAdapter {
   override addMonths (date: Date, amount: number): Date {
@@ -170,6 +177,64 @@ describe('createCalendar', () => {
       expect(calendar.month.value.weeks).toHaveLength(5)
       expect(calendar.month.value.weeks[0]![0]!.iso).toBe('2026-01-26')
       expect(calendar.month.value.weeks[0]![0]!.outside).toBe(true)
+
+      stop()
+    })
+
+    it('should mark weekend days from the locale', () => {
+      const english = setup({ month: '2026-08', locale: 'en-US' })
+      const egypt = setup({ month: '2026-08', locale: 'ar-EG' })
+      const iran = setup({ month: '2026-08', locale: 'fa-IR' })
+
+      expect(cell(english.calendar, '2026-08-01').weekend).toBe(true)
+      expect(cell(english.calendar, '2026-08-02').weekend).toBe(true)
+      expect(cell(english.calendar, '2026-08-03').weekend).toBe(false)
+      expect(cell(egypt.calendar, '2026-08-01').weekend).toBe(true)
+      expect(cell(egypt.calendar, '2026-08-02').weekend).toBe(false)
+      expect(cell(egypt.calendar, '2026-08-07').weekend).toBe(true)
+      expect(cell(iran.calendar, '2026-08-07').weekend).toBe(true)
+      expect(cell(iran.calendar, '2026-08-01').weekend).toBe(false)
+
+      english.stop()
+      egypt.stop()
+      iran.stop()
+    })
+
+    it('should keep weekend days when the week start changes', () => {
+      const { calendar, stop } = setup({ month: '2026-08', locale: 'en-US', firstDayOfWeek: 1 })
+
+      expect(calendar.month.value.weeks[0]![0]!.iso).toBe('2026-07-27')
+      expect(cell(calendar, '2026-08-01').weekend).toBe(true)
+      expect(cell(calendar, '2026-08-02').weekend).toBe(true)
+      expect(cell(calendar, '2026-08-03').weekend).toBe(false)
+
+      stop()
+    })
+
+    it('should follow a locale ref onto weekend days', async () => {
+      const locale = shallowRef('en-US')
+      const { calendar, stop } = setup({ month: '2026-08', locale })
+
+      expect(cell(calendar, '2026-08-02').weekend).toBe(true)
+
+      locale.value = 'ar-EG'
+      await nextTick()
+
+      expect(cell(calendar, '2026-08-02').weekend).toBe(false)
+      expect(cell(calendar, '2026-08-07').weekend).toBe(true)
+
+      stop()
+    })
+
+    it('should use weekend days from the adapter', () => {
+      const { calendar, stop } = setup({
+        month: '2026-08',
+        adapter: new FridayAdapter('en-US'),
+      })
+
+      expect(cell(calendar, '2026-08-07').weekend).toBe(true)
+      expect(cell(calendar, '2026-08-01').weekend).toBe(false)
+      expect(cell(calendar, '2026-08-02').weekend).toBe(false)
 
       stop()
     })

@@ -60,11 +60,12 @@
       <button
         v-for="cell in week"
         :key="cell.iso"
-        class="h-8 data-[disabled=true]:opacity-40 data-[outside=true]:opacity-40 data-[mark=between]:bg-primary/20 data-[mark=between]:text-primary data-[mark=day]:rounded data-[mark=day]:bg-primary data-[mark=day]:text-on-primary data-[mark=start]:rounded-s data-[mark=start]:bg-primary data-[mark=start]:text-on-primary data-[mark=end]:rounded-e data-[mark=end]:bg-primary data-[mark=end]:text-on-primary data-[today=true]:rounded data-[today=true]:border data-[today=true]:border-divider"
+        class="h-8 data-[disabled=true]:opacity-40 data-[outside=true]:opacity-40 data-[weekend=true]:underline data-[mark=between]:bg-primary/20 data-[mark=between]:text-primary data-[mark=day]:rounded data-[mark=day]:bg-primary data-[mark=day]:text-on-primary data-[mark=start]:rounded-s data-[mark=start]:bg-primary data-[mark=start]:text-on-primary data-[mark=end]:rounded-e data-[mark=end]:bg-primary data-[mark=end]:text-on-primary data-[today=true]:rounded data-[today=true]:border data-[today=true]:border-divider"
         :data-disabled="cell.disabled || undefined"
         :data-mark="mark(cell.iso)"
         :data-outside="cell.outside || undefined"
         :data-today="cell.today || undefined"
+        :data-weekend="cell.weekend || undefined"
         :disabled="cell.disabled || cell.outside"
         type="button"
         @click="select(cell.iso)"

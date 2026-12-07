@@ -4,4 +4,4 @@
 
 feat(DatePicker): select a day or a range from a month grid
 
-DatePicker and DateRangePicker open a month grid. The value is a `YYYY-MM-DD` day, or `{ start, end }` for a range. Presets write a named selection.
+DatePicker and DateRangePicker open a month grid. The value is a `YYYY-MM-DD` day, or `{ start, end }` for a range. Presets write a named selection. Day cells set `data-weekend` from the locale's weekend. Saturday and Sunday is the default.

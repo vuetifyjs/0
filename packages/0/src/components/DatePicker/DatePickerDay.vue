@@ -9,6 +9,8 @@
  * visible month and the grid has not disabled it. A spill day is not a
  * selection. `aria-disabled` covers that day. `data-disabled` stays the
  * grid's own disabled flag, so the two attributes do not collapse.
+ * `data-weekend` marks a weekend day from the locale. Saturday and Sunday
+ * is the default.
  */
 
 <script lang="ts">
@@ -45,6 +47,8 @@
     isToday: boolean
     /** Whether the day belongs to an adjacent month. */
     isOutside: boolean
+    /** Whether the day is a weekend in the active locale. */
+    isWeekend: boolean
     /** Whether the grid's active descendant is this day. */
     isFocused: boolean
     /** Attributes for the cell. */
@@ -57,6 +61,7 @@
       'data-disabled': true | undefined
       'data-today': true | undefined
       'data-outside': true | undefined
+      'data-weekend': true | undefined
       'data-focused': true | undefined
       'onClick': () => void
     }
@@ -108,6 +113,7 @@
     const today = cell?.today === true
     const outside = cell?.outside === true
     const focused = cell?.focused === true
+    const weekend = cell?.weekend === true
     const day = cell?.day ?? Number(iso.slice(8, 10))
 
     return {
@@ -117,6 +123,7 @@
       isDisabled: shut || outside,
       isToday: today,
       isOutside: outside,
+      isWeekend: weekend,
       isFocused: focused,
       attrs: {
         'id': `${root.id}-day-${iso}`,
@@ -127,6 +134,7 @@
         'data-disabled': shut || undefined,
         'data-today': today || undefined,
         'data-outside': outside || undefined,
+        'data-weekend': weekend || undefined,
         'data-focused': focused || undefined,
         onClick,
       },

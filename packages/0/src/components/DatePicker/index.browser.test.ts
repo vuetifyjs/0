@@ -171,6 +171,75 @@ describe('datePicker', () => {
     expect(field.attributes('id')).toBe(`${group.attributes('id')}-field`)
   })
 
+  it('should mark weekend days from the locale', async () => {
+    const english = mountPicker({ locale: 'en-US' })
+
+    await nextTick()
+
+    expect(english.wrapper.get('[id$="-day-2026-08-01"]').attributes('data-weekend')).toBe('true')
+    expect(english.wrapper.get('[id$="-day-2026-08-02"]').attributes('data-weekend')).toBe('true')
+    expect(english.wrapper.get('[id$="-day-2026-08-03"]').attributes('data-weekend')).toBeUndefined()
+
+    const egypt = mountPicker({ locale: 'ar-EG' })
+
+    await nextTick()
+
+    expect(egypt.wrapper.get('[id$="-day-2026-08-02"]').attributes('data-weekend')).toBeUndefined()
+    expect(egypt.wrapper.get('[id$="-day-2026-08-07"]').attributes('data-weekend')).toBe('true')
+    expect(egypt.wrapper.get('[id$="-day-2026-08-01"]').attributes('data-weekend')).toBe('true')
+  })
+
+  it('should not select a day outside min and max', async () => {
+    const { model, wrapper } = mountPicker({ min: '2026-08-10', max: '2026-08-20' })
+
+    await nextTick()
+
+    const early = wrapper.get('[id$="-day-2026-08-09"]')
+
+    expect(early.attributes('data-disabled')).toBe('true')
+    expect(early.attributes('aria-disabled')).toBe('true')
+
+    await early.trigger('click')
+    await nextTick()
+
+    expect(model.value).toBeUndefined()
+
+    await day(wrapper, '10')!.trigger('click')
+    await nextTick()
+
+    expect(model.value).toBe('2026-08-10')
+
+    const late = wrapper.get('[id$="-day-2026-08-21"]')
+
+    expect(late.attributes('data-disabled')).toBe('true')
+
+    await late.trigger('click')
+    await nextTick()
+
+    expect(model.value).toBe('2026-08-10')
+  })
+
+  it('should not select a day the grid disables', async () => {
+    const { model, wrapper } = mountPicker({ days: ['2026-08-12'] })
+
+    await nextTick()
+
+    const closed = day(wrapper, '12')!
+
+    expect(closed.attributes('data-disabled')).toBe('true')
+    expect(closed.attributes('aria-disabled')).toBe('true')
+
+    await closed.trigger('click')
+    await nextTick()
+
+    expect(model.value).toBeUndefined()
+
+    await day(wrapper, '13')!.trigger('click')
+    await nextTick()
+
+    expect(model.value).toBe('2026-08-13')
+  })
+
   it('should not select a day while disabled', async () => {
     const { model, wrapper } = mountPicker({ disabled: true })
 

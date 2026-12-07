@@ -143,6 +143,8 @@ Range mode stores `{ start, end }`.
 
 `select` refuses a spill day and a disabled day. A spill day before year 0000 or after year 9999 is disabled, because it is not a `YYYY-MM-DD` day. Days between the ends can still be disabled. `readonly` makes `select` and `unselect` do nothing, and it does not mark cells disabled. Paging still runs.
 
+Each cell has `weekend`. It is true when the day is a weekend for the locale. The date adapter's `weekendDays` supplies those days from CLDR. Saturday and Sunday is the default. `ar-EG` is Friday and Saturday. An explicit `firstDayOfWeek` does not change which days are weekends.
+
 ## Reactivity
 
 | Property | Reactive | Notes |
