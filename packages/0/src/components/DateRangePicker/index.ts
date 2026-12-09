@@ -8,6 +8,7 @@ export type { DateRangePickerStartProps, DateRangePickerStartSlotProps } from '.
 
 // Components
 import {
+  DatePickerActivator,
   DatePickerContent,
   DatePickerDay,
   DatePickerDescription,
@@ -19,7 +20,6 @@ import {
   DatePickerPreset,
   DatePickerPrev,
   DatePickerTitle,
-  DatePickerTrigger,
 } from '#v0/components/DatePicker'
 
 // Context
@@ -111,11 +111,11 @@ export const DateRangePicker = {
    * @example
    * ```vue
    * <template>
-   *   <DateRangePicker.Trigger>Open</DateRangePicker.Trigger>
+   *   <DateRangePicker.Activator>Open</DateRangePicker.Activator>
    * </template>
    * ```
    */
-  Trigger: DatePickerTrigger,
+  Activator: DatePickerActivator,
   /**
    * Popover panel.
    *

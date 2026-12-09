@@ -25,7 +25,7 @@ Choose a start and an end from one month grid. The value is `{ start, end }`. Ea
 
 ## Usage
 
-The first click sets the start and clears an end. While the end is open, a click on or after the start sets the end. A click before the start replaces the start. A click after both ends exist starts a new range. Start and End are separate fields, so the two ends do not share one draft. The built-in presets are Today, Last 7 days, and This month.
+The first click sets the start and clears an end. While the end is open, a click on or after the start sets the end. A click before the start replaces the start. A click after both ends exist starts a new range. Start and End are separate fields, so the two ends do not share one draft. The built-in presets are Today, Last 7 days, and This month. Omit `presets` for those three, or pass `[]` for none. A selected cell sets `data-mark` to `day`, `start`, `end`, or `between`.
 
 ::: gn-example
 /components/date-range-picker/basic
@@ -46,7 +46,7 @@ A day that `days` disables can sit between the ends. It cannot be an endpoint. A
 
     <DateRangePicker.End />
 
-    <DateRangePicker.Trigger />
+    <DateRangePicker.Activator />
 
     <DateRangePicker.Content>
       <DateRangePicker.Prev />

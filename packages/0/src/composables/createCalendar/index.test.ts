@@ -39,6 +39,79 @@ class OverflowMonthAdapter extends V0PlainDateAdapter {
   }
 }
 
+/**
+ * Hour 23 does not exist on 28 March. `addDays` keeps the clock time, so
+ * 27 March 23:00 plus one day lands on 29 March. Matches America/Nuuk in
+ * 2026, where local 23:00 on 28 March is already 29 March.
+ */
+class GapHourAdapter extends V0PlainDateAdapter {
+  override addDays (date: Date, amount: number): Date {
+    const next = super.addDays(date, amount)
+
+    if (next.getFullYear() === 2026 && next.getMonth() === 2 && next.getDate() === 28 && next.getHours() === 23) {
+      return new Date(2026, 2, 29, 0, 0, 0, 0)
+    }
+
+    return next
+  }
+}
+
+/**
+ * Tomorrow's midnight resolves 30 minutes behind the clock. A fall-back
+ * repeats the hour, and `startOfDay` keeps the earlier offset. 5 October
+ * 2000 is a Thursday, so the grid never asks `startOfDay` for that midnight.
+ */
+class RepeatHourAdapter extends V0PlainDateAdapter {
+  override startOfDay (date: Date): Date {
+    if (
+      date.getFullYear() === 2000
+      && date.getMonth() === 9
+      && date.getDate() === 5
+      && date.getHours() === 0
+      && date.getMinutes() === 0
+      && date.getSeconds() === 0
+      && date.getMilliseconds() === 0
+    ) {
+      return new Date(2000, 9, 4, 23, 0, 0, 0)
+    }
+
+    return super.startOfDay(date)
+  }
+}
+
+/**
+ * The stamped next midnight is 5 October, but the local date falls back to
+ * 3 October for a minute at 23:30:30. 5 October 2000 is a Thursday, so the
+ * grid never asks `startOfDay` for that midnight, and the lie is not on a
+ * cell's midnight.
+ */
+class FoldBackAdapter extends V0PlainDateAdapter {
+  override startOfDay (date: Date): Date {
+    if (
+      date.getFullYear() === 2000
+      && date.getMonth() === 9
+      && date.getDate() === 5
+      && date.getHours() === 0
+      && date.getMinutes() === 0
+      && date.getSeconds() === 0
+      && date.getMilliseconds() === 0
+    ) {
+      return new Date(2000, 9, 6, 0, 0, 0, 0)
+    }
+
+    return super.startOfDay(date)
+  }
+
+  override toISO (date: Date): string {
+    const mark = new Date(2000, 9, 4, 23, 30, 0, 0).getTime()
+    const t = date.getTime()
+
+    if (t >= mark + 30_000 && t < mark + 90_000) return '2000-10-03'
+
+    return super.toISO(date)
+  }
+}
+
 /** Next midnight is not ahead of the current instant. */
 class FrozenDayAdapter extends V0PlainDateAdapter {
   override addDays (date: Date, _amount: number): Date {
@@ -327,6 +400,8 @@ describe('createCalendar', () => {
 
       expect(calendar.value.value).toBe('2026-02-10')
       expect(cell(calendar, '2026-02-10').selected).toBe(true)
+      expect(cell(calendar, '2026-02-10').mark).toBe('day')
+      expect(cell(calendar, '2026-02-11').mark).toBeUndefined()
 
       calendar.select('2026-02-10')
 
@@ -374,6 +449,7 @@ describe('createCalendar', () => {
       calendar.select('2026-08-10')
 
       expect(calendar.value.value).toEqual({ start: '2026-08-10', end: undefined })
+      expect(cell(calendar, '2026-08-10').mark).toBe('day')
 
       calendar.select('2026-08-04')
 
@@ -383,6 +459,10 @@ describe('createCalendar', () => {
 
       expect(calendar.value.value).toEqual({ start: '2026-08-04', end: '2026-08-12' })
       expect(cell(calendar, '2026-08-08').selected).toBe(true)
+      expect(cell(calendar, '2026-08-03').mark).toBeUndefined()
+      expect(cell(calendar, '2026-08-04').mark).toBe('start')
+      expect(cell(calendar, '2026-08-08').mark).toBe('between')
+      expect(cell(calendar, '2026-08-12').mark).toBe('end')
 
       calendar.select('2026-08-20')
 
@@ -395,6 +475,8 @@ describe('createCalendar', () => {
       const earlier = setup({ month: '2026-08', mode: 'range', value: { end: '2026-08-10' } })
 
       expect(cell(earlier.calendar, '2026-08-10').selected).toBe(true)
+      expect(cell(earlier.calendar, '2026-08-10').mark).toBe('day')
+      expect(cell(earlier.calendar, '2026-08-09').mark).toBeUndefined()
 
       earlier.calendar.select('2026-08-04')
 
@@ -409,6 +491,12 @@ describe('createCalendar', () => {
       expect(later.calendar.value.value).toEqual({ start: '2026-08-10', end: '2026-08-20' })
 
       later.stop()
+
+      const same = setup({ month: '2026-08', mode: 'range', value: { start: '2026-08-10', end: '2026-08-10' } })
+
+      expect(cell(same.calendar, '2026-08-10').mark).toBe('day')
+
+      same.stop()
     })
 
     it('should refuse outside days and days a predicate disables', () => {
@@ -999,6 +1087,72 @@ describe('createCalendar', () => {
       stop()
     })
 
+    it('should not pull a spill day back across min or max', () => {
+      const high = setup({ month: '2026-08', max: '2026-08-31' })
+
+      high.calendar.focus('2026-09-01')
+      high.calendar.move('week', 1)
+      high.calendar.move('day', 1)
+
+      expect(high.calendar.focused.value).toBe('2026-09-01')
+      expect(high.calendar.anchor.value).toBe('2026-08')
+
+      high.calendar.focus('2026-08-20')
+      high.calendar.move('week', 1)
+
+      expect(high.calendar.focused.value).toBe('2026-08-27')
+
+      high.stop()
+
+      const low = setup({ month: '2026-08', min: '2026-08-01' })
+
+      low.calendar.focus('2026-07-31')
+      low.calendar.move('week', -1)
+
+      expect(low.calendar.focused.value).toBe('2026-07-31')
+
+      low.calendar.focus('2026-08-10')
+      low.calendar.move('week', -1)
+
+      expect(low.calendar.focused.value).toBe('2026-08-03')
+
+      low.stop()
+    })
+
+    it('should keep a spill day when the next page is walled', () => {
+      const high = setup({ month: '2026-08', max: '2026-08-31' })
+
+      high.calendar.focus('2026-09-01')
+      high.calendar.next()
+
+      expect(high.calendar.anchor.value).toBe('2026-08')
+      expect(high.calendar.focused.value).toBe('2026-09-01')
+
+      high.stop()
+
+      const low = setup({ month: '2026-08', min: '2026-08-01' })
+
+      low.calendar.focus('2026-07-31')
+      low.calendar.prev()
+
+      expect(low.calendar.anchor.value).toBe('2026-08')
+      expect(low.calendar.focused.value).toBe('2026-07-31')
+
+      low.stop()
+    })
+
+    it('should store a reversed range in ascending order', () => {
+      const value = shallowRef<CalendarValue>({ start: '2026-08-20', end: '2026-08-10' })
+      const { calendar, stop } = setup({ mode: 'range', month: '2026-08', value })
+
+      expect(calendar.value.value).toEqual({ start: '2026-08-10', end: '2026-08-20' })
+      expect(value.value).toEqual({ start: '2026-08-10', end: '2026-08-20' })
+      expect(cell(calendar, '2026-08-10').mark).toBe('start')
+      expect(cell(calendar, '2026-08-20').mark).toBe('end')
+
+      stop()
+    })
+
     it('should stop paging at the first and last representable months', () => {
       const top = setup({ month: '9999-12', firstDayOfWeek: 0 })
 
@@ -1048,6 +1202,28 @@ describe('createCalendar', () => {
       expect(bottom.calendar.anchor.value).toBe('0000-01')
       expect(bottom.calendar.focused.value).toBe('0000-01-01')
       expect(bottom.calendar.month.value.weeks.length).toBeGreaterThan(0)
+
+      bottom.stop()
+    })
+
+    it('should not pull a spill day across the year rail', () => {
+      const top = setup({ month: '9999-12', max: '9999-12-20' })
+
+      top.calendar.focus('9999-12-31')
+      top.calendar.move('year', 1)
+
+      expect(top.calendar.focused.value).toBe('9999-12-31')
+      expect(top.calendar.anchor.value).toBe('9999-12')
+
+      top.stop()
+
+      const bottom = setup({ month: '0000-01', min: '0000-01-10' })
+
+      bottom.calendar.focus('0000-01-01')
+      bottom.calendar.move('year', -1)
+
+      expect(bottom.calendar.focused.value).toBe('0000-01-01')
+      expect(bottom.calendar.anchor.value).toBe('0000-01')
 
       bottom.stop()
     })
@@ -1236,6 +1412,51 @@ describe('createCalendar', () => {
 
       expect(cell(calendar, '2026-08-04').today).toBe(false)
       expect(cell(calendar, '2026-08-05').today).toBe(true)
+
+      stop()
+    })
+
+    it('should roll today when the current hour does not exist tomorrow', () => {
+      vi.setSystemTime(new Date(2026, 2, 27, 23, 0, 0))
+
+      const { calendar, stop } = setup({ month: '2026-03', adapter: new GapHourAdapter() })
+
+      expect(cell(calendar, '2026-03-27').today).toBe(true)
+
+      vi.advanceTimersByTime(60 * 60 * 1000)
+
+      expect(cell(calendar, '2026-03-27').today).toBe(false)
+      expect(cell(calendar, '2026-03-28').today).toBe(true)
+
+      stop()
+    })
+
+    it('should roll today when the next midnight resolves behind the clock', () => {
+      vi.setSystemTime(new Date(2000, 9, 4, 23, 30, 0, 0))
+
+      const { calendar, stop } = setup({ month: '2000-10', adapter: new RepeatHourAdapter() })
+
+      expect(cell(calendar, '2000-10-04').today).toBe(true)
+
+      vi.advanceTimersByTime(30 * 60 * 1000)
+
+      expect(cell(calendar, '2000-10-04').today).toBe(false)
+      expect(cell(calendar, '2000-10-05').today).toBe(true)
+
+      stop()
+    })
+
+    it('should roll today when the local date falls back before the next midnight', () => {
+      vi.setSystemTime(new Date(2000, 9, 4, 23, 30, 0, 0))
+
+      const { calendar, stop } = setup({ month: '2000-10', adapter: new FoldBackAdapter() })
+
+      expect(cell(calendar, '2000-10-04').today).toBe(true)
+
+      vi.advanceTimersByTime(30_000)
+
+      expect(cell(calendar, '2000-10-04').today).toBe(false)
+      expect(cell(calendar, '2000-10-03').today).toBe(true)
 
       stop()
     })

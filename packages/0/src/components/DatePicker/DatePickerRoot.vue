@@ -63,8 +63,8 @@
     locale?: string
     /** Weekday column labels. @default 'narrow' */
     weekdayFormat?: CalendarWeekdayFormat
-    /** Omit for the built-in set. `false` for none. An array replaces the built-in set. */
-    presets?: readonly DatePreset[] | false
+    /** Omit for the built-in set. `[]` for none. An array replaces the built-in set. */
+    presets?: readonly DatePreset[]
     /** Close after the selection becomes complete. @default true */
     close?: boolean
     /** Set it to submit the canonical value with a form. */
@@ -125,7 +125,7 @@
   }
 
   export interface DatePickerRootContext extends DatePickerContext {
-    /** Popover wired to `open`. Trigger and Content attach to it. */
+    /** Popover wired to `open`. Activator and Content attach to it. */
     readonly popover: PopoverReturn
     /** Id of the group element. Parts derive their ids from it. */
     readonly id: string

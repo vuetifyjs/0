@@ -62,7 +62,9 @@
   root.popover.attach(() => {
     const node = toElement(atomRef.value?.element)
 
-    return node instanceof HTMLElement ? node : null
+    // `HTMLElement` is not declared under Node SSR. The check would throw
+    // before the popover ever has an element.
+    return typeof HTMLElement !== 'undefined' && node instanceof HTMLElement ? node : null
   })
 
   const slotProps = toRef((): DatePickerContentSlotProps => ({

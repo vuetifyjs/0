@@ -61,8 +61,8 @@
     locale?: string
     /** Weekday column labels. @default 'narrow' */
     weekdayFormat?: CalendarWeekdayFormat
-    /** Omit for the built-in set. `false` for none. An array replaces the built-in set. */
-    presets?: readonly DatePreset[] | false
+    /** Omit for the built-in set. `[]` for none. An array replaces the built-in set. */
+    presets?: readonly DatePreset[]
     /** Close after the range has both ends. @default true */
     close?: boolean
     /** Set it to submit the canonical value with a form. */

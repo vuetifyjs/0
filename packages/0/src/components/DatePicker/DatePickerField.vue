@@ -105,10 +105,24 @@
   }
 
   // A grid click updates the model. Leave an in-progress edit alone.
-  watch(() => edgeText(), next => {
-    if (focused.value || side === 'value') return
+  // Reset clears `isTouched` without changing the side, and an edit that
+  // never blurred never set `isTouched`, so `resets` has to be a dependency
+  // or that draft stays on screen. A clean field that just took focus is
+  // not an edit: a swapped side still has to land in it.
+  watch(() => [edgeText(), root.input.isTouched.value, root.resets.value] as const, ([text, touched, generation], previous) => {
+    if (side === 'value' || isUndefined(previous)) return
 
-    local.value = next
+    const cleared = previous[1] === true && touched === false
+    const moved = previous[0] !== text
+    const reset = previous[2] !== generation
+
+    if (!cleared && !moved && !reset) return
+
+    const dirty = local.value !== previous[0]
+
+    if (focused.value && dirty && !cleared && !reset) return
+
+    local.value = text
   })
 
   function shown () {

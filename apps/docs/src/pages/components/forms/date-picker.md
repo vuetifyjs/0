@@ -42,7 +42,7 @@ Type a day into the field, or click a cell. Today is the built-in preset. Arrow 
   <DatePicker.Root>
     <DatePicker.Field />
 
-    <DatePicker.Trigger />
+    <DatePicker.Activator />
 
     <DatePicker.Content>
       <DatePicker.Prev />
@@ -94,7 +94,7 @@ flowchart TD
 
 ### Open the month
 
-The grid sits in the popover. Trigger toggles it with the native `popovertarget`, so the button has no click handler of its own. A click handler would toggle the popover twice. Choosing a day closes the popover. Clearing the field, and paging the month, leave it open.
+The grid sits in the popover. Activator toggles it with the native `popovertarget`, so the button has no click handler of its own. A click handler would toggle the popover twice. Choosing a day closes the popover. Clearing the field, and paging the month, leave it open.
 
 The field is a text input, not `<input type="date">`. Blur writes `YYYY-MM-DD`. A day the grid would refuse stays in the field and the control becomes invalid. An empty field clears the selection, unless `mandatory` is set.
 :::
@@ -117,7 +117,7 @@ The keys apply while Grid is focused. A disabled grid ignores them and leaves th
 | `Enter` / `Space` | Select the focused day when it belongs to the visible month. A spill day is not a selection |
 | `Escape` | Close the popover when it is open |
 
-`readonly` still moves focus. Enter and Space do not change the selection. Prev and Next stay available. `disabled` takes the grid out of the tab order, disables Prev, Next, Preset, and Trigger, and closes an open popover.
+`readonly` still moves focus. Enter and Space do not change the selection. Prev and Next stay available. `disabled` takes the grid out of the tab order, disables Prev, Next, Preset, and Activator, and closes an open popover.
 
 ### Locale keys
 
@@ -126,6 +126,8 @@ Names come from [useLocale](/composables/plugins/use-locale). Without a translat
 | Key | Default | Used for |
 | --- | --- | --- |
 | `DatePicker.label` | `Date` | Root and the single field |
+| `DatePicker.start` | `Start date` | The start field when `mode` is `range` |
+| `DatePicker.end` | `End date` | The end field when `mode` is `range` |
 | `DatePicker.previous` | `Previous month` | Prev |
 | `DatePicker.next` | `Next month` | Next |
 | `DatePicker.invalid` | `Invalid date` | A typed day the grid refused |
@@ -154,7 +156,7 @@ After the selection becomes complete, while the popover is already open. The val
 
 ??? What do the presets do?
 
-With `presets` omitted, single mode offers Today. An array replaces that set. `false` or `[]` offers none. A preset writes the selection in one step, including a day that is not on the visible month, then pages to it. A preset is refused when an endpoint is outside `min`, `max`, or `days`. The preset button shows the catalog string for `DatePicker.preset.<id>` when that key exists. The preset's own label is used only when the key is missing, so an id of `today`, `last-7`, or `month` shows Today, Last 7 days, or This month.
+With `presets` omitted, single mode offers Today. An array replaces that set. `[]` offers none. A preset writes the selection in one step, including a day that is not on the visible month, then pages to it. A preset is refused when an endpoint is outside `min`, `max`, or `days`. The preset button shows the catalog string for `DatePicker.preset.<id>` when that key exists. The preset's own label is used only when the key is missing, so an id of `today`, `last-7`, or `month` shows Today, Last 7 days, or This month.
 
 ??? How does the field validate?
 

@@ -7,7 +7,7 @@
  * Field, open state, and presets around `createCalendar`. The grid still owns
  * selection, paging, and which days can be chosen. The field speaks
  * `YYYY-MM-DD`, or `YYYY-MM-DD/YYYY-MM-DD` for a range (`YYYY-MM-DD/` while
- * the end is open). There is no format string: the plain date adapter ignores
+ * the end is open, `/YYYY-MM-DD` while only the end is set). There is no format string: the plain date adapter ignores
  * one.
  *
  * `disabled` is the control. Days are `days`, forwarded as the grid's
@@ -195,6 +195,19 @@ export interface DatePickerContext extends CalendarContext {
   text: Readonly<Ref<string>>
   /** Text the field is editing. `commit` parses it. */
   draft: Readonly<Ref<string>>
+  /**
+   * Increments on every `reset`, including one that restores the same value.
+   * A start or end field watches it to drop an edit that never committed.
+   *
+   * @example
+   * ```ts
+   * const picker = createDatePicker()
+   *
+   * picker.input.reset()
+   * picker.resets.value // 1
+   * ```
+   */
+  resets: Readonly<Ref<number>>
   /** Built-in presets, the caller's list, or none. */
   presets: ComputedRef<readonly DatePreset[]>
   /** Control disabled. Days use `days`. */
@@ -244,8 +257,9 @@ export interface DatePickerContext extends CalendarContext {
    */
   edge: (side: 'start' | 'end', raw: string) => boolean
   /**
-   * Write a preset onto the model and page to its start. Refuses a preset
-   * whose ends the grid would refuse. Does not call `select`.
+   * Write a preset onto the model and page to its start, or to its end when
+   * the range has no start. Reversed ends are stored in order. Refuses a
+   * preset whose ends the grid would refuse. Does not call `select`.
    *
    * @example
    * ```ts
@@ -317,6 +331,7 @@ export function createDatePicker<Z = Date> (options: DatePickerOptions<Z> = {}):
   const invalid = shallowRef(false)
   const draft = shallowRef('')
   const rev = shallowRef(0)
+  const resets = shallowRef(0)
 
   // Handing an installed adapter to the grid marks it caller-owned, which
   // drops the plugin's live locale and week start. The clock still uses
@@ -645,11 +660,23 @@ export function createDatePicker<Z = Date> (options: DatePickerOptions<Z> = {}):
 
     if (isUndefined(next) || !shape || !endpoints(next)) return false
 
-    model.value = next
+    if (isString(next)) {
+      model.value = next
+      calendar.goto(next)
+      canon()
 
-    const start = isString(next) ? next : next.start
+      return true
+    }
 
-    if (isString(start)) calendar.goto(start)
+    const start = isString(next.start) ? next.start : undefined
+    const end = isString(next.end) ? next.end : undefined
+    const flipped = isString(start) && isString(end) && end < start
+
+    model.value = flipped ? { start: end, end: start } : next
+
+    const page = flipped ? end : (start ?? end)
+
+    if (isString(page)) calendar.goto(page)
 
     canon()
 
@@ -677,6 +704,7 @@ export function createDatePicker<Z = Date> (options: DatePickerOptions<Z> = {}):
     invalid.value = false
     input.reset()
     draft.value = textOf(model.value)
+    resets.value++
   }
 
   function finished (next: CalendarValue) {
@@ -700,8 +728,10 @@ export function createDatePicker<Z = Date> (options: DatePickerOptions<Z> = {}):
     })
 
     // Immediate, so a picker created disabled and open still closes.
-    watch(() => toValue(disabled) === true, on => {
-      if (on) open.value = false
+    // `open` stays in the source: a parent can set it true after that
+    // edge, or in the same turn the flag settles true.
+    watch(() => toValue(disabled) === true && open.value, shut => {
+      if (shut) open.value = false
     }, { immediate: true })
 
     if (IN_BROWSER) {
@@ -721,6 +751,7 @@ export function createDatePicker<Z = Date> (options: DatePickerOptions<Z> = {}):
     open,
     text,
     draft,
+    resets,
     presets,
     isDisabled,
     isReadonly,
@@ -739,11 +770,20 @@ export function createDatePicker<Z = Date> (options: DatePickerOptions<Z> = {}):
 }
 
 function writable<T> (source: MaybeRefOrGetter<T> | undefined, fallback: T): Ref<T> {
-  if (isRef(source) && !isReadonly(source)) return source
+  // `toRef(props, key)` is not `isReadonly`, but the props proxy rejects
+  // the assignment. Snapshot it, the same as a getter or `readonly()`.
+  // A ref onto a mutable object stays shared.
+  if (isRef(source) && !isReadonly(source) && !isReadonly(targetOf(source))) return source
 
   if (isUndefined(source)) return shallowRef(fallback) as Ref<T>
 
   return shallowRef(toValue(source)) as Ref<T>
+}
+
+function targetOf (source: object): unknown {
+  if (!('_object' in source)) return undefined
+
+  return (source as { _object?: unknown })._object
 }
 
 function borrow<Z> (namespace: string) {
@@ -762,7 +802,7 @@ function real (value: unknown): value is string {
   const year = Number(value.slice(0, 4))
   const month = Number(value.slice(5, 7))
   const day = Number(value.slice(8, 10))
-  const date = new Date(Date.UTC(year, month - 1, day))
+  const date = utc(year, month - 1, day)
 
   return date.getUTCFullYear() === year
     && date.getUTCMonth() === month - 1
@@ -788,14 +828,23 @@ function shift (iso: string, amount: number) {
   const month = Number(iso.slice(5, 7))
   const day = Number(iso.slice(8, 10))
 
-  return stamp(new Date(Date.UTC(year, month - 1, day + amount)))
+  return stamp(utc(year, month - 1, day + amount))
 }
 
 function monthEnd (iso: string) {
   const year = Number(iso.slice(0, 4))
   const month = Number(iso.slice(5, 7))
 
-  return stamp(new Date(Date.UTC(year, month, 0)))
+  return stamp(utc(year, month, 0))
+}
+
+// `Date.UTC` maps years 0–99 onto 1900–1999. `setUTCFullYear` does not.
+function utc (year: number, monthIndex: number, day: number) {
+  const date = new Date(0)
+
+  date.setUTCFullYear(year, monthIndex, day)
+
+  return date
 }
 
 function stamp (date: Date) {
@@ -821,10 +870,64 @@ function untilMidnight<T> (adapter: DateAdapter<T>) {
 
   if (isNull(current)) return 86_400_000
 
-  const next = adapter.startOfDay(adapter.addDays(current, 1))
-  const ms = adapter.toJsDate(next).getTime() - adapter.toJsDate(current).getTime()
+  // Add the day from midnight. The current hour may not exist tomorrow
+  // (a spring-forward gap), and `addDays` would then skip that date.
+  const now = adapter.toJsDate(current).getTime()
+  const next = adapter.startOfDay(adapter.addDays(adapter.startOfDay(current), 1))
+  const ms = adapter.toJsDate(next).getTime() - now
 
-  return ms > 0 ? ms : 86_400_000
+  // An equal stamp is a frozen day, not a real midnight. Leave it on the
+  // one-day wait. Anything else may still be the wrong instant: a fall-back
+  // can repeat an hour (the stamp lands behind the clock) or hand the
+  // local date back before that stamp (the clock falls to yesterday).
+  if (ms === 0) return 86_400_000
+
+  const sooner = untilNextDay(adapter, current, now)
+
+  if (ms > 0 && sooner >= ms) return ms
+
+  return sooner > 0 ? sooner : 86_400_000
+}
+
+function untilNextDay<T> (adapter: DateAdapter<T>, current: T, now: number) {
+  const day = adapter.toISO(current)
+  const span = 36 * 3_600_000
+  const step = 60_000
+  const limit = now + span
+  let prev = now
+
+  for (let t = now + step; t <= limit; t += step) {
+    if (sameDay(adapter, t, day)) {
+      prev = t
+      continue
+    }
+
+    return refineDay(adapter, day, prev, t) - now
+  }
+
+  if (!sameDay(adapter, limit, day)) return refineDay(adapter, day, prev, limit) - now
+
+  return 86_400_000
+}
+
+function sameDay<T> (adapter: DateAdapter<T>, ms: number, day: string) {
+  const at = adapter.date(new Date(ms))
+
+  return isNull(at) || adapter.toISO(at) === day
+}
+
+function refineDay<T> (adapter: DateAdapter<T>, day: string, lo: number, hi: number) {
+  let low = lo
+  let high = hi
+
+  while (low + 1 < high) {
+    const mid = Math.floor((low + high) / 2)
+
+    if (sameDay(adapter, mid, day)) low = mid
+    else high = mid
+  }
+
+  return high
 }
 
 function singlePresets (today: string): DatePreset[] {

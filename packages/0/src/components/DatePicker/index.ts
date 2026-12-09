@@ -1,3 +1,4 @@
+export { default as DatePickerActivator } from './DatePickerActivator.vue'
 export { default as DatePickerContent } from './DatePickerContent.vue'
 export { default as DatePickerDay } from './DatePickerDay.vue'
 export { default as DatePickerDescription } from './DatePickerDescription.vue'
@@ -11,8 +12,8 @@ export { default as DatePickerPrev } from './DatePickerPrev.vue'
 export { provideDatePickerRoot, useDatePickerRoot } from './DatePickerRoot.vue'
 export { default as DatePickerRoot } from './DatePickerRoot.vue'
 export { default as DatePickerTitle } from './DatePickerTitle.vue'
-export { default as DatePickerTrigger } from './DatePickerTrigger.vue'
 
+export type { DatePickerActivatorProps, DatePickerActivatorSlotProps } from './DatePickerActivator.vue'
 export type { DatePickerContentProps, DatePickerContentSlotProps } from './DatePickerContent.vue'
 export type { DatePickerDayProps, DatePickerDaySlotProps } from './DatePickerDay.vue'
 export type { DatePickerDescriptionProps, DatePickerDescriptionSlotProps } from './DatePickerDescription.vue'
@@ -25,9 +26,9 @@ export type { DatePickerPresetProps, DatePickerPresetSlotProps } from './DatePic
 export type { DatePickerPrevProps, DatePickerPrevSlotProps } from './DatePickerPrev.vue'
 export type { DatePickerRootContext, DatePickerRootProps, DatePickerRootSlotProps } from './DatePickerRoot.vue'
 export type { DatePickerTitleProps, DatePickerTitleSlotProps } from './DatePickerTitle.vue'
-export type { DatePickerTriggerProps, DatePickerTriggerSlotProps } from './DatePickerTrigger.vue'
 
 // Context
+import Activator from './DatePickerActivator.vue'
 import Content from './DatePickerContent.vue'
 import Day from './DatePickerDay.vue'
 import Description from './DatePickerDescription.vue'
@@ -40,12 +41,11 @@ import Preset from './DatePickerPreset.vue'
 import Prev from './DatePickerPrev.vue'
 import Root from './DatePickerRoot.vue'
 import Title from './DatePickerTitle.vue'
-import Trigger from './DatePickerTrigger.vue'
 
 /**
  * Month grid for picking a day.
  *
- * The value is `YYYY-MM-DD`. Open the grid from Trigger, and render one
+ * The value is `YYYY-MM-DD`. Open the grid from Activator, and render one
  * Day for each cell Grid provides.
  *
  * @see https://0.vuetifyjs.com/components/forms/date-picker
@@ -62,7 +62,7 @@ import Trigger from './DatePickerTrigger.vue'
  * <template>
  *   <DatePicker.Root v-model="value" month="2026-08">
  *     <DatePicker.Field />
- *     <DatePicker.Trigger>Open</DatePicker.Trigger>
+ *     <DatePicker.Activator>Open</DatePicker.Activator>
  *     <DatePicker.Content>
  *       <DatePicker.Grid v-slot="{ weekdays, weeks }">
  *         <div role="row">
@@ -109,12 +109,12 @@ export const DatePicker = {
    * ```vue
    * <template>
    *   <DatePicker.Root v-model="value">
-   *     <DatePicker.Trigger>Open</DatePicker.Trigger>
+   *     <DatePicker.Activator>Open</DatePicker.Activator>
    *   </DatePicker.Root>
    * </template>
    * ```
    */
-  Trigger,
+  Activator,
   /**
    * Popover panel. Put the grid inside it.
    *
@@ -122,7 +122,7 @@ export const DatePicker = {
    * ```vue
    * <template>
    *   <DatePicker.Root v-model="value">
-   *     <DatePicker.Trigger>Open</DatePicker.Trigger>
+   *     <DatePicker.Activator>Open</DatePicker.Activator>
    *     <DatePicker.Content />
    *   </DatePicker.Root>
    * </template>

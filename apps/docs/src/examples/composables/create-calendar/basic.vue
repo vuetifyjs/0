@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import CalendarGrid from './CalendarGrid.vue'
-  import { caption, day, mark } from './month'
+  import { caption, day } from './month'
   import { createCalendar } from '@vuetify/v0'
   import { shallowRef, toRef } from 'vue'
 
@@ -16,17 +16,12 @@
   const { month, label, weekdays, value } = calendar
 
   const summary = toRef(() => caption(value.value, mode.value))
-
-  function paint (iso: string) {
-    return mark(value.value, iso)
-  }
 </script>
 
 <template>
-  <div class="flex flex-col gap-3 p-3">
+  <div class="mx-auto flex w-72 flex-col gap-3">
     <CalendarGrid
       :label
-      :mark="paint"
       :next="calendar.next"
       :prev="calendar.prev"
       :select="calendar.select"
@@ -36,7 +31,7 @@
 
     <div class="flex items-center justify-center gap-2">
       <button
-        class="rounded border border-divider px-2 py-1 data-[state=on]:bg-primary data-[state=on]:text-on-primary"
+        class="px-3 h-8 rounded border border-divider bg-surface text-sm hover:bg-surface-tint data-[state=on]:bg-primary data-[state=on]:text-on-primary data-[state=on]:border-primary"
         :data-state="mode === 'single' ? 'on' : undefined"
         type="button"
         @click="mode = 'single'"
@@ -45,7 +40,7 @@
       </button>
 
       <button
-        class="rounded border border-divider px-2 py-1 data-[state=on]:bg-primary data-[state=on]:text-on-primary"
+        class="px-3 h-8 rounded border border-divider bg-surface text-sm hover:bg-surface-tint data-[state=on]:bg-primary data-[state=on]:text-on-primary data-[state=on]:border-primary"
         :data-state="mode === 'range' ? 'on' : undefined"
         type="button"
         @click="mode = 'range'"
@@ -54,7 +49,7 @@
       </button>
     </div>
 
-    <p class="text-sm">
+    <p class="text-center text-sm">
       {{ summary }}
     </p>
   </div>

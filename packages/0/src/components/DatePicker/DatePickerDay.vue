@@ -9,6 +9,7 @@
  * visible month and the grid has not disabled it. A spill day is not a
  * selection. `aria-disabled` covers that day. `data-disabled` stays the
  * grid's own disabled flag, so the two attributes do not collapse.
+ * `data-mark` is `start`, `end`, `between`, or `day` when the cell is selected.
  * `data-weekend` marks a weekend day from the locale. Saturday and Sunday
  * is the default.
  */
@@ -41,6 +42,8 @@
     iso: string
     /** Whether the day is selected, or lies inside a range. */
     isSelected: boolean
+    /** `start`, `end`, `between`, or `day`. Absent when the day is not selected. */
+    mark: CalendarCell['mark']
     /** Whether the day cannot be selected. */
     isDisabled: boolean
     /** Whether the day is today. */
@@ -57,6 +60,7 @@
       'role': 'gridcell'
       'aria-selected': boolean
       'aria-disabled': boolean
+      'data-mark': CalendarCell['mark']
       'data-selected': true | undefined
       'data-disabled': true | undefined
       'data-today': true | undefined
@@ -120,6 +124,7 @@
       day,
       iso,
       isSelected: selected,
+      mark: cell?.mark,
       isDisabled: shut || outside,
       isToday: today,
       isOutside: outside,
@@ -130,6 +135,7 @@
         'role': 'gridcell',
         'aria-selected': selected,
         'aria-disabled': shut || outside,
+        'data-mark': cell?.mark,
         'data-selected': selected || undefined,
         'data-disabled': shut || undefined,
         'data-today': today || undefined,

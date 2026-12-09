@@ -1,5 +1,5 @@
 /**
- * @module DatePickerTrigger
+ * @module DatePickerActivator
  *
  * @see https://0.vuetifyjs.com/components/forms/date-picker
  *
@@ -25,17 +25,17 @@
   // Types
   import type { AtomExpose, AtomProps } from '#v0/components/Atom'
 
-  export interface DatePickerTriggerProps extends AtomProps {
+  export interface DatePickerActivatorProps extends AtomProps {
     /** Namespace for connecting to DatePicker.Root. */
     namespace?: string
   }
 
-  export interface DatePickerTriggerSlotProps {
+  export interface DatePickerActivatorSlotProps {
     /** Whether the popover is open. */
     isOpen: boolean
     /** Whether the control is disabled. */
     isDisabled: boolean
-    /** Attributes for the trigger. */
+    /** Attributes for the activator. */
     attrs: {
       'popovertarget': string | undefined
       'type': 'button' | undefined
@@ -55,19 +55,19 @@
 </script>
 
 <script setup lang="ts">
-  defineOptions({ name: 'DatePickerTrigger', inheritAttrs: false })
+  defineOptions({ name: 'DatePickerActivator', inheritAttrs: false })
 
   const attrs = useAttrs()
 
   defineSlots<{
-    default: (props: DatePickerTriggerSlotProps) => any
+    default: (props: DatePickerActivatorSlotProps) => any
   }>()
 
   const {
     as = 'button',
     renderless,
     namespace = 'v0:date-picker',
-  } = defineProps<DatePickerTriggerProps>()
+  } = defineProps<DatePickerActivatorProps>()
 
   const root = useDatePickerRoot(namespace)
   const atomRef = useTemplateRef<AtomExpose>('atom')
@@ -87,7 +87,7 @@
     onClick()
   }
 
-  const slotProps = toRef((): DatePickerTriggerSlotProps => {
+  const slotProps = toRef((): DatePickerActivatorSlotProps => {
     const button = as === 'button'
     const blocked = root.isDisabled.value
     const target = blocked ? undefined : root.popover.id

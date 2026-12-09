@@ -10,7 +10,7 @@
 <template>
   <DatePicker.Root v-model="value" month="2026-08">
     <DatePicker.Field />
-    <DatePicker.Trigger>Open</DatePicker.Trigger>
+    <DatePicker.Activator>Open</DatePicker.Activator>
 
     <DatePicker.Content>
       <DatePicker.Grid v-slot="{ weekdays, weeks }">
