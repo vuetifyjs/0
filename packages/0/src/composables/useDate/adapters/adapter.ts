@@ -14,6 +14,9 @@
 // Types
 import type { Temporal } from '@js-temporal/polyfill'
 
+// Week info
+import { deriveWeekInfo } from '../weekinfo'
+
 export abstract class DateAdapter<T = Temporal.PlainDateTime> {
   /** Current locale for formatting */
   abstract get locale (): string
@@ -21,6 +24,21 @@ export abstract class DateAdapter<T = Temporal.PlainDateTime> {
   abstract get firstDayOfWeek (): number
   abstract set locale (value: string)
   abstract set firstDayOfWeek (value: number)
+
+  /**
+   * Weekend days for `locale`, using 0=Sunday … 6=Saturday.
+   *
+   * The adapter does not store a weekend of its own. This reads CLDR weekend
+   * data for the locale. Most regions, including the world default, use
+   * Saturday and Sunday (`[0, 6]`). `ar-EG` is Friday and Saturday, `fa-IR`
+   * is Friday, and `en-IN` is Sunday. Override this when a calendar does not
+   * follow that locale. An explicit week-start does not change the result.
+   *
+   * @param locale BCP 47 tag. Defaults to this adapter's locale.
+   */
+  weekendDays (locale: string = this.locale): readonly number[] {
+    return deriveWeekInfo(locale).weekend
+  }
 
   // ============================================
   // Construction & Conversion

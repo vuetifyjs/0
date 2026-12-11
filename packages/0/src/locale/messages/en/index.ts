@@ -49,6 +49,22 @@ export default {
   DataGrid: {
     resizeHandle: 'Resize column',
   },
+  DatePicker: {
+    end: 'End date',
+    invalid: 'Invalid date',
+    label: 'Date',
+    next: 'Next month',
+    preset: {
+      'last-7': 'Last 7 days',
+      'month': 'This month',
+      'today': 'Today',
+    },
+    previous: 'Previous month',
+    start: 'Start date',
+  },
+  DateRangePicker: {
+    label: 'Date range',
+  },
   Dialog: {
     close: 'Close',
   },

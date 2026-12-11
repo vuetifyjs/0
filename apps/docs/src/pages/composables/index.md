@@ -245,6 +245,7 @@ Form state management and model binding utilities.
 | - | - |
 | [createCalendar](/composables/forms/create-calendar) | Gregorian month grid with single and range selection |
 | [createCombobox](/composables/forms/create-combobox) | Coordinate selection, popover, virtual focus, and filtering for autocomplete |
+| [createDatePicker](/composables/forms/create-date-picker) | Text field, open state, and named presets around a month grid |
 | [createForm](/composables/forms/create-form) | Form validation coordinator |
 | [createInput](/composables/forms/create-input) | Shared form field primitive: validation, field state, ARIA IDs |
 | [createNumberField](/composables/forms/create-number-field) | Numeric input state with formatting, parsing, and validation |

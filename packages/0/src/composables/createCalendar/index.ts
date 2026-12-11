@@ -71,8 +71,19 @@ export interface CalendarCell {
   today: boolean
   /** This cell is the selected day, or it lies inside the range. */
   selected: boolean
+  /**
+   * Where this day sits in the selection: `start`, `end`, `between`, or `day`.
+   * Absent when the day is not selected. A single day, a one-day range, and an
+   * end with no start are `day`.
+   */
+  mark: 'start' | 'end' | 'between' | 'day' | undefined
   /** This cell is the focused day. It may also be disabled. */
   focused: boolean
+  /**
+   * This cell falls on the locale's weekend. Saturday and Sunday is the
+   * default. The date adapter's `weekendDays` supplies the days.
+   */
+  weekend: boolean
 }
 
 /** One visible month. Not a list of months. */
@@ -277,6 +288,17 @@ export interface CalendarContext {
   step: (count: number) => void
   /** `YYYY-MM` or `YYYY-MM-DD`. Pages and focuses. */
   goto: (value: string) => void
+  /**
+   * Focus a day and leave the visible month where it is.
+   * Home and End use this for a spill day already in the week.
+   *
+   * @example
+   * ```ts
+   * calendar.focus('2026-07-26')
+   * calendar.anchor.value // unchanged
+   * ```
+   */
+  focus: (iso: string) => void
   /**
    * Walks the focused day and pages when it leaves the month.
    * A step past `min` or `max` lands on that wall.
@@ -508,8 +530,18 @@ export function createCalendar<Z = Date> (options: CalendarOptions<Z> = {}): Cal
     place(target)
   }
 
+  function focus (value: string) {
+    if (!day(value) || !adapter.isValid(value)) return
+
+    focused.value = value
+  }
+
   function step (count: number) {
     const target = wall(key(ordinal(anchor.value) + count))
+
+    // min/max already hold this month. Carrying a focused spill day would
+    // walk it back into the page (PageDown) or forward (PageUp).
+    if (target === anchor.value) return
 
     focused.value = carry(target)
     place(target)
@@ -539,6 +571,15 @@ export function createCalendar<Z = Date> (options: CalendarOptions<Z> = {}): Cal
 
     const iso = adapter.toISO(to)
 
+    // The wall ahead is the stop. A wall behind the focused day (a spill
+    // day already past max, or before min) would move focus the wrong way.
+    function stopAt (target: string) {
+      const behind = (amount > 0 && target < focused.value)
+        || (amount < 0 && target > focused.value)
+
+      if (!behind) goto(target)
+    }
+
     // `key` only emits a 4-digit year. An expanded year can still be valid
     // to the adapter, and slicing it is not a month the grid can parse.
     // Stop on the bound day when one is set, otherwise the rail day.
@@ -547,7 +588,7 @@ export function createCalendar<Z = Date> (options: CalendarOptions<Z> = {}): Cal
         ? (limit(min) ?? '0000-01-01')
         : (limit(max) ?? '9999-12-31')
 
-      goto(edge)
+      stopAt(edge)
 
       return
     }
@@ -555,7 +596,7 @@ export function createCalendar<Z = Date> (options: CalendarOptions<Z> = {}): Cal
     const landed = bound(iso)
 
     if (landed !== iso) {
-      goto(landed)
+      stopAt(landed)
 
       return
     }
@@ -578,9 +619,15 @@ export function createCalendar<Z = Date> (options: CalendarOptions<Z> = {}): Cal
       const next = readRange(incoming)
       const current = selection.value
 
-      if (isObject(current) && current.start === next.start && current.end === next.end) return
+      if (!(isObject(current) && current.start === next.start && current.end === next.end)) {
+        selection.value = next
+      }
 
-      selection.value = next
+      // `marked` paints the sorted ends. A reversed controlled value has to
+      // land in that order too, or the field text stays backwards.
+      if (isObject(incoming) && (incoming.start !== next.start || incoming.end !== next.end)) {
+        write(source, next, held => sameValue(held, next))
+      }
 
       return
     }
@@ -651,26 +698,31 @@ export function createCalendar<Z = Date> (options: CalendarOptions<Z> = {}): Cal
     return (!isUndefined(low) && iso < low) || (!isUndefined(high) && iso > high)
   }
 
-  function chosen (iso: string) {
+  function marked (iso: string): CalendarCell['mark'] {
     const current = selection.value
 
     if (ranged()) {
-      if (!isObject(current)) return false
+      if (!isObject(current)) return undefined
 
       const start = current.start
       const end = current.end
 
-      if (!isString(start)) return false
-      if (!isString(end)) return iso === start
+      // An end with no start is still that one day.
+      if (!isString(start)) return isString(end) && iso === end ? 'day' : undefined
+      if (!isString(end) || start === end) return iso === start ? 'day' : undefined
 
       const ends = [start, end].toSorted()
       const low = ends[0] ?? start
       const high = ends[1] ?? end
 
-      return iso >= low && iso <= high
+      if (iso === low) return 'start'
+      if (iso === high) return 'end'
+      if (iso > low && iso < high) return 'between'
+
+      return undefined
     }
 
-    return iso === current
+    return iso === current ? 'day' : undefined
   }
 
   const shown = computed((): CalendarMonth => {
@@ -681,6 +733,9 @@ export function createCalendar<Z = Date> (options: CalendarOptions<Z> = {}): Cal
     const start = weekStartOf(adapter.startOfMonth(cursor), first)
     const end = adapter.endOfDay(adapter.addDays(weekStartOf(adapter.endOfMonth(cursor), first), 6))
     const today = now.value
+    const weekend = new Set(
+      isFunction(adapter.weekendDays) ? adapter.weekendDays(resolvedLocale()) : [0, 6],
+    )
     let current = start
     const weeks: CalendarCell[][] = []
 
@@ -693,6 +748,7 @@ export function createCalendar<Z = Date> (options: CalendarOptions<Z> = {}): Cal
         const iso = adapter.toISO(current)
         // `10000-01-01` sorts before `9999-12-31`, so `walled` cannot close it.
         const round = day(iso)
+        const mark = round ? marked(iso) : undefined
 
         week.push({
           iso,
@@ -700,8 +756,10 @@ export function createCalendar<Z = Date> (options: CalendarOptions<Z> = {}): Cal
           outside: !round || !iso.startsWith(value),
           disabled: !round || closed(iso) || walled(iso),
           today: round && iso === today,
-          selected: round && chosen(iso),
+          selected: !isUndefined(mark),
+          mark,
           focused: round && iso === focused.value,
+          weekend: weekend.has(adapter.toJsDate(current).getDay()),
         })
 
         current = adapter.addDays(current, 1)
@@ -754,6 +812,14 @@ export function createCalendar<Z = Date> (options: CalendarOptions<Z> = {}): Cal
       const current = selection.value
       const start = isObject(current) ? current.start : undefined
       const end = isObject(current) ? current.end : undefined
+
+      // An end with no start is a range waiting for the other day.
+      // A click before that end fills the start. A later click swaps.
+      if (!isString(start) && isString(end)) {
+        commit(iso > end ? { start: end, end: iso } : { start: iso, end })
+
+        return
+      }
 
       if (!isString(start) || isString(end)) {
         commit({ start: iso })
@@ -832,7 +898,9 @@ export function createCalendar<Z = Date> (options: CalendarOptions<Z> = {}): Cal
     })
 
     if (!isUndefined(source)) {
-      watch(() => toValue(source), assign)
+      // Sync so a field commit and a grid click in the same turn read one range.
+      // A pre flush still has the previous ends when `select` runs.
+      watch(() => toValue(source), assign, { flush: 'sync' })
     }
 
     // Sync so a select or value write later in the same turn survives the clear.
@@ -866,6 +934,7 @@ export function createCalendar<Z = Date> (options: CalendarOptions<Z> = {}): Cal
     prev: () => step(-1),
     step,
     goto,
+    focus,
     move,
     first: () => {
       const low = limit(min)
@@ -924,22 +993,78 @@ function untilMidnight<Z> (adapter: DateAdapter<Z>) {
 
   if (isNull(current)) return 86_400_000
 
-  const next = adapter.startOfDay(adapter.addDays(current, 1))
-  const ms = adapter.toJsDate(next).getTime() - adapter.toJsDate(current).getTime()
+  // Add the day from midnight. The current hour may not exist tomorrow
+  // (a spring-forward gap), and `addDays` would then skip that date.
+  const now = adapter.toJsDate(current).getTime()
+  const next = adapter.startOfDay(adapter.addDays(adapter.startOfDay(current), 1))
+  const ms = adapter.toJsDate(next).getTime() - now
 
-  return ms > 0 ? ms : 86_400_000
+  // An equal stamp is a frozen day, not a real midnight. Leave it on the
+  // one-day wait. Anything else may still be the wrong instant: a fall-back
+  // can repeat an hour (the stamp lands behind the clock) or hand the
+  // local date back before that stamp (the clock falls to yesterday).
+  if (ms === 0) return 86_400_000
+
+  const sooner = untilNextDay(adapter, current, now)
+
+  if (ms > 0 && sooner >= ms) return ms
+
+  return sooner > 0 ? sooner : 86_400_000
+}
+
+function untilNextDay<Z> (adapter: DateAdapter<Z>, current: Z, now: number) {
+  const day = adapter.toISO(current)
+  const span = 36 * 3_600_000
+  const step = 60_000
+  const limit = now + span
+  let prev = now
+
+  for (let t = now + step; t <= limit; t += step) {
+    if (sameDay(adapter, t, day)) {
+      prev = t
+      continue
+    }
+
+    return refineDay(adapter, day, prev, t) - now
+  }
+
+  if (!sameDay(adapter, limit, day)) return refineDay(adapter, day, prev, limit) - now
+
+  return 86_400_000
+}
+
+function sameDay<Z> (adapter: DateAdapter<Z>, ms: number, day: string) {
+  const at = adapter.date(new Date(ms))
+
+  return isNull(at) || adapter.toISO(at) === day
+}
+
+function refineDay<Z> (adapter: DateAdapter<Z>, day: string, lo: number, hi: number) {
+  let low = lo
+  let high = hi
+
+  while (low + 1 < high) {
+    const mid = Math.floor((low + high) / 2)
+
+    if (sameDay(adapter, mid, day)) low = mid
+    else high = mid
+  }
+
+  return high
 }
 
 function readRange (value: CalendarValue): CalendarRange {
   if (!isObject(value)) return {}
 
-  const start = value.start
-  const end = value.end
+  const start = isString(value.start) ? value.start : undefined
+  const end = isString(value.end) ? value.end : undefined
 
-  return {
-    start: isString(start) ? start : undefined,
-    end: isString(end) ? end : undefined,
+  // `commit` and `edge` already swap. A stored range uses that same order.
+  if (isString(start) && isString(end) && end < start) {
+    return { start: end, end: start }
   }
+
+  return { start, end }
 }
 
 function sameValue (left: CalendarValue, right: CalendarValue) {

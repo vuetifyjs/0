@@ -180,6 +180,8 @@ import { ... } from '@vuetify/v0/date'       // Date adapter and utilities
 |-----------|-------------|
 | [Checkbox](https://0.vuetifyjs.com/components/forms/checkbox) | Dual-mode checkbox (standalone/group) with tri-state support |
 | [Combobox](https://0.vuetifyjs.com/components/forms/combobox) | Filterable selection with autocomplete, virtual focus, and custom input |
+| [DatePicker](https://0.vuetifyjs.com/components/forms/date-picker) | Month grid for choosing one day. The value is `YYYY-MM-DD` |
+| [DateRangePicker](https://0.vuetifyjs.com/components/forms/date-range-picker) | Month grid for choosing a start and an end |
 | [Form](https://0.vuetifyjs.com/components/forms/form) | Form validation coordinator with submit handling and error aggregation |
 | [Input](https://0.vuetifyjs.com/components/forms/input) | Text input with label, description, error messages, and character counting |
 | [NumberField](https://0.vuetifyjs.com/components/forms/number-field) | Numeric input with increment/decrement, scrub, and Intl formatting |
@@ -248,6 +250,7 @@ Selection management composables built on `createRegistry`:
 #### Forms
 
 - [`createCalendar`](https://0.vuetifyjs.com/composables/forms/create-calendar) - Gregorian month grid with single and range selection
+- [`createDatePicker`](https://0.vuetifyjs.com/composables/forms/create-date-picker) - Text field, open state, and named presets around a month grid
 - [`createForm`](https://0.vuetifyjs.com/composables/forms/create-form) - Form validation and state management with async rules
 - [`createInput`](https://0.vuetifyjs.com/composables/forms/create-input) - Shared form field state: validation, dirty/pristine, ARIA IDs
 - [`createNumberField`](https://0.vuetifyjs.com/composables/forms/create-number-field) - Numeric input state with formatting, stepping, and validation

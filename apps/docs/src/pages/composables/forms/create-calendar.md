@@ -141,7 +141,11 @@ Range mode stores `{ start, end }`.
 
 `mode` may be a ref or a getter. Inside a component, switching it clears the selection and writes that empty value back. `mandatory` does not keep the previous day. The next click starts in the new mode.
 
+A selected cell sets `mark`. A single day, a one-day range, and an end with no start are `day`. Two different ends are `start`, `between`, and `end`. A day that is not `YYYY-MM-DD` has no mark.
+
 `select` refuses a spill day and a disabled day. A spill day before year 0000 or after year 9999 is disabled, because it is not a `YYYY-MM-DD` day. Days between the ends can still be disabled. `readonly` makes `select` and `unselect` do nothing, and it does not mark cells disabled. Paging still runs.
+
+Each cell has `weekend`. It is true when the day is a weekend for the locale. The date adapter's `weekendDays` supplies those days from CLDR. Saturday and Sunday is the default. `ar-EG` is Friday and Saturday. An explicit `firstDayOfWeek` does not change which days are weekends.
 
 ## Reactivity
 
@@ -169,9 +173,9 @@ When the grid borrows a date plugin, `label` and `weekdays` follow that plugin's
 
 ### A range across closed days
 
-The grid opens on the current month. The 12th through the 20th start selected. The 10th is the minimum, so earlier days are disabled. The 15th and 16th are disabled and sit inside that range. Today has a rounded outline.
+The grid opens on the current month. The 12th through the 20th start selected. The 10th is the minimum, so earlier days are disabled. The 15th and 16th are disabled and sit inside that range. Today has a border.
 
-The first and last days use a solid primary fill and on-primary text. Days between them use a primary tint. A click starts a new range, and the next click sets the end. Disabled and spill days cannot become an endpoint. `value` is `{ start, end }`.
+The first and last days use a solid primary fill and on-primary text. Days between them use a primary tint. Those fills read `cell.mark`. A click starts a new range, and the next click sets the end. Disabled and spill days cannot become an endpoint. `value` is `{ start, end }`.
 
 Single and Range switch `mode` on the same grid. The switch clears the selection. Single mode then selects one day, and a second click clears it unless `mandatory` is set. `fixedWeeks` is off, so the grid is only as tall as the month. Prev and next page the month.
 
