@@ -20,7 +20,7 @@
     await nextTick()
 
     // The motion page's 375 ms for a large, full-screen transition.
-    const done = await morph({ from: fab, to: sheet, clip: '.md1-dialog__sheet', duration: 375 })
+    const done = await morph({ from: fab, to: sheet, clip: '.md1-dialog__sheet', move: 'clip', duration: 375 })
 
     done()
   }

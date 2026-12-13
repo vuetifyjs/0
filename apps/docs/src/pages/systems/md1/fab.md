@@ -116,9 +116,9 @@ The page states no spacing, colour or label style for the actions. The circles t
 
 ### Full-screen transform
 
-The page's full-screen transition: on a phone the FAB becomes a sheet that spans the screen, for creating content. Here the FAB is the `Md1Dialog.Activator` of a `full-screen` dialog, and `useMorph` plays the transform as the dialog opens. The FAB's circle leaves its corner on an arc and grows into the screen: a circular clip on the dialog's sheet starts at the FAB's radius and ends past the farthest corner, while the dialog travels from the FAB's centre to its own.
+The page's full-screen transition: on a phone the FAB becomes a sheet that spans the screen, for creating content. Here the FAB is the `Md1Dialog.Activator` of a `full-screen` dialog, and `useMorph` plays the transform as the dialog opens. The FAB's circle leaves its corner on an arc and grows into the screen: a circular clip on the dialog's sheet starts at the FAB's radius and ends past the farthest corner. The sheet already fills the screen and does not move (`move: 'clip'`); only the clip's centre travels from the FAB to the screen's centre.
 
-The FAB's colour comes along. A veil in the accent colour, carrying the FAB's glyph, covers the sheet: the glyph fades in the first 20% of the transform and the veil between 20% and 70%, so the colour hands over to the app bar and the sheet underneath and the content arrives late.[^veil] The FAB's shadow follows the circle as a `drop-shadow()` and fades as the sheet takes the screen.
+The FAB's colour comes along. A veil in the accent colour, carrying the FAB's glyph, covers the sheet: the glyph fades in the first 15% of the transform and the veil between 10% and 50%, so the colour hands over to the app bar and the sheet underneath and the content arrives late.[^veil] The FAB's shadow follows the circle as a `drop-shadow()` and fades as the sheet takes the screen.
 
 It takes 375 ms, the duration page's value for a large, complex, full-screen transition. The page calls this transform usually not reversible, so closing is the dialog's own exit: Discard, Send and Escape fade the sheet out over 195 ms and focus returns to the FAB.
 
@@ -130,9 +130,9 @@ From 600 px the full-screen variant is a 560 dp sheet, and the full-screen patte
 
 ### Toolbar transform
 
-The FAB can transform into a toolbar of related actions, and the toolbar turns back into the FAB when the content scrolls. The transform has two phases. First the circle travels to the bar's centre and grows to its height; then it stretches to the bar's full width as its corners square off. The toolbar keeps the FAB's accent colour, and the veil carries the glyph through the first phase, so the actions appear while the bar widens.
+The FAB can transform into a toolbar of related actions, and the toolbar turns back into the FAB when the content scrolls. The bar stays docked while the FAB's circle travels into it on an arc and grows. The bar's own edges cut the circle flat, so it reads as a slice of a circle that widens until it fills the bar. The toolbar keeps the FAB's accent colour, the glyph fades first, and the actions fade in once the clip has opened.
 
-`useMorph` runs it as a rectangular transform with `lead: 'height'` and `lag: 0.5`: height and movement take the first half of the duration and the width the second.[^phase-split] The FAB stays in the layout with `visibility: hidden` while the toolbar stands in for it, so the reverse transform can measure the spot it returns to. Close, or any scroll of the content, plays the same keyframes backwards and only then removes the toolbar.
+`useMorph` runs it with `move: 'clip'`: the bar never moves, only the clip's centre travels from the FAB to the bar's centre, and `content` names the actions that arrive late. The FAB stays in the layout with `visibility: hidden` while the toolbar stands in for it, so the reverse transform can measure the spot it returns to. Close, or any scroll of the content, plays the same keyframes backwards and only then removes the toolbar.
 
 The page states no duration for this transform. It runs on `--md1-duration-standard`, 300 ms on a phone and 200 ms under a mouse, on the standard curve, the motion page's value for surface transformations on screen.[^duration]
 :::
@@ -142,7 +142,9 @@ The page states no duration for this transform. It runs on `--md1-duration-stand
 
 ### Morph into a sheet
 
-The FAB can also transform into a sheet of material that becomes part of the screen's structure, here a short card of people to share with. The circle travels on an arc from the FAB to the card's centre and opens into it, the accent veil fading to the card's surface and the FAB's 6 dp shadow handing over to the card's own. The page asks for a path that is logical and does not pass through other sheets: the card sits in the corner the FAB occupied, so the path is short and crosses nothing.
+The FAB can also transform into a sheet of material that becomes part of the screen's structure, here a short card of people to share with. The card is laid out over the corner the FAB occupied and does not move. With `move: 'clip'` the FAB's circle travels up and in on an arc to the card's centre while it grows, cut flat by the card's bottom edge until it covers the corners. The accent veil fades into the card's surface while the circle still travels, the accent Copy link row is where the colour lands, and the list fades in only after the clip has opened (`content`). A scrim dims the whole screen as the card opens.
+
+The page asks for a path that is logical and does not pass through other sheets: the card covers the FAB's corner, so the path is short and crosses nothing. Opening takes 225 ms (`--md1-duration-enter`) and closing 300 ms, close to the 230 ms and 280 ms of the page's own clip.
 
 Unlike the full-screen transform, this one is reversible. Choosing a person, or pressing the screen outside the card, plays the transform backwards and the card folds back into the FAB.
 :::
@@ -239,12 +241,13 @@ A reverse transform resolves with the source's shape still held on screen: chang
 | `to` | element, component or ref | | The element that moves. It carries the `transform` and the `drop-shadow()` filter, so it must not be the clipped element when the shadow should show |
 | `clip` | element, component, ref or selector | `to` | The surface the clip reveals: `to`, a descendant, or a selector inside `to` |
 | `shape` | `'circle' \| 'rect'` | `'circle'` | `circle` grows a `circle()` clip from a circular source; `rect` an `inset()` clip between two rectangles. The transforming-material page forbids a radial transform between rectangles |
-| `move` | `boolean` | `true` | The surface travels from the source on an arc. `false` keeps it in place and grows the shape over it: a circle stays centred on the source |
+| `move` | `boolean \| 'clip'` | `true` | The surface travels from the source on an arc. `'clip'` keeps it in place while the clip's centre travels from the source to the surface's centre, cut flat by the surface's edges. `false` keeps it in place and grows the shape over it: a circle stays centred on the source |
 | `scale` | `boolean` | `false` | `rect` only: scale the surface uniformly from the source's width instead of cropping it, for a shared element |
 | `duration` | `number \| 'enter' \| 'leave' \| 'standard' \| 'complex'` | `'standard'` | Milliseconds, or a duration token read from the surface so the device scale applies |
 | `lead` | `'width' \| 'height'` | `'width'` | `rect` only: the axis that changes first. The movement runs with it |
 | `lag` | `number` | `0` | `rect` only: the fraction of the duration the other axis starts late |
-| `veil` | `boolean` | `shape === 'circle'` | Cover the surface in the source's colour and glyph, fading the glyph over the first 20% and the veil from 20% to 70% |
+| `veil` | `boolean` | `shape === 'circle'` | Cover the surface in the source's colour and glyph, fading the glyph over the first 15% and the veil from 10% to 50% |
+| `content` | `string` | | A selector for elements inside the surface that fade in from 55% to 80%, after the clip has opened, and fade out first on reverse |
 | `hide` | `boolean` | `true` | Hide the source while the transform runs |
 | `reverse` | `boolean` | `false` | Play from the surface back into the source |
 
@@ -259,12 +262,13 @@ The timing is Material Design 1's, and most of it is a decision because the page
 |-------|--------|
 | All on-screen surface transformations on the standard curve, `cubic-bezier(0.4, 0, 0.2, 1)` | Movement and transforming-material pages |
 | Two-axis movement follows an arc, shallow first when rising and steep first when falling; one-axis movement is straight | Movement page |
-| The arc: the leading axis on the deceleration curve, the other on the standard curve | Decision |
+| The arc: a quadratic path bowed halfway toward the corner between the centres, on the standard curve | Decision |
 | 375 ms for the full-screen transform | Duration page, large and complex full-screen transitions |
-| `--md1-duration-standard` (300 ms on a phone, 200 ms under a mouse) for the toolbar, sheet, trigger and card transforms | Decision; the pages state no transform duration |
+| `--md1-duration-standard` (300 ms on a phone, 200 ms under a mouse) for the toolbar, trigger and card transforms and the sheet's close; `--md1-duration-enter` for the sheet's open | Decision, checked against the page's card clip (about 230 ms open, 280 ms close) |
 | An expanding rectangle starts its width before its height | Transforming-material page |
-| The card's 15% lag and the toolbar's 50% two-phase split | Decision |
-| Glyph out by 20%, veil from 20% to 70% | Decision |
+| The card's 15% lag | Decision |
+| Sheet and toolbar: the surface stays, the circle travels to it and is cut by its edges | The page's card and toolbar clips, read frame by frame |
+| Glyph out by 15%, veil from 10% to 50%, `content` from 55% to 80% | The page's card clip: glyph frames 57 to 59, colour lands by 65, content 66 to 69 |
 
 ## Accessibility
 
@@ -298,11 +302,9 @@ The 56 dp FAB exceeds the 48 dp minimum. The mini FAB and every speed dial actio
 
 [^labels]: Our call: Vuetify 1.5's speed dial has no labels; a small Body 1 sheet keeps each label legible over any content.
 
-[^veil]: Our call: the page gives no timings for the hand-over; glyph first, then veil, lets the content arrive last.
+[^veil]: The page states no timings for the hand-over; these are read off its card clip.
 
 [^handset]: Our call: full-screen dialogs are a handset pattern, and from 600 px the variant is a 560 dp sheet.
-
-[^phase-split]: Our call: the page says height leads width but gives no split; half and half keeps both phases readable.
 
 [^duration]: Our call: no transform duration on the page, so it takes the standard duration for on-screen changes.
 

@@ -8,8 +8,8 @@
   const busy = shallowRef(false)
   const { morph } = useMorph()
 
-  // Expand, then widen: the circle travels to the bar and grows to its height, then stretches to its width.
-  const shape = { shape: 'rect', lead: 'height', lag: 0.5, veil: true } as const
+  // The bar stays docked; the circle arcs into it, cut flat by its edges.
+  const shape = { move: 'clip', content: '.md1-toolbar__actions' } as const
 
   async function onOpen () {
     if (busy.value) return
