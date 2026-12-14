@@ -31,8 +31,8 @@
 
     <div class="flex items-center justify-center gap-2">
       <button
-        class="px-3 h-8 rounded border border-divider bg-surface text-sm hover:bg-surface-tint data-[state=on]:bg-primary data-[state=on]:text-on-primary data-[state=on]:border-primary"
-        :data-state="mode === 'single' ? 'on' : undefined"
+        class="px-3 h-8 rounded border border-divider bg-surface text-sm [&:not([data-selected])]:hover:bg-surface-tint data-[selected]:bg-primary data-[selected]:text-on-primary data-[selected]:border-primary"
+        :data-selected="mode === 'single' || undefined"
         type="button"
         @click="mode = 'single'"
       >
@@ -40,8 +40,8 @@
       </button>
 
       <button
-        class="px-3 h-8 rounded border border-divider bg-surface text-sm hover:bg-surface-tint data-[state=on]:bg-primary data-[state=on]:text-on-primary data-[state=on]:border-primary"
-        :data-state="mode === 'range' ? 'on' : undefined"
+        class="px-3 h-8 rounded border border-divider bg-surface text-sm [&:not([data-selected])]:hover:bg-surface-tint data-[selected]:bg-primary data-[selected]:text-on-primary data-[selected]:border-primary"
+        :data-selected="mode === 'range' || undefined"
         type="button"
         @click="mode = 'range'"
       >

@@ -221,6 +221,201 @@ describe('createCalendar', () => {
 
       expect(Array.isArray(calendar.month.value)).toBe(false)
       expect(calendar.month.value.anchor).toBe('2026-02')
+      expect(calendar.pages.value).toHaveLength(1)
+      expect(calendar.pages.value[0]).toBe(calendar.month.value)
+
+      stop()
+    })
+
+    it('should list the following months beside the first', () => {
+      const { calendar, stop } = setup({ month: '2026-08', months: 2, firstDayOfWeek: 0 })
+
+      expect(Array.isArray(calendar.month.value)).toBe(false)
+      expect(calendar.pages.value.map(item => item.anchor)).toEqual(['2026-08', '2026-09'])
+      expect(calendar.month.value.anchor).toBe('2026-08')
+      expect(calendar.label.value).toBe(calendar.pages.value[0]!.label)
+      expect(calendar.pages.value[0]!.label).toContain('August')
+      expect(calendar.pages.value[1]!.label).toContain('September')
+
+      stop()
+    })
+
+    it('should select an in-month day on a later page', () => {
+      const { calendar, stop } = setup({ month: '2026-08', months: 2 })
+
+      calendar.select('2026-09-15')
+
+      expect(calendar.value.value).toBe('2026-09-15')
+
+      calendar.select('2026-11-01')
+
+      expect(calendar.value.value).toBe('2026-09-15')
+
+      stop()
+    })
+
+    it('should select a spill day that is in month on the next page', () => {
+      const { calendar, stop } = setup({ month: '2026-08', months: 2, firstDayOfWeek: 0 })
+
+      calendar.select('2026-09-01')
+
+      expect(calendar.value.value).toBe('2026-09-01')
+
+      stop()
+    })
+
+    it('should keep the window when the next day is already visible', () => {
+      const { calendar, stop } = setup({ month: '2026-08', months: 2 })
+
+      calendar.focus('2026-08-31')
+      calendar.move('day', 1)
+
+      expect(calendar.focused.value).toBe('2026-09-01')
+      expect(calendar.anchor.value).toBe('2026-08')
+
+      stop()
+    })
+
+    it('should move one month when the day leaves the window', () => {
+      const { calendar, stop } = setup({ month: '2026-08', months: 2 })
+
+      calendar.focus('2026-09-30')
+      calendar.move('day', 1)
+
+      expect(calendar.focused.value).toBe('2026-10-01')
+      expect(calendar.anchor.value).toBe('2026-09')
+      expect(calendar.pages.value.map(item => item.anchor)).toEqual(['2026-09', '2026-10'])
+
+      stop()
+    })
+
+    it('should keep a day that is still visible after paging', () => {
+      const back = setup({ month: '2026-08', months: 2 })
+
+      back.calendar.focus('2026-08-15')
+      back.calendar.prev()
+
+      expect(back.calendar.anchor.value).toBe('2026-07')
+      expect(back.calendar.focused.value).toBe('2026-08-15')
+      expect(back.calendar.pages.value.map(item => item.anchor)).toEqual(['2026-07', '2026-08'])
+
+      back.calendar.focus('2026-08-15')
+      back.calendar.next()
+
+      expect(back.calendar.anchor.value).toBe('2026-08')
+      expect(back.calendar.focused.value).toBe('2026-08-15')
+
+      back.stop()
+
+      const forward = setup({ month: '2026-08', months: 2 })
+
+      forward.calendar.focus('2026-09-15')
+      forward.calendar.next()
+
+      expect(forward.calendar.anchor.value).toBe('2026-09')
+      expect(forward.calendar.focused.value).toBe('2026-09-15')
+
+      forward.stop()
+    })
+
+    it('should follow a day off the window by one month', () => {
+      const { calendar, stop } = setup({ month: '2026-08', months: 2 })
+
+      calendar.focus('2026-09-15')
+      calendar.prev()
+
+      expect(calendar.anchor.value).toBe('2026-07')
+      expect(calendar.focused.value).toBe('2026-08-15')
+
+      calendar.focus('2026-07-15')
+      calendar.next()
+
+      expect(calendar.anchor.value).toBe('2026-08')
+      expect(calendar.focused.value).toBe('2026-08-15')
+
+      stop()
+    })
+
+    it('should reveal the focused month when months shrinks', () => {
+      const months = shallowRef(2)
+      const { calendar, stop } = setup({ month: '2026-08', months })
+
+      calendar.focus('2026-09-15')
+      months.value = 1
+
+      expect(calendar.focused.value).toBe('2026-09-15')
+      expect(calendar.anchor.value).toBe('2026-09')
+      expect(calendar.pages.value).toHaveLength(1)
+
+      stop()
+    })
+
+    it('should count a missing or huge months value as one or twelve pages', () => {
+      const empty = setup({ month: '2026-08', months: 0 })
+
+      expect(empty.calendar.pages.value).toHaveLength(1)
+
+      empty.stop()
+
+      const broken = setup({ month: '2026-08', months: Number.NaN })
+
+      expect(broken.calendar.pages.value).toHaveLength(1)
+
+      broken.stop()
+
+      const wide = setup({ month: '2026-08', months: 100 })
+
+      expect(wide.calendar.pages.value).toHaveLength(12)
+      expect(wide.calendar.pages.value[11]!.anchor).toBe('2027-07')
+
+      wide.stop()
+    })
+
+    it('should rebuild pages when months changes', () => {
+      const months = shallowRef(1)
+      const { calendar, stop } = setup({ month: '2026-08', months })
+
+      expect(calendar.pages.value).toHaveLength(1)
+
+      months.value = 2
+
+      expect(calendar.pages.value.map(item => item.anchor)).toEqual(['2026-08', '2026-09'])
+
+      stop()
+    })
+
+    it('should stop paging when the last page is the max month', () => {
+      const dual = setup({ month: '2026-08', months: 2, max: '2026-09-30' })
+
+      expect(dual.calendar.isLast.value).toBe(true)
+
+      dual.calendar.next()
+
+      expect(dual.calendar.anchor.value).toBe('2026-08')
+
+      dual.stop()
+
+      const single = setup({ month: '2026-08', months: 1, max: '2026-09-30' })
+
+      expect(single.calendar.isLast.value).toBe(false)
+
+      single.calendar.next()
+
+      expect(single.calendar.anchor.value).toBe('2026-09')
+
+      single.stop()
+    })
+
+    it('should mark only the in-month copy focused', () => {
+      const { calendar, stop } = setup({ month: '2026-08', months: 2, firstDayOfWeek: 0 })
+
+      calendar.focus('2026-09-01')
+
+      const copies = calendar.pages.value.flatMap(item => item.weeks.flat().filter(cell => cell.iso === '2026-09-01'))
+
+      expect(copies).toHaveLength(2)
+      expect(copies.find(cell => cell.outside)?.focused).toBe(false)
+      expect(copies.find(cell => !cell.outside)?.focused).toBe(true)
 
       stop()
     })

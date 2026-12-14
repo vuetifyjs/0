@@ -7,7 +7,8 @@
  * One day cell. It is not a tab stop. The grid points at it with
  * `aria-activedescendant`. A click selects the day when it belongs to the
  * visible month and the grid has not disabled it. A spill day is not a
- * selection. `aria-disabled` covers that day. `data-disabled` stays the
+ * selection, unless that day is also in another visible month.
+ * `aria-disabled` covers a spill day that is not. `data-disabled` stays the
  * grid's own disabled flag, so the two attributes do not collapse.
  * `data-mark` is `start`, `end`, `between`, or `day` when the cell is selected.
  * `data-weekend` marks a weekend day from the locale. Saturday and Sunday
@@ -22,6 +23,7 @@
   import { useDatePickerRoot } from './DatePickerRoot.vue'
 
   // Utilities
+  import { isUndefined } from '#v0/utilities'
   import { mergeProps, toRef, useAttrs } from 'vue'
 
   // Types
@@ -33,6 +35,12 @@
     namespace?: string
     /** `YYYY-MM-DD` of the cell to render. */
     iso: string
+    /**
+     * `YYYY-MM` of the page this cell is on. Pass the page anchor when more
+     * than one month is visible, so a spill day stays outside and the in-month
+     * cell keeps the id.
+     */
+    page?: string
   }
 
   export interface DatePickerDaySlotProps {
@@ -56,7 +64,7 @@
     isFocused: boolean
     /** Attributes for the cell. */
     attrs: {
-      'id': string
+      'id': string | undefined
       'role': 'gridcell'
       'aria-selected': boolean
       'aria-disabled': boolean
@@ -86,18 +94,40 @@
     renderless,
     namespace = 'v0:date-picker',
     iso,
+    page,
   } = defineProps<DatePickerDayProps>()
 
   const root = useDatePickerRoot(namespace)
 
-  function lookup (): CalendarCell | undefined {
-    for (const week of root.month.value.weeks) {
-      for (const cell of week) {
-        if (cell.iso === iso) return cell
+  function inMonth (): CalendarCell | undefined {
+    for (const item of root.pages.value) {
+      for (const week of item.weeks) {
+        for (const cell of week) {
+          if (cell.iso === iso && !cell.outside) return cell
+        }
       }
     }
 
     return undefined
+  }
+
+  function lookup (): CalendarCell | undefined {
+    let spill: CalendarCell | undefined
+
+    for (const item of root.pages.value) {
+      if (!isUndefined(page) && item.anchor !== page) continue
+
+      for (const week of item.weeks) {
+        for (const cell of week) {
+          if (cell.iso !== iso) continue
+          if (!cell.outside) return cell
+
+          spill ??= cell
+        }
+      }
+    }
+
+    return spill
   }
 
   function onClick () {
@@ -105,7 +135,13 @@
 
     const cell = lookup()
 
-    if (!cell || cell.disabled || cell.outside) return
+    if (!cell || cell.disabled) return
+
+    if (cell.outside) {
+      const twin = inMonth()
+
+      if (isUndefined(twin) || twin.disabled) return
+    }
 
     root.select(iso)
   }
@@ -119,6 +155,8 @@
     const focused = cell?.focused === true
     const weekend = cell?.weekend === true
     const day = cell?.day ?? Number(iso.slice(8, 10))
+    const twin = outside ? inMonth() : undefined
+    const selectable = !isUndefined(twin) && !twin.disabled && !shut
 
     return {
       day,
@@ -131,10 +169,10 @@
       isWeekend: weekend,
       isFocused: focused,
       attrs: {
-        'id': `${root.id}-day-${iso}`,
+        'id': isUndefined(twin) ? `${root.id}-day-${iso}` : undefined,
         'role': 'gridcell',
         'aria-selected': selected,
-        'aria-disabled': shut || outside,
+        'aria-disabled': shut || (outside && !selectable),
         'data-mark': cell?.mark,
         'data-selected': selected || undefined,
         'data-disabled': shut || undefined,

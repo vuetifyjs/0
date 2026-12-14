@@ -21,7 +21,7 @@ related:
 
 <DocsPageFeatures :frontmatter />
 
-Choose a start and an end from one month grid. The value is `{ start, end }`. Each end is a `YYYY-MM-DD` string.
+Choose a start and an end from a month grid. The value is `{ start, end }`. Each end is a `YYYY-MM-DD` string.
 
 ## Usage
 
@@ -88,6 +88,21 @@ flowchart TD
   Root --> End
   Root --> Grid
 ```
+
+## Examples
+
+::: gn-example
+/components/date-range-picker/months
+
+### Two months
+
+`months` shows that many adjacent months from one anchor. Prev and Next still move one month. An arrow keeps September beside August until the focused day leaves the pair. Each page has its own label. The grid slot's `pages` list is every page, and `weeks` is still only the first.
+
+A day that spills into the next month is the same day as the in-month cell beside it. That spill stays outside. The in-month cell keeps the id, so the focus ring lands there. A click on either copy selects the day. A day that is only a spill, with no in-month copy, still cannot be selected.
+
+Pass `page` as the page anchor on each day. That tells the spill copy from the in-month copy when both are on screen.
+
+:::
 
 ## Accessibility
 

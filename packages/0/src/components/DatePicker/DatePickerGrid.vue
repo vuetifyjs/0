@@ -4,12 +4,13 @@
  * @see https://0.vuetifyjs.com/components/forms/date-picker
  *
  * @remarks
- * One tab stop for the month. Arrow keys move inside the visible grid,
- * including a spill day, and page when the day leaves it. Home and End
- * move to the week edges. PageUp and PageDown change the visible month,
- * and Shift plus those keys change the year. Days are not tabbable. The grid names itself
- * with the title when Title is mounted, and with the month label otherwise.
- * A missing `aria-labelledby` id would override that label.
+ * One tab stop for the visible months. Arrow keys move inside the page that
+ * holds the focused day, including a spill day, and page when the day leaves
+ * that page. Home and End move to the week edges. PageUp and PageDown move
+ * one month, and Shift plus those keys change the year. Days are not
+ * tabbable. The grid names itself with the title when Title is mounted, and
+ * with the first month's label otherwise. A missing `aria-labelledby` id
+ * would override that label.
  */
 
 <script lang="ts">
@@ -23,11 +24,12 @@
   import { useRtl } from '#v0/composables/useRtl'
 
   // Utilities
+  import { isUndefined } from '#v0/utilities'
   import { mergeProps, toRef, useAttrs } from 'vue'
 
   // Types
   import type { AtomProps } from '#v0/components/Atom'
-  import type { CalendarCell } from '#v0/composables/createCalendar'
+  import type { CalendarCell, CalendarMonth } from '#v0/composables/createCalendar'
 
   export interface DatePickerGridProps extends AtomProps {
     /** Namespace for connecting to DatePicker.Root. */
@@ -35,8 +37,10 @@
   }
 
   export interface DatePickerGridSlotProps {
-    /** Rows of the visible month, including spill days. */
+    /** Rows of the first visible month, including spill days. */
     weeks: CalendarCell[][]
+    /** Visible months, first page first. One entry when `months` is 1. */
+    pages: CalendarMonth[]
     /** Weekday names, in column order. */
     weekdays: string[]
     /** Whether the control is disabled. */
@@ -75,39 +79,51 @@
   const root = useDatePickerRoot(namespace)
   const { isRtl } = useRtl()
 
-  function neighbor (offset: number, week: boolean) {
-    const weeks = root.month.value.weeks
+  function placed () {
+    const iso = root.focused.value
 
-    if (week) {
-      for (let index = 0; index < weeks.length; index++) {
-        const row = weeks[index]
+    function locate (spill: boolean) {
+      for (const item of root.pages.value) {
+        const weeks = item.weeks
 
-        if (!row) continue
+        for (let row = 0; row < weeks.length; row++) {
+          const week = weeks[row]
 
-        const column = row.findIndex(cell => cell.iso === root.focused.value)
+          if (!week) continue
 
-        if (column === -1) continue
+          const column = week.findIndex(cell => cell.iso === iso && cell.outside === spill)
 
-        const cell = weeks[index + offset]?.[column]
-
-        if (!cell) return false
-
-        root.focus(cell.iso)
-
-        return true
+          if (column !== -1) return { weeks, row, column }
+        }
       }
 
-      return false
+      return undefined
     }
 
-    const flat = weeks.flat()
-    const index = flat.findIndex(cell => cell.iso === root.focused.value)
+    return locate(false) ?? locate(true)
+  }
 
-    if (index === -1) return false
+  function neighbor (offset: number, vertical: boolean) {
+    const found = placed()
 
+    if (!found) return false
+
+    if (vertical) {
+      const cell = found.weeks[found.row + offset]?.[found.column]
+
+      if (!cell) return false
+
+      root.focus(cell.iso)
+
+      return true
+    }
+
+    const current = found.weeks[found.row]?.[found.column]
+    const flat = found.weeks.flat()
+    const index = isUndefined(current) ? -1 : flat.indexOf(current)
     const cell = flat[index + offset]
 
-    if (!cell) return false
+    if (!cell || index === -1) return false
 
     root.focus(cell.iso)
 
@@ -115,17 +131,14 @@
   }
 
   function weekEdge (last: boolean) {
-    const focused = root.focused.value
+    const found = placed()
 
-    for (const week of root.month.value.weeks) {
-      if (!week.some(cell => cell.iso === focused)) continue
+    if (!found) return
 
-      const cell = week[last ? week.length - 1 : 0]
+    const week = found.weeks[found.row]
+    const cell = week?.[last ? week.length - 1 : 0]
 
-      if (cell) root.focus(cell.iso)
-
-      return
-    }
+    if (cell) root.focus(cell.iso)
   }
 
   function onKeydown (event: KeyboardEvent) {
@@ -215,6 +228,7 @@
 
     return {
       weeks: root.month.value.weeks,
+      pages: root.pages.value,
       weekdays: root.weekdays.value,
       isDisabled: blocked,
       attrs: {

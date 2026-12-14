@@ -104,6 +104,11 @@ export interface DatePickerOptions<Z = Date> extends Omit<InputOptions<CalendarV
   /** Visible month, forwarded to the grid. */
   month?: MaybeRefOrGetter<string | undefined>
   /**
+   * Adjacent months, forwarded to the grid. Below 1 counts as 1.
+   * Above 12 counts as 12. @default 1
+   */
+  months?: MaybeRefOrGetter<number>
+  /**
    * Selected day, or `{ start, end }` in range mode. A writable ref is shared
    * with the grid. A getter is read once.
    */
@@ -306,6 +311,7 @@ export function createDatePicker<Z = Date> (options: DatePickerOptions<Z> = {}):
     adapter,
     namespace = 'v0:date',
     month,
+    months,
     value,
     mode = 'single',
     min,
@@ -358,6 +364,7 @@ export function createDatePicker<Z = Date> (options: DatePickerOptions<Z> = {}):
   const grid = {
     namespace,
     month,
+    months,
     // The raw model. A mode change clears through the grid's commit, and the
     // guarded setter would drop that write while disabled or readonly.
     // select already no-ops in that state.

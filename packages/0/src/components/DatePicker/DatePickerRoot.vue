@@ -47,6 +47,8 @@
     mode?: CalendarMode
     /** Visible month, `YYYY-MM`. */
     month?: string
+    /** Adjacent months, starting at `month`. @default 1 */
+    months?: number
     /** `YYYY-MM-DD`. Days before it are refused. */
     min?: string
     /** `YYYY-MM-DD`. Days after it are refused. */
@@ -162,6 +164,7 @@
     readonly: _readonly = false,
     mode = 'single',
     month,
+    months = 1,
     min,
     max,
     days,
@@ -194,6 +197,7 @@
     open,
     mode: toRef(() => mode),
     month: toRef(() => month),
+    months: toRef(() => months),
     min: toRef(() => min),
     max: toRef(() => max),
     days: toRef(() => days),

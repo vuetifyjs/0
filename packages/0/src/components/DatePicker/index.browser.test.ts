@@ -299,6 +299,61 @@ describe('datePicker', () => {
     expect(grid.attributes('aria-label')).toContain('August')
   })
 
+  it('should select an in-month day on the second month', async () => {
+    const model = shallowRef<CalendarValue>()
+
+    const Host = defineComponent({
+      setup () {
+        return () => h(DatePicker.Root, {
+          'month': '2026-08',
+          'months': 2,
+          'modelValue': model.value,
+          'onUpdate:modelValue': (value: CalendarValue) => {
+            model.value = value
+          },
+        }, {
+          default: () => h(DatePicker.Grid, null, {
+            default: (grid: DatePickerGridSlotProps) => grid.pages.flatMap(page => {
+              return page.weeks.flat().map(cell => h(DatePicker.Day, {
+                iso: cell.iso,
+                page: page.anchor,
+                key: `${page.anchor}-${cell.iso}`,
+              }))
+            }),
+          }),
+        })
+      },
+    })
+
+    const wrapper = mount(Host, { attachTo: document.body })
+
+    wrappers.push(wrapper)
+    await nextTick()
+
+    const ids = wrapper.findAll('[id$="-day-2026-09-01"]')
+
+    expect(ids).toHaveLength(1)
+    expect(ids[0]!.attributes('data-outside')).toBeUndefined()
+
+    const spill = wrapper.findAll('[role="gridcell"]').find(node => {
+      return node.text() === '1' && node.attributes('data-outside') === 'true' && isUndefined(node.attributes('id'))
+    })
+
+    expect(spill).toBeDefined()
+    expect(spill!.attributes('aria-disabled')).toBe('false')
+
+    await spill!.trigger('click')
+    await nextTick()
+
+    expect(model.value).toBe('2026-09-01')
+
+    await wrapper.get('[id$="-day-2026-09-15"]').trigger('click')
+    await nextTick()
+
+    expect(model.value).toBe('2026-09-15')
+    expect(wrapper.get('[role="grid"]').attributes('aria-label')).toContain('August')
+  })
+
   it('should not select a spill day', async () => {
     const { model, wrapper } = mountPicker()
 

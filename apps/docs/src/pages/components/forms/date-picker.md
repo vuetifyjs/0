@@ -25,7 +25,7 @@ Choose one day from a month grid. The value is a `YYYY-MM-DD` string. The field 
 
 ## Usage
 
-Type a day into the field, or click a cell. Today is the built-in preset. Arrow keys move the focused day. Enter or Space selects it.
+Type a day into the field, or click a cell. Today is the built-in preset. Arrow keys move the focused day. Enter or Space selects it. Set `months` and render `pages` to show adjacent months. The title stays on the first one. The [date range picker](/components/forms/date-range-picker) example does this.
 
 ::: gn-example
 /components/date-picker/basic

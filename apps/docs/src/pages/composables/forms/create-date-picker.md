@@ -39,6 +39,8 @@ picker.apply('today')
 picker.show()
 ```
 
+`months` is forwarded to the grid. The first month stays `month`. Prev and next still move one month.
+
 Call it inside a component `setup` or an `effectScope`. The grid's watchers belong to that scope. Outside one, writing the value does not update the selection.
 
 The field text is canonical. Single mode is `YYYY-MM-DD`. Range mode is `YYYY-MM-DD/YYYY-MM-DD`, `YYYY-MM-DD/` while the end is open, or `/YYYY-MM-DD` while only the end is set. There is no format string.

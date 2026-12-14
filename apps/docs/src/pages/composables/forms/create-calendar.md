@@ -37,6 +37,8 @@ calendar.month.value.weeks
 calendar.today() // pages to today and selects nothing
 ```
 
+`months` shows that many adjacent months, starting at `month`. The default is 1 and the cap is 12. `month` is the first page. `pages` is every page. Prev and next still move one month.
+
 ## Adapters
 
 Inside a component, an omitted `adapter` comes from the installed [date plugin](/composables/plugins/use-date). [useDate](/composables/plugins/use-date) reads that same context, so both share its [DateAdapter](/composables/plugins/use-date#dateadapter-interface), locale, and week start. The grid does not call `useDate()`. That call throws outside a component. There, or with no plugin, the grid constructs a [V0PlainDateAdapter](/composables/plugins/use-date#adapters). It does not install the plugin.
@@ -115,7 +117,8 @@ flowchart TD
 | Option | Type | Default | Purpose |
 | - | - | - | - |
 | `mode` | `'single' \| 'range'` | `'single'` | One day, or a start and end. A ref is read live. Inside a component, changing it clears the selection |
-| `month` | `YYYY-MM` | current month | Visible month. A ref is written back when the grid pages, and when `min` or `max` clamps the month it started on |
+| `month` | `YYYY-MM` | current month | First page. A ref is written back when the grid pages, and when `min` or `max` clamps the month it started on |
+| `months` | number | `1` | Adjacent pages, starting at `month`. Below 1 counts as 1 and above 12 counts as 12. Prev and next move one month |
 | `value` | ISO day or `{ start, end }` | unset | Selection. A ref is written back |
 | `min` / `max` | `YYYY-MM-DD` | unset | Days outside the range are disabled |
 | `disabled` | `boolean \| string[] \| (iso) => boolean` | `false` | `true` disables every day. An array of `YYYY-MM-DD` days, or a function, disables the days it names. Paging still runs |
@@ -151,13 +154,14 @@ Each cell has `weekend`. It is true when the day is a weekend for the locale. Th
 
 | Property | Reactive | Notes |
 | - | :-: | - |
-| `month` | <AppSuccessIcon /> | One month object. `weeks` is the cell grid |
+| `month` | <AppSuccessIcon /> | The first page. `weeks` is that page's cells |
+| `pages` | <AppSuccessIcon /> | Every visible page, first month first |
 | `weekdays` | <AppSuccessIcon /> | Seven labels, rotated to `firstDayOfWeek` |
 | `label` | <AppSuccessIcon /> | Localized month and year |
 | `anchor` | <AppSuccessIcon /> | Visible month, `YYYY-MM` |
 | `focused` | <AppSuccessIcon /> | Day the grid is on. May be disabled |
 | `value` | <AppSuccessIcon /> | Selected day, or `{ start, end }` |
-| `isFirst` / `isLast` | <AppSuccessIcon /> | Visible month is against `min`, `max`, or the first or last representable month |
+| `isFirst` / `isLast` | <AppSuccessIcon /> | The first page is against `min`. The last page is against `max`, or the first or last representable month |
 | `select` / `today` / `move` | <AppErrorIcon /> | Methods |
 
 `today()` pages to the current month and focuses today. It does not select. `selectToday()` selects today when that day is allowed.
