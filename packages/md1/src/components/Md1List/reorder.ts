@@ -20,6 +20,16 @@
  * painted rects: mid-sort the lifted row rides a pointer transform and the
  * parting rows may ride a consumer's move transition, so painted boxes lie
  * while layout boxes hold still.
+ *
+ * Two invariants keep a consumer `<TransitionGroup>` honest while it
+ * animates the parting rows (the package draws no motion of its own). The
+ * lifted row's painted box never changes across a live move — the pointer
+ * offset rebases in the same flush as its slot shifts — so the FLIP sees it
+ * as unmoved and leaves its transform alone. And a pointer drag holds no
+ * focus, because detaching a focused row fires blur synchronously inside
+ * Vue's patch, where a reactive listener (the handle's own ripple releasing
+ * its ink) re-renders the group between its two position samples and erases
+ * the parting motion.
  */
 
 // Framework
@@ -147,6 +157,10 @@ export function createMd1ListReorder (options: Md1ListReorderOptions): Md1ListRe
     // may already cross a midpoint and write the order, so a watcher on the
     // active drag would snapshot too late.
     onBeforeStart (drag) {
+      // The press focused the handle, and live sorting detaches its row's
+      // DOM node, which would fire blur inside Vue's patch (see above).
+      toValue(dnd.draggables.get(drag.id)?.el)?.blur()
+
       snapshot = [...(order.value ?? [])]
       shift.value = 0
       anchor = row(drag.id)?.offsetTop ?? 0
@@ -230,6 +244,24 @@ export function createMd1ListReorder (options: Md1ListReorderOptions): Md1ListRe
 
     if (target === from || shuffle(value, target) === -1) return
 
+    // Rebase in the same flush as the move: the lifted row's painted box must
+    // not change across the patch, or a consumer TransitionGroup FLIPs it —
+    // overwriting the pointer transform — and a late rebase leaves it a frame
+    // behind the finger. The landing top is projected from the current
+    // layout: taking a lower slot, the row lands where that slot's row ends
+    // once everything above has parted; taking a higher one, that row's top.
+    const slot = rows[target]
+    const self = rows[from]
+
+    if (!isUndefined(slot) && !isUndefined(self)) {
+      shift.value = (target > from
+        ? slot.offsetTop + slot.offsetHeight - self.offsetHeight
+        : slot.offsetTop) - anchor
+    }
+
+    // The layout stays the authority: uneven margins can defeat the
+    // projection, so the settled offsetTop corrects it a tick later (a
+    // no-op write when the projection held).
     nextTick(() => {
       const lifted = row(id)
 
