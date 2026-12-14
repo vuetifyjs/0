@@ -20,6 +20,8 @@
  * - Movement on both axes follows an arc: a quadratic path bowed toward the
  *   corner between the two centres, travelled on the standard curve so it
  *   starts and ends at rest; a one-axis move stays straight
+ * - `move: 'clip'` keeps the surface in place and moves only the clip, cut
+ *   flat by the surface's box
  * - `rect` changes width and height asynchronously through `lead` and `lag`
  * - The source's shadow carries over as a `drop-shadow()` on the moving element
  *   and hands over to the surface's own shadow
@@ -66,8 +68,12 @@ export interface MorphOptions {
   clip?: MorphTarget | string
   /** `circle` for a circular source, `rect` between two rectangles. Defaults to `circle`. */
   shape?: MorphShape
-  /** The surface travels from the source (`true`), or stays in place while the shape grows over it. Defaults to `true`. */
-  move?: boolean
+  /**
+   * The surface travels from the source (`true`); stays while the clip travels from the source to its centre and
+   * grows, cut flat by the surface's own box (`'clip'`); or stays while the shape grows over it (`false`), a circle
+   * centred on the source. Defaults to `true`.
+   */
+  move?: boolean | 'clip'
   /** Uniformly scale the surface from the source's width instead of cropping it: a shared element. `rect` only. */
   scale?: boolean
   /** Milliseconds, or a motion token read from the surface so the device scale applies. Defaults to `standard`. */
@@ -78,6 +84,8 @@ export interface MorphOptions {
   lag?: number
   /** Cover the surface in the source's colour and glyph and fade it out. Defaults to `true` for `circle`. */
   veil?: boolean
+  /** Elements inside the surface that fade in once the clip has opened, and out first on reverse. */
+  content?: string
   /** Hide the source element while the transform runs. Defaults to `true`; a trigger that stays on screen sets `false`. */
   hide?: boolean
   /** Play from the surface back into the source. The last frame holds until the cleanup runs. */
@@ -96,6 +104,25 @@ export interface MorphContext {
 }
 
 type Curve = (x: number) => number
+
+interface Point {
+  x: number
+  y: number
+}
+
+interface Frames {
+  a: DOMRect
+  b: DOMRect
+  box: DOMRect
+  from: CSSStyleDeclaration | undefined
+  to: CSSStyleDeclaration
+  shape: MorphShape
+  move: NonNullable<MorphOptions['move']>
+  scale: boolean
+  lead: NonNullable<MorphOptions['lead']>
+  lag: number
+  ms: number
+}
 
 function bezier (css: string): Curve {
   const [x1, y1, x2, y2] = css.match(/[\d.]+/g)!.map(Number) as [number, number, number, number]
@@ -154,6 +181,127 @@ function shadows (value: string): string[] {
   })
 }
 
+function targets (options: MorphOptions) {
+  const host = resolve(options.to)
+  const surface = isString(options.clip) ? host?.querySelector<HTMLElement>(options.clip) ?? undefined : (options.clip ? resolve(options.clip) : host)
+  const source = options.from instanceof DOMRect ? undefined : resolve(options.from)
+  const rect = options.from instanceof DOMRect ? options.from : source?.getBoundingClientRect()
+
+  return { host, surface, source, rect }
+}
+
+/** Milliseconds, a token read from the surface so the device scale applies. */
+function length (token: number | keyof typeof duration, surface: HTMLElement): number {
+  return isNumber(token) ? token : Number.parseFloat(getComputedStyle(surface).getPropertyValue(`--md1-duration-${token}`) || duration[token])
+}
+
+/** One transform and one clip keyframe per frame along the path. */
+function keyframes ({ a, b, box, from, to, shape, move, scale, lead, lag, ms }: Frames) {
+  const start: Point = { x: a.left + a.width / 2, y: a.top + a.height / 2 }
+  const end: Point = shape === 'circle' && move === false ? start : { x: b.left + b.width / 2, y: b.top + b.height / 2 }
+  const ra = shape === 'circle' ? Math.min(a.width, a.height) / 2 : corner(from?.borderTopLeftRadius, a)
+  const rb = corner(to.borderTopLeftRadius, b)
+  const frames = Math.max(2, Math.round(ms / 16))
+  const dx = end.x - start.x
+  const dy = end.y - start.y
+
+  // The movement page: two-axis moves arc, shallow first when rising and steep first when falling. The path is a
+  // quadratic curve bowed halfway toward the corner between the two centres, travelled on the standard curve, so the
+  // surface leaves the source and lands at rest; a deceleration curve on one axis would start (and, reversed, end) at
+  // full speed. Bowed only halfway, the trailing axis still keeps pace with a circle growing from the source.
+  const first = window(standard, 0, shape === 'rect' ? 1 - lag : 1)
+  const arc = Math.abs(dx) > 1 && Math.abs(dy) > 1
+
+  function leading (t: number) {
+    const s = first(t)
+
+    return s + s * (1 - s) / 2
+  }
+
+  function trailing (t: number) {
+    const s = first(t)
+
+    return s - s * (1 - s) / 2
+  }
+
+  const px = arc ? (dy < 0 ? leading : trailing) : first
+  const py = arc ? (dy >= 0 ? leading : trailing) : first
+  const second = window(standard, lag, 1)
+  const pw = lead === 'width' ? first : second
+  const ph = lead === 'width' ? second : first
+  const far = Math.max(...[[b.left, b.top], [b.right, b.top], [b.left, b.bottom], [b.right, b.bottom]].map(([x, y]) => Math.hypot(x! - end.x, y! - end.y)))
+  const origin = `${b.left + b.width / 2 - box.left}px ${b.top + b.height / 2 - box.top}px`
+  const transforms: Keyframe[] = []
+  const clips: Keyframe[] = []
+
+  for (let index = 0; index <= frames; index++) {
+    const t = index / frames
+    const x = lerp(start.x, end.x, px(t))
+    const y = lerp(start.y, end.y, py(t))
+    const w = lerp(a.width, b.width, pw(t))
+    const h = lerp(a.height, b.height, ph(t))
+    const s = scale ? w / b.width : 1
+    const cx = move === true ? b.width / 2 : x - b.left
+    const cy = move === true ? b.height / 2 : y - b.top
+
+    transforms.push({ transform: move === true ? `translate(${x - b.left - b.width / 2}px, ${y - b.top - b.height / 2}px) scale(${s})` : 'none', transformOrigin: origin })
+
+    if (shape === 'circle') {
+      clips.push({ clipPath: `circle(${lerp(ra, far, standard(t))}px at ${cx}px ${cy}px)` })
+    } else {
+      const hw = w / 2 / s
+      const hh = h / 2 / s
+      const r = lerp(ra, rb, (lead === 'width' ? ph : pw)(t)) / s
+
+      clips.push({ clipPath: `inset(${cy - hh}px ${b.width - cx - hw}px ${b.height - cy - hh}px ${cx - hw}px round ${r}px)` })
+    }
+  }
+
+  return { transforms, clips }
+}
+
+/** The FAB's shadow follows the clip and hands over to the surface's own. */
+function lift (host: HTMLElement, from: string, to: string, timing: KeyframeAnimationOptions): Animation | undefined {
+  const a = shadows(from)
+  const b = shadows(to)
+  const count = Math.max(a.length, b.length)
+
+  if (count === 0) return
+
+  // Filter lists interpolate only between equal lengths.
+  function pad (list: string[]) {
+    return [...list, ...Array.from({ length: count - list.length }, () => 'drop-shadow(0px 0px 0px transparent)')].join(' ')
+  }
+
+  return host.animate([{ filter: pad(a) }, { filter: pad(b) }], timing)
+}
+
+/** A veil in the source's colour carrying its glyph at `at`; the glyph holds until `hold`. */
+function cover (surface: HTMLElement, from: CSSStyleDeclaration, svg: SVGElement | null | undefined, at: Point, hold: number, timing: KeyframeAnimationOptions) {
+  const element = document.createElement('div')
+  const glyph = svg?.cloneNode(true) as SVGElement | undefined
+
+  // The glyph holds through a `rect` lag (the FAB is still a FAB while it travels), then leaves in the next
+  // 15% of the remaining time; the veil fades from 10% to 50%, so the surface's own colour lands while the
+  // circle still travels.
+  const fade = hold + 0.15 * (1 - hold)
+  const begin = hold + 0.1 * (1 - hold)
+  const gone = hold + 0.5 * (1 - hold)
+
+  element.style.cssText = `position:absolute;inset:0;z-index:2147483647;pointer-events:none;background:${from.backgroundColor};color:${from.color}`
+  surface.append(element)
+
+  const animations = [element.animate([{ opacity: 1 }, { opacity: 1, offset: begin, easing: easing.standard }, { opacity: 0, offset: gone }, { opacity: 0 }], timing)]
+
+  if (glyph) {
+    glyph.style.cssText = `position:absolute;left:${at.x}px;top:${at.y}px;translate:-50% -50%`
+    element.append(glyph)
+    animations.push(glyph.animate([{ opacity: 1 }, { opacity: 1, offset: hold, easing: easing.standard }, { opacity: 0, offset: fade }, { opacity: 0 }], timing))
+  }
+
+  return { element, animations }
+}
+
 /**
  * Creates the Material Design 1 surface transform.
  *
@@ -178,134 +326,40 @@ export function useMorph (): MorphContext {
   ))
 
   async function morph (options: MorphOptions): Promise<() => void> {
-    const host = resolve(options.to)
-    const surface = isString(options.clip) ? host?.querySelector<HTMLElement>(options.clip) ?? undefined : (options.clip ? resolve(options.clip) : host)
-    const source = options.from instanceof DOMRect ? undefined : resolve(options.from)
-    const rect = options.from instanceof DOMRect ? options.from : source?.getBoundingClientRect()
+    const { host, surface, source, rect } = targets(options)
 
     if (!host || !surface || !rect || isReduced.value) return () => {}
 
     const { shape = 'circle', move = true, lead = 'width', lag = 0, hide = true, reverse = false } = options
-    const scale = shape === 'rect' && move && !!options.scale
+    const scale = shape === 'rect' && move === true && !!options.scale
     const restore = { transition: host.style.transition, position: surface.style.position, visibility: source?.style.visibility }
 
     // A component's own CSS transitions outrank animations in the cascade, and would also skew the measurement.
     host.style.transition = 'none'
     if (getComputedStyle(surface).position === 'static') surface.style.position = 'relative'
 
-    const token = options.duration ?? 'standard'
-    const ms = isNumber(token)
-      ? token
-      : Number.parseFloat(getComputedStyle(surface).getPropertyValue(`--md1-duration-${token}`) || duration[token])
-    const a = rect
+    const ms = length(options.duration ?? 'standard', surface)
     const b = surface.getBoundingClientRect()
-    const box = host.getBoundingClientRect()
     const from = source ? getComputedStyle(source) : undefined
     const to = getComputedStyle(surface)
-    const start = { x: a.left + a.width / 2, y: a.top + a.height / 2 }
-    const end = shape === 'circle' && !move ? start : { x: b.left + b.width / 2, y: b.top + b.height / 2 }
-    const dx = end.x - start.x
-    const dy = end.y - start.y
-
-    // The movement page: two-axis moves arc, shallow first when rising and steep first when falling. The path is a
-    // quadratic curve bowed halfway toward the corner between the two centres, travelled on the standard curve, so the
-    // surface leaves the source and lands at rest; a deceleration curve on one axis would start (and, reversed, end) at
-    // full speed. Bowed only halfway, the trailing axis still keeps pace with a circle growing from the source.
-    const span = shape === 'rect' ? 1 - lag : 1
-    const first = window(standard, 0, span)
-    const arc = Math.abs(dx) > 1 && Math.abs(dy) > 1
-
-    function leading (t: number) {
-      const s = first(t)
-
-      return s + s * (1 - s) / 2
-    }
-
-    function trailing (t: number) {
-      const s = first(t)
-
-      return s - s * (1 - s) / 2
-    }
-
-    const px = arc ? (dy < 0 ? leading : trailing) : first
-    const py = arc ? (dy >= 0 ? leading : trailing) : first
-    const second = window(standard, lag, 1)
-    const pw = lead === 'width' ? first : second
-    const ph = lead === 'width' ? second : first
-    const ra = shape === 'circle' ? Math.min(a.width, a.height) / 2 : corner(from?.borderTopLeftRadius, a)
-    const rb = corner(to.borderTopLeftRadius, b)
-    const far = Math.max(...[[b.left, b.top], [b.right, b.top], [b.left, b.bottom], [b.right, b.bottom]].map(([x, y]) => Math.hypot(x! - end.x, y! - end.y)))
-    const origin = `${b.left + b.width / 2 - box.left}px ${b.top + b.height / 2 - box.top}px`
-    const transforms: Keyframe[] = []
-    const clips: Keyframe[] = []
-    const frames = Math.max(2, Math.round(ms / 16))
-
-    for (let index = 0; index <= frames; index++) {
-      const t = index / frames
-      const x = lerp(start.x, end.x, px(t))
-      const y = lerp(start.y, end.y, py(t))
-      const w = lerp(a.width, b.width, pw(t))
-      const h = lerp(a.height, b.height, ph(t))
-      const s = scale ? w / b.width : 1
-      const cx = move ? b.width / 2 : x - b.left
-      const cy = move ? b.height / 2 : y - b.top
-
-      transforms.push({ transform: move ? `translate(${x - b.left - b.width / 2}px, ${y - b.top - b.height / 2}px) scale(${s})` : 'none', transformOrigin: origin })
-
-      if (shape === 'circle') {
-        clips.push({ clipPath: `circle(${lerp(ra, far, standard(t))}px at ${cx}px ${cy}px)` })
-      } else {
-        const hw = w / 2 / s
-        const hh = h / 2 / s
-        const r = lerp(ra, rb, (lead === 'width' ? ph : pw)(t)) / s
-
-        clips.push({ clipPath: `inset(${cy - hh}px ${b.width - cx - hw}px ${b.height - cy - hh}px ${cx - hw}px round ${r}px)` })
-      }
-    }
-
+    const { transforms, clips } = keyframes({ a: rect, b, box: host.getBoundingClientRect(), from, to, shape, move, scale, lead, lag, ms })
     const timing: KeyframeAnimationOptions = { duration: ms, fill: 'forwards', direction: reverse ? 'reverse' : 'normal' }
-    const curve = { ...timing, easing: easing.standard }
     const animations = [
       host.animate(transforms, timing),
       surface.animate(clips, timing),
     ]
 
-    // The FAB's shadow follows the clip and hands over to the surface's own.
-    const lift = shadows(from?.boxShadow ?? 'none')
-    const rest = shadows(to.boxShadow)
-    const count = Math.max(lift.length, rest.length)
+    const handover = lift(host, from?.boxShadow ?? 'none', to.boxShadow, { ...timing, easing: easing.standard })
+    if (handover) animations.push(handover)
 
-    // Filter lists interpolate only between equal lengths.
-    function pad (list: string[]) {
-      return [...list, ...Array.from({ length: count - list.length }, () => 'drop-shadow(0px 0px 0px transparent)')].join(' ')
-    }
+    const veil = (options.veil ?? shape === 'circle') && from
+      ? cover(surface, from, source?.querySelector('svg'), move === true ? { x: b.width / 2, y: b.height / 2 } : { x: rect.left + rect.width / 2 - b.left, y: rect.top + rect.height / 2 - b.top }, shape === 'rect' ? lag : 0, timing)
+      : undefined
 
-    if (count > 0) {
-      animations.push(host.animate([{ filter: pad(lift) }, { filter: pad(rest) }], curve))
-    }
+    if (veil) animations.push(...veil.animations)
 
-    const veil = (options.veil ?? shape === 'circle') && from ? document.createElement('div') : undefined
-
-    if (veil && from) {
-      const glyph = source?.querySelector('svg')?.cloneNode(true) as SVGElement | undefined
-      const cx = move ? b.width / 2 : start.x - b.left
-      const cy = move ? b.height / 2 : start.y - b.top
-
-      // The glyph holds through a `rect` lag (the FAB is still a FAB while it travels), then leaves in the next
-      // 20% of the remaining time; the veil fades over the 50% after that.
-      const hold = shape === 'rect' ? lag : 0
-      const fade = hold + 0.2 * (1 - hold)
-      const gone = hold + 0.7 * (1 - hold)
-
-      veil.style.cssText = `position:absolute;inset:0;z-index:2147483647;pointer-events:none;background:${from.backgroundColor};color:${from.color}`
-      surface.append(veil)
-      animations.push(veil.animate([{ opacity: 1 }, { opacity: 1, offset: fade, easing: easing.standard }, { opacity: 0, offset: gone }, { opacity: 0 }], timing))
-
-      if (glyph) {
-        glyph.style.cssText = `position:absolute;left:${cx}px;top:${cy}px;translate:-50% -50%`
-        veil.append(glyph)
-        animations.push(glyph.animate([{ opacity: 1 }, { opacity: 1, offset: hold, easing: easing.standard }, { opacity: 0, offset: fade }, { opacity: 0 }], timing))
-      }
+    for (const element of options.content ? surface.querySelectorAll<HTMLElement>(options.content) : []) {
+      animations.push(element.animate([{ opacity: 0 }, { opacity: 0, offset: 0.55, easing: easing.standard }, { opacity: 1, offset: 0.8 }, { opacity: 1 }], timing))
     }
 
     // The source is the surface now; it comes back with the cleanup.
@@ -315,7 +369,7 @@ export function useMorph (): MorphContext {
 
     return function () {
       for (const animation of animations) animation.cancel()
-      veil?.remove()
+      veil?.element.remove()
       host.style.transition = restore.transition
       surface.style.position = restore.position
       if (source) source.style.visibility = restore.visibility ?? ''
