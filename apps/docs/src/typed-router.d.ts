@@ -1760,6 +1760,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/systems/md1/edition': RouteRecordInfo<
+      '/systems/md1/edition',
+      '/systems/md1/edition',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/systems/md1/elevation': RouteRecordInfo<
       '/systems/md1/elevation',
       '/systems/md1/elevation',
@@ -2043,6 +2050,13 @@ declare module 'vue-router/auto-routes' {
     '/systems/md1/toolbar': RouteRecordInfo<
       '/systems/md1/toolbar',
       '/systems/md1/toolbar',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/systems/md1/tokens': RouteRecordInfo<
+      '/systems/md1/tokens',
+      '/systems/md1/tokens',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -4057,6 +4071,14 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/pages/systems/md1/edition.md': {
+      routes:
+        | '/systems/md1/edition'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/pages/systems/md1/elevation.md': {
       routes:
         | '/systems/md1/elevation'
@@ -4380,6 +4402,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/systems/md1/toolbar.md': {
       routes:
         | '/systems/md1/toolbar'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/systems/md1/tokens.md': {
+      routes:
+        | '/systems/md1/tokens'
       views:
         | never
       pathParamNames:
