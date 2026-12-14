@@ -200,7 +200,7 @@ The bottom navigation page gives no focus or hover value. Keyboard focus draws t
 
 Every action is 56 dp tall and at least 56 dp wide, above the 48 dp minimum touch target of the metrics page, so no hit area is added around it.
 
-[^dark]: Material Design 1, [Color](https://m1.material.io/style/color.html): "If your app has both light and dark themes, the text should be available in a contrasting color against each theme" and "To create contrast between elements, you can use lighter or darker tones of your primary color." The tone is the first one from the 500 toward the 50 that reaches the 4.5:1 floor on Grey 800 under the selected band; Vuetify 1.5 kept the 500, at about 1.5:1.
+[^dark]: Our call: the colour page asks for text that contrasts with each theme and allows lighter tones of the primary, but names none; the ink is the first tone from the 500 toward the 50 that reaches the 4.5:1 floor on Grey 800 under the selected band. Vuetify 1.5 kept the 500, at about 1.5:1.
 
 [^duration]: Our call: the page gives no timing for the shift; the standard duration is the motion page's default for on-screen changes.
 
@@ -208,6 +208,6 @@ Every action is 56 dp tall and at least 56 dp wide, above the 48 dp minimum touc
 
 [^inactive-ink]: Our call: 70% is the colour page's secondary opacity for white ink.
 
-[^focus]: Our call: the page describes scrolling only.
+[^focus]: Our call: an accessibility addition; the page describes scrolling only.
 
-[^hover]: Vuetify 1.5.24, stylus/components/_bottom-navs.styl:61-65 and stylus/components/_buttons.styl:62-72. Actions are `v-btn`s with the 12% `currentColor` hover, cleared on the active one.
+[^hover]: Vuetify 1.5.24, stylus/components/_bottom-navs.styl:61-65 and stylus/components/_buttons.styl:62-72. Actions are `v-btn`s and take the 12% `currentColor` hover, cleared on the active one.

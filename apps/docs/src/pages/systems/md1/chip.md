@@ -186,11 +186,11 @@ A focused chip rises to 2 dp, the guidelines' rule for the contact chip that Mat
 
 [^rise]: Vuetify 1.5.24, stylus/components/_chips.styl:77-82. Vuetify 1.5 raises every focused chip to `elevation(2)`.
 
-[^focus]: Vuetify 1.5.24, stylus/components/_chips.styl:84-95. A `currentColor` layer at opacity .13 on a focused chip.
+[^focus]: Vuetify 1.5.24, stylus/components/_chips.styl:84-95. A focused chip takes a `currentColor` layer at opacity .13.
 
 [^hover]: Vuetify 1.5.24, stylus/components/_chips.styl:77-95. The chip styles focus, active and selected states only; there is no `:hover` rule.
 
-[^medium]: Our call: Medium marks the active row without a colour the sheet does not have.
+[^medium]: Our call: Medium marks the active row without adding a colour the sheet does not have.
 
 [^sheet]: Our call: the 280 dp minimum is the dialog's, and the 40 dp avatar at the margin keyline with the text on the content keyline is the list's avatar row. When the sheet has no room below the chip it opens above it, and when it has no room at the end its end edge rests on the screen's margin.
 

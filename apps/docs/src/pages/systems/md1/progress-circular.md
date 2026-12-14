@@ -164,6 +164,6 @@ The indeterminate ring is continuous motion. Under `prefers-reduced-motion: redu
 
 [^cycle]: Vuetify 1.5.24, stylus/settings/_variables.styl:285-286. The rotate and dash animations both run 1.4 s.
 
-[^reduced-motion]: Our call: a stopped spinner reads as a hang, so reduced motion slows it instead.
+[^reduced-motion]: Our call: the spec has no reduced-motion rule; a stopped spinner reads as a hang, so reduced motion slows it instead.
 
 [^pull]: Our call: the page gives no distance; 72 px is a deliberate pull on a phone without needing a long drag.

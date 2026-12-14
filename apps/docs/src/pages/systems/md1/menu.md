@@ -254,6 +254,6 @@ A press outside the sheet closes it, the native popover's light dismiss. The row
 
 [^scroll]: Vuetify 1.5.24, components/VMenu/mixins/menu-position.js:15-23. `calcScrollPosition` centres the active tile in the scrolled sheet.
 
-[^dense]: Our call: the dense list tile is the nearest stated row height.
+[^dense]: Our call: the dense list tile's 40 dp is the nearest stated row height.
 
-[^desktop]: Our call: the page names a desktop form, not a device switch, so one layout can choose it.
+[^desktop]: Our call: the page names a desktop form, not a device switch, so it is opt-in.

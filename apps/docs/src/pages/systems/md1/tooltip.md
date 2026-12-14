@@ -160,7 +160,7 @@ The tooltip describes; it does not name. An icon-only control still needs an acc
 
 [^flip]: Our call: the page places the tooltip below its target and says nothing about a full viewport.
 
-[^delay]: Vuetify 1.5.24, components/VTooltip/VTooltip.js:21-37. `openDelay` and `closeDelay` both default to 200.
+[^delay]: Vuetify 1.5.24, components/VTooltip/VTooltip.js:21-37. `openDelay` and `closeDelay` both default to 200 ms.
 
 [^hold]: Our call: Vuetify 1.5 has no touch hold; 500 ms is the common long-press threshold.
 

@@ -108,4 +108,4 @@ An image that carries information needs alternative text: pass `alt` to `Md1List
 
 [^overlay]: Our call: the guidelines take the overlay colour from Android's Palette API, which the web lacks, so the example multiplies the primary over a greyscale image.
 
-[^default-avatar]: Our call: the lists page names no avatar colour; Grey 400 with white ink matches the avatars in Vuetify 1.5's list examples.
+[^default-avatar]: Our call: the lists page names no avatar colour and Vuetify 1.5's stylesheet sets no fill; Grey 400 under white follows Vuetify 1.5's list examples.

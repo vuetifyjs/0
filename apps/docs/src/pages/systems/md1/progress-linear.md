@@ -157,6 +157,6 @@ The indeterminate sweep is continuous motion. Under `prefers-reduced-motion: red
 
 [^dots]: Our call: Vuetify 1.5 draws no trail, and the video gives no dot metrics.
 
-[^active]: Vuetify 1.5.24, components/VProgressLinear/VProgressLinear.ts:22-25. The `active` prop, default `true`; the name only, not its behaviour.
+[^active]: Vuetify 1.5.24, components/VProgressLinear/VProgressLinear.ts:22-25. Its `active` prop defaults to `true`; the name is borrowed, not the behaviour.
 
 [^card]: Our call: read from the page's video frames; the page gives no metrics for the open card.

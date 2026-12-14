@@ -242,13 +242,13 @@ The color page cites WCAG 2.0 AA: 4.5:1 for normal text and 3:1 for large text. 
 
 Color is never the only signal. The guidelines ask for a state change shown in more than one way, an icon or a moved element beside the new color, and Material Design 1's components follow that: an error text field adds helper text under the red line, a selected checkbox draws a check mark as well as the accent. When you override a role, check the new `on-primary` and `on-accent` pairs against those ratios; `md1HueTheme` takes them from the palette's own recommendations, which assume large swatches, not small text.
 
-[^list-hover]: Vuetify 1.5.24, stylus/settings/_theme.styl:52, 146. The `list-tile` hover, black 4% on light and white 8% on dark.
+[^list-hover]: Vuetify 1.5.24, stylus/settings/_theme.styl:52,146. `list-tile.hover` is black 4% in the light theme and white 8% in the dark.
 
 [^selection-alpha]: Our call: the selection page names the accent and states no opacity.
 
-[^scrim]: Vuetify 1.5.24, stylus/components/_overlay.styl:22, 44. The overlay's `rgba(33, 33, 33)` fill at 0.46 opacity.
+[^scrim]: Vuetify 1.5.24, stylus/components/_overlay.styl:22,44. The overlay is `rgb(33, 33, 33)` at .46.
 
-[^v15-hover]: Vuetify 1.5.24, stylus/components/_buttons.styl:54 (12% on buttons), stylus/settings/_theme.styl:52, 146 (lists and menus) and stylus/components/_steppers.styl:28 (steppers).
+[^v15-hover]: Vuetify 1.5.24, stylus/components/_buttons.styl:54, stylus/settings/_theme.styl:52,146 and stylus/components/_steppers.styl:28. Buttons set 12%, `list-tile.hover` black 4% and white 8%, and steppers the foreground at 6%.
 
 [^dark-primary-ink]: Our call: on the dark theme the example sets primary-coloured text and icons in the primary's 100, because Indigo 500 measures under 3:1 on `#303030`. Components make the same move through `--md1-primary-ink`.
 

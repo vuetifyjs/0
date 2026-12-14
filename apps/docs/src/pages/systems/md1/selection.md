@@ -167,4 +167,4 @@ The contextual bar's count is announced through a polite live region. Its close 
 
 [^drag-paint]: Our call: the guidelines show the drag without saying what state crossed boxes take; painting the first box's new state is ours.
 
-[^dark-row]: Vuetify 1.5.24, stylus/settings/_theme.styl:189-190. The dark table's `#505050` selected row and Grey 700 hover.
+[^dark-row]: Vuetify 1.5.24, stylus/settings/_theme.styl:189-190. The dark table's selected row is `#505050` and its hover Grey 700.

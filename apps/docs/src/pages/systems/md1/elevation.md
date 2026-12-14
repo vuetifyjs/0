@@ -165,8 +165,8 @@ A shadow is a visual cue only. Depth tells a sighted reader what floats above wh
 
 [^pointer-fine]: Our call: `(pointer: fine)` is the closest CSS test for "mouse and keyboard are the primary input".
 
-[^elevation-transition]: Vuetify 1.5.24, stylus/settings/_elevations.styl:89-90. The 280 ms `box-shadow` transition on `cubic-bezier(.4, 0, .2, 1)`.
+[^elevation-transition]: Vuetify 1.5.24, stylus/settings/_elevations.styl:89-90. `elevationTransition` is 280 ms on `cubic-bezier(.4, 0, .2, 1)`.
 
-[^shadow-recipe]: Vuetify 1.5.24, stylus/settings/_elevations.styl:1-81. The umbra, penumbra and ambient opacities and the 25 offsets per layer.
+[^shadow-recipe]: Vuetify 1.5.24, stylus/settings/_elevations.styl:1-81. The recipe sets the umbra, penumbra and ambient opacities and the 25 offsets per layer.
 
 [^join-timing]: Our call: the page shows joining as motion with no values, so the example uses the standard duration and curve.

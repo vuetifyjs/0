@@ -40,7 +40,7 @@ Use one per screen, for a positive action such as create, share or navigate; not
 ::: ds-example
 /systems/md1/fab/basic
 
-The inbox's promoted action is Compose: each press starts a draft at the top of the list, its delete button removes it, and the messages scroll beneath the FAB while it holds its corner.
+The inbox's promoted action is Compose: each press starts a draft at the top of the list, which lifts in as the rows below slide down to make room. Its delete button removes it, and the messages scroll beneath the FAB while it holds its corner.
 :::
 
 ## Anatomy
@@ -306,7 +306,7 @@ The 56 dp FAB exceeds the 48 dp minimum. The mini FAB and every speed dial actio
 
 [^handset]: Our call: full-screen dialogs are a handset pattern, and from 600 px the variant is a 560 dp sheet.
 
-[^duration]: Our call: no transform duration on the page, so it takes the standard duration for on-screen changes.
+[^duration]: Our call: the page gives no transform duration; the standard duration is the motion page's default for on-screen changes.
 
 [^padding]: Our call: the page asks for enough padding without a number; this clears the FAB and its margins.
 

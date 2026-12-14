@@ -149,4 +149,4 @@ Keyboard focus draws the 48 dp radial reaction around the ring: 6% black off (10
 
 The 24 dp control answers to a 48 dp circle around it, and the whole label row is a click target.
 
-[^halo]: Our call: the page draws the halo for touch; without it, desktop keyboard focus would have no indicator. Still an open ruling in SPEC.
+[^halo]: Our call: the page draws the halo for touch; without it, desktop keyboard focus would have no indicator. The ruling is still open in SPEC.

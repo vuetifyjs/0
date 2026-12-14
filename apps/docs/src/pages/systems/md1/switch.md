@@ -142,4 +142,4 @@ The radial reaction is also the hit area: a 48 dp circle around the thumb. The w
 
 [^gap]: Vuetify 1.5.24, stylus/components/_selection-controls.styl:42. Vuetify 1.5 sets the same 8 px between control and label.
 
-[^halo]: Our call: the page draws the halo for touch; without it, desktop keyboard focus would have no indicator. Still an open ruling in SPEC.
+[^halo]: Our call: the page draws the halo for touch; without it, desktop keyboard focus would have no indicator. The ruling is still open in SPEC.

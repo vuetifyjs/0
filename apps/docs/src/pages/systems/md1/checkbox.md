@@ -147,4 +147,4 @@ The 24 dp control answers to a 48 dp circle around it, and the whole label row i
 
 [^indeterminate]: Our call: `Md1DataTable`'s select-all needs a mixed state, and v0 provides one.
 
-[^halo]: Our call: the page draws the halo for touch; without it, desktop keyboard focus would have no indicator. Still an open ruling in SPEC.
+[^halo]: Our call: the page draws the halo for touch; without it, desktop keyboard focus would have no indicator. The ruling is still open in SPEC.

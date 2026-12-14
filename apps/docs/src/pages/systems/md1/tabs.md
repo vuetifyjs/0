@@ -204,7 +204,7 @@ A tab draws no hover or focus overlay, as in Vuetify 1.5;[^focus] keyboard focus
 
 [^duration]: Our call: the standard duration is the motion page's default for on-screen changes.
 
-[^arrows]: Our call: an extra stop per arrow would add nothing a keyboard user can't already reach.
+[^arrows]: Our call: an extra stop per arrow would add nothing a keyboard user cannot already reach.
 
 [^more]: Our call: the bar's end is where the pagination arrows sit, and the label swap shows which collected tab is selected.
 

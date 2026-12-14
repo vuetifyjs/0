@@ -202,9 +202,9 @@ The menu opens over the button rather than below it, as the buttons page describ
 
 [^segments]: Our call: the page draws the segments only as an image; a square arrow segment and a 1 dp divider seam read as one button.
 
-[^overflow-button]: Vuetify 1.5.24, stylus/components/_overflow-buttons.styl:16-21,38-46,54-60. The editable `v-overflow-btn`: 48 px field, text 16 px in, 48 px append segment behind a 1 px divider seam.
+[^overflow-button]: Vuetify 1.5.24, stylus/components/_overflow-buttons.styl:16-21,38-46,54-60. The editable `v-overflow-btn` is a 48 px field with its text 16 px in and a 48 px append segment behind a 1 px divider seam.
 
-[^lift]: Vuetify 1.5.24, stylus/components/_overflow-buttons.styl:23-27,82-85. The cards fill on hover, focus and an open menu, and `elevation(2)` on focus and an open menu.
+[^lift]: Vuetify 1.5.24, stylus/components/_overflow-buttons.styl:23-27,82-85. The button takes the `cards` fill on hover, focus and an open menu, and `elevation(2)` on focus and an open menu.
 
 [^width]: Our call: the menu's two-increment minimum keeps the sheet covering the field.
 
@@ -214,4 +214,4 @@ The menu opens over the button rather than below it, as the buttons page describ
 
 [^combobox]: Our call: ARIA lets a combobox own a listbox, not a menu, so the field sits beside the Menu Button.
 
-[^scroll]: Vuetify 1.5.24, components/VMenu/mixins/menu-position.js:15-23. `calcScrollPosition` centres the active tile in a scrolled menu.
+[^scroll]: Vuetify 1.5.24, components/VMenu/mixins/menu-position.js:15-23. `calcScrollPosition` centres the active tile in the scrolled sheet.

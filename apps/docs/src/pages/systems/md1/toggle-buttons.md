@@ -165,10 +165,10 @@ Keyboard focus draws the buttons page's 12% overlay in the item's own ink, and h
 
 [^padding]: Vuetify 1.5.24, stylus/components/_button-toggle.styl:29. Items take `padding: 0 8px`.
 
-[^strip]: Vuetify 1.5.24, stylus/components/_button-toggle.styl:6-7,19-23,53-54. The `v-btn-toggle` strip: card fill, 2 px corners, no outline, `elevation(2)` when selected.
+[^strip]: Vuetify 1.5.24, stylus/components/_button-toggle.styl:6-7,19-23,53-54. The `v-btn-toggle` strip takes the card fill, 2 px corners, no outline and `elevation(2)` when selected.
 
-[^seam]: Vuetify 1.5.24, stylus/components/_button-toggle.styl:9-15,31-35,40-41. Items at opacity .4, full opacity when active, and a seam in `buttons.disabled` only after an active item.
+[^seam]: Vuetify 1.5.24, stylus/components/_button-toggle.styl:9-15,31-35,40-41. Items sit at opacity .4 and rise to full when active; the `buttons.disabled` seam draws only after an active item.
 
-[^gap]: Vuetify 1.5.24, stylus/components/_button-toggle.styl:43-45. A 10 px margin between label and icon.
+[^gap]: Vuetify 1.5.24, stylus/components/_button-toggle.styl:43-45. A 10 px margin separates label and icon.
 
-[^hover]: Vuetify 1.5.24, stylus/components/_buttons.styl:62-72. Toggle items are `v-btn`s and take its 12% `currentColor` hover.
+[^hover]: Vuetify 1.5.24, stylus/components/_buttons.styl:62-72. Toggle items are `v-btn`s and take the 12% `currentColor` hover.

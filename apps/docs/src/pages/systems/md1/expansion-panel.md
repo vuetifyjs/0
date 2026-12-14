@@ -196,4 +196,4 @@ The guidelines give the focused item a Grey 200 background. Material Design 1 pa
 
 [^focus-visible]: Our call: the page states the fill, not when it shows; the forced-colours outline is ours too.
 
-[^dark]: Vuetify 1.5.24, stylus/settings/_theme.styl:154-155. The dark theme's `expansion-panels.focus`.
+[^dark]: Vuetify 1.5.24, stylus/settings/_theme.styl:154-155. `#494949` is the dark theme's `expansion-panels.focus`.

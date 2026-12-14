@@ -568,25 +568,6 @@
     box-shadow: var(--md1-elevation-8, 0px 5px 5px -3px rgba(0, 0, 0, 0.2), 0px 8px 10px 1px rgba(0, 0, 0, 0.14), 0px 3px 14px 2px rgba(0, 0, 0, 0.12));
   }
 
-  /* Where the row will land: a 2 dp line in the primary ink on the edge of the row beside the slot (a decision); a lighter primary tone on dark, for 3:1. */
-  .md1-list__item[data-drop]::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    z-index: 1;
-    height: 2px;
-    background: var(--md1-primary-ink, var(--md1-primary, #3F51B5));
-    pointer-events: none;
-  }
-
-  .md1-list__item[data-drop='before']::after {
-    top: -1px;
-  }
-
-  .md1-list__item[data-drop='after']::after {
-    bottom: -1px;
-  }
-
   /*
    * A selected item, the current destination and a selected option alike,
    * takes the primary colour on its text and icon (navigation drawer page:

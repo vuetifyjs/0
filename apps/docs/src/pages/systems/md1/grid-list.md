@@ -216,7 +216,7 @@ When a grid list mounts, the tiles fade and lift in left to right, then top to b
 
 [^gallery]: Our call: three increments leave the last tile cut off on any phone width, which the page asks for.
 
-[^selection]: Our call: the selection page names the accent but no alpha; 30% keeps the image readable under it.
+[^selection]: Our call: the selection page names the accent and states no opacity; 30% keeps the image readable under it.
 
 [^hover]: Our call: Vuetify 1.5 has no grid list, so the tile keeps the `--md1-hover` tier.
 

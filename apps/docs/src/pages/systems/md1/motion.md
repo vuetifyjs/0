@@ -213,4 +213,4 @@ Motion must never be the only signal that something happened: a sheet that slide
 
 [^radial-ring]: Our call: the page shows the fade spreading from the press; the 24 dp ring is the example's.
 
-[^ripple-timing]: Vuetify 1.5.24, stylus/settings/_variables.styl:342-343. The ripple's `transform .25s` expand and `opacity .3s` fade.
+[^ripple-timing]: Vuetify 1.5.24, stylus/settings/_variables.styl:342-343. The ink grows on `transform .25s` and fades on `opacity .3s`, both on `fast-out-slow-in`, the standard curve.

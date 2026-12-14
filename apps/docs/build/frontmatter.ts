@@ -89,7 +89,7 @@ export function parseFrontmatter (content: string): ParseResult {
       } else if (trimmed.startsWith('label:')) {
         features.label = trimmed.slice(6).trim().replace(/^['"]|['"]$/g, '')
       } else if (trimmed.startsWith('order:')) {
-        features.order = Number.parseInt(trimmed.slice(6).trim(), 10)
+        features.order = Number.parseFloat(trimmed.slice(6).trim())
       } else if (trimmed.startsWith('group:')) {
         features.group = trimmed.slice(6).trim().replace(/^['"]|['"]$/g, '')
       } else if (trimmed.startsWith('hidden:')) {
