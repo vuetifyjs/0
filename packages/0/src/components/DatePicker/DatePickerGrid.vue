@@ -6,8 +6,8 @@
  * @remarks
  * One tab stop for the visible months. Arrow keys move inside the page that
  * holds the focused day, including a spill day, and page when the day leaves
- * that page. Home and End move to the week edges. PageUp and PageDown move
- * one month, and Shift plus those keys change the year. Days are not
+ * the visible months. Home and End move to the week edges. PageUp and PageDown
+ * move one month, and Shift plus those keys change the year. Days are not
  * tabbable. The grid names itself with the title when Title is mounted, and
  * with the first month's label otherwise. A missing `aria-labelledby` id
  * would override that label.

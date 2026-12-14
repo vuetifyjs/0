@@ -79,7 +79,7 @@ flowchart TD
 | `isDisabled` / `isReadonly` | yes | The control flags. `days` is the grid |
 | `month` / `focused` / `label` | yes | From the grid |
 
-`commit` parses `draft`. An empty draft clears, unless `mandatory` is set or the control is blocked. A day the grid would refuse does not write, and the invalid message is `DatePicker.invalid`. `edge` writes one side of a range. `apply` writes a preset onto the model, then pages to its start. `select` only accepts a day on the visible month, and a second click on the selected day clears it, so a preset does not call `select`.
+`commit` parses `draft`. An empty draft clears, unless `mandatory` is set or the control is blocked. A day the grid would refuse does not write, and the invalid message is `DatePicker.invalid`. `edge` writes one side of a range. `apply` writes a preset onto the model, then pages to its start. `select` only accepts a day that is in month on a visible page, and a second click on the selected day clears it, so a preset does not call `select`.
 
 `disabled` blocks open, commit, apply, and select. `readonly` blocks commit, apply, and select. The popover can still open. `days` is forwarded as the grid's `disabled`.
 
@@ -109,7 +109,7 @@ No. [createCalendar](/composables/forms/create-calendar) is the grid. This compo
 
 ??? Why does apply not call select?
 
-`select` accepts a cell on the visible month that is not a spill day and not disabled. A range of seven days is not two such calls. A second `select` on the selected day clears it. An end with no start is completed by the click, and a click after that end swaps the two. `apply` writes the model, then pages to the start.
+`select` accepts a day that is in month on a visible page and is not disabled. A range of seven days is not two such calls. A second `select` on the selected day clears it. An end with no start is completed by the click, and a click after that end swaps the two. `apply` writes the model, then pages to the start.
 
 ??? What does days do?
 

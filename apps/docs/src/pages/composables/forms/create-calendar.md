@@ -146,7 +146,7 @@ Range mode stores `{ start, end }`.
 
 A selected cell sets `mark`. A single day, a one-day range, and an end with no start are `day`. Two different ends are `start`, `between`, and `end`. A day that is not `YYYY-MM-DD` has no mark.
 
-`select` refuses a spill day and a disabled day. A spill day before year 0000 or after year 9999 is disabled, because it is not a `YYYY-MM-DD` day. Days between the ends can still be disabled. `readonly` makes `select` and `unselect` do nothing, and it does not mark cells disabled. Paging still runs.
+`select` refuses a disabled day, and a day that is only a spill. A day that is in month on a visible page is selected. A spill day before year 0000 or after year 9999 is disabled, because it is not a `YYYY-MM-DD` day. Days between the ends can still be disabled. `readonly` makes `select` and `unselect` do nothing, and it does not mark cells disabled. Paging still runs.
 
 Each cell has `weekend`. It is true when the day is a weekend for the locale. The date adapter's `weekendDays` supplies those days from CLDR. Saturday and Sunday is the default. `ar-EG` is Friday and Saturday. An explicit `firstDayOfWeek` does not change which days are weekends.
 
@@ -199,7 +199,7 @@ No. `today()` moves the visible month and the focused day. `selectToday()` selec
 
 ??? Why is month not an array?
 
-The grid is one month. `month` is that month. A length-1 list would only pretend to be a multi-month calendar.
+`month` is the first page. `pages` is every visible month. Prev and next still move one month.
 
 ??? Does createCalendar use an installed date plugin?
 
