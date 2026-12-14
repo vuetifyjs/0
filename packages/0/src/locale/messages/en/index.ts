@@ -35,7 +35,7 @@ export default {
   Carousel: {
     indicator: 'Go to slide {current} of {size}',
     indicators: 'Carousel indicators',
-    label: 'Carousel',
+    label: 'Slides',
     liveRegion: 'Slide {current} of {size}',
     next: 'Next slide',
     prev: 'Previous slide',
@@ -89,6 +89,9 @@ export default {
     prev: 'Previous page',
     status: 'Page {page} of {pages}',
   },
+  Progress: {
+    label: 'Loading',
+  },
   Rating: {
     label: 'Rating',
     valueText: '{value} of {size} stars',
@@ -103,6 +106,16 @@ export default {
     handle: 'Resize',
     releaseToHide: 'Release to hide',
     releaseToOpen: 'Release to open',
+  },
+  TimePicker: {
+    am: 'AM',
+    hour: 'Hour',
+    hourText: '{hour} {period}',
+    label: 'Time',
+    minute: 'Minute',
+    period: 'AM/PM',
+    pm: 'PM',
+    second: 'Second',
   },
   Tour: {
     complete: 'Complete tour',
