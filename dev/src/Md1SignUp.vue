@@ -1,4 +1,6 @@
 <script lang="ts">
+  import './md1-auth.css'
+
   import { Md1Button, Md1Snackbar, Md1TextField } from '@paper/md1'
 
   // Framework
@@ -54,7 +56,7 @@
 <template>
   <div class="md1-demo-auth" data-theme="md1-light">
     <main class="md1-demo-auth__card md1-elevation-2">
-      <h1 class="md1-demo-auth__name">Quanta</h1>
+      <h1 class="md1-demo-auth__name">MD1 Anniversary</h1>
 
       <p class="md1-demo-auth__hint">Create your workspace account</p>
 

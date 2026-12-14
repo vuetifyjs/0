@@ -1,4 +1,6 @@
 <script lang="ts">
+  import './md1-auth.css'
+
   import {
     Md1Button,
     Md1Radio,
@@ -220,7 +222,7 @@
 </template>
 
 <style>
-  /* Page chrome shared with the sign-in screen (md1-demo-auth in Md1SignIn.vue). */
+  /* Sheet width. Centering and type live in md1-auth.css. */
   .md1-demo-setup {
     width: 100%;
     max-width: 720px;

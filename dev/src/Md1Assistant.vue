@@ -148,10 +148,10 @@
             aria-hidden="true"
             class="md1-demo-assistant__face"
             :data-role="turn.role"
-          >{{ turn.role === 'agent' ? 'Q' : me.name.charAt(0) }}</div>
+          >{{ turn.role === 'agent' ? 'M' : me.name.charAt(0) }}</div>
 
           <div class="md1-demo-assistant__body">
-            <p class="md1-demo-assistant__meta">{{ turn.role === 'agent' ? 'Quanta' : me.name }} · {{ turn.at }}</p>
+            <p class="md1-demo-assistant__meta">{{ turn.role === 'agent' ? 'MD1 Anniversary' : me.name }} · {{ turn.at }}</p>
 
             <p class="md1-demo-assistant__text">{{ turn.text }}</p>
           </div>
@@ -265,7 +265,7 @@
     gap: var(--md1-spacing-2, 16px);
   }
 
-  /* The 40 dp avatar: the account picture, or an initial — Quanta's on the primary, the user's on Grey 400. */
+  /* The 40 dp avatar: the account picture, or an initial. The assistant's sits on the primary, the user's on Grey 400. */
   .md1-demo-assistant__face {
     display: flex;
     flex: 0 0 auto;
