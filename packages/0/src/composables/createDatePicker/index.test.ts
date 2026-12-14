@@ -35,6 +35,29 @@ class RepeatHourAdapter extends V0PlainDateAdapter {
  * The stamped next midnight is a day away, but `toISO` falls back to the
  * previous day after 30 seconds. Matches the calendar timer.
  */
+/** `toISO` is never a calendar day, so the midnight scan cannot see a next day. */
+class StuckIsoAdapter extends V0PlainDateAdapter {
+  override toISO (_date: Date): string {
+    return 'not-a-day'
+  }
+}
+
+/** No current instant. */
+class NullDateAdapter extends V0PlainDateAdapter {
+  override date (_value?: unknown): Date | null {
+    return null
+  }
+}
+
+/** 15 September is not a day the grid can open. */
+class RejectSeptemberAdapter extends V0PlainDateAdapter {
+  override isValid (date: unknown): date is Date {
+    if (date === '2026-09-15') return false
+
+    return super.isValid(date)
+  }
+}
+
 class FoldBackAdapter extends V0PlainDateAdapter {
   override startOfDay (date: Date): Date {
     if (
@@ -617,5 +640,240 @@ describe('createDatePicker', () => {
     expect(picker!.month.value.weeks[0]![0]!.iso).toBe('2026-02-01')
 
     wrapper.unmount()
+  })
+
+  it('should ignore a min that is not a day', () => {
+    const picker = setup({ month: '2026-08', min: '2026-02-31' })
+
+    picker.edit('2026-08-01')
+
+    expect(picker.commit()).toBe(true)
+    expect(picker.value.value).toBe('2026-08-01')
+  })
+
+  it('should refuse a day outside min and max', () => {
+    const picker = setup({ month: '2026-08', min: '2026-08-10', max: '2026-08-20' })
+
+    picker.edit('2026-08-09')
+    expect(picker.commit()).toBe(false)
+
+    picker.edit('2026-08-21')
+    expect(picker.commit()).toBe(false)
+
+    picker.edit('2026-08-10')
+    expect(picker.commit()).toBe(true)
+    expect(picker.value.value).toBe('2026-08-10')
+  })
+
+  it('should refuse a day a predicate disables', () => {
+    const picker = setup({
+      month: '2026-08',
+      days: (iso: string) => iso === '2026-08-12',
+    })
+
+    picker.edit('2026-08-12')
+    expect(picker.commit()).toBe(false)
+
+    picker.edit('2026-08-13')
+    expect(picker.commit()).toBe(true)
+  })
+
+  it('should refuse a day a getter predicate disables', () => {
+    const days = computed(() => (iso: string) => iso === '2026-08-15')
+    const picker = setup({ month: '2026-08', days })
+
+    picker.edit('2026-08-15')
+    expect(picker.commit()).toBe(false)
+
+    picker.edit('2026-08-16')
+    expect(picker.commit()).toBe(true)
+  })
+
+  it('should keep a manual error message', () => {
+    const picker = setup({ month: '2026-08', error: true, errorMessages: 'Closed' })
+
+    expect(picker.input.errors.value).toContain('Closed')
+  })
+
+  it('should not commit a range that has no separator', () => {
+    const picker = setup({ mode: 'range', month: '2026-08' })
+
+    picker.edit('2026-08-12')
+
+    expect(picker.commit()).toBe(false)
+    expect(picker.text.value).toBe('')
+    expect(picker.input.errors.value).toContain('Invalid date')
+  })
+
+  it('should commit one side of a range and refuse a disabled side', () => {
+    const picker = setup({ mode: 'range', month: '2026-08', days: ['2026-08-12'] })
+
+    picker.edit('/2026-08-10')
+    expect(picker.commit()).toBe(true)
+    expect(picker.value.value).toEqual({ end: '2026-08-10' })
+
+    picker.edit('2026-02-31/')
+    expect(picker.commit()).toBe(false)
+
+    picker.edit('2026-08-10/2026-08-12')
+    expect(picker.commit()).toBe(false)
+    expect(picker.value.value).toEqual({ end: '2026-08-10' })
+  })
+
+  it('should keep the other end when edge sets one side', () => {
+    const picker = setup({
+      mode: 'range',
+      month: '2026-08',
+      value: { start: '2026-08-10', end: '2026-08-20' },
+    })
+
+    expect(picker.edge('end', '2026-08-22')).toBe(true)
+    expect(picker.value.value).toEqual({ start: '2026-08-10', end: '2026-08-22' })
+  })
+
+  it('should keep a mandatory lone end when that side is cleared', () => {
+    const value = shallowRef<CalendarValue>({ end: '2026-08-10' })
+    const picker = setup({ mode: 'range', mandatory: true, month: '2026-08', value })
+
+    expect(picker.edge('end', '')).toBe(false)
+    expect(value.value).toEqual({ end: '2026-08-10' })
+  })
+
+  it('should refuse a preset that includes a disabled day', () => {
+    const picker = setup({
+      mode: 'range',
+      month: '2026-08',
+      days: ['2026-08-20'],
+      presets: [
+        { id: 'start-bad', label: 'Start', value: { start: '2026-08-20', end: '2026-08-22' } },
+        { id: 'end-bad', label: 'End', value: { start: '2026-08-10', end: '2026-08-20' } },
+      ],
+    })
+
+    expect(picker.apply('start-bad')).toBe(false)
+    expect(picker.apply('end-bad')).toBe(false)
+    expect(picker.text.value).toBe('')
+  })
+
+  it('should not commit a day the grid cannot open', () => {
+    const picker = setup({ month: '2026-08', adapter: new RejectSeptemberAdapter() })
+
+    picker.edit('2026-09-15')
+
+    expect(picker.commit()).toBe(false)
+    expect(picker.value.value).toBeUndefined()
+    expect(picker.input.errors.value).toContain('Invalid date')
+  })
+
+  it('should hide, show, and toggle the popover', () => {
+    const open = shallowRef(false)
+    const picker = setup({ month: '2026-08', open })
+
+    picker.show()
+    expect(open.value).toBe(true)
+
+    picker.hide()
+    expect(open.value).toBe(false)
+
+    picker.toggle()
+    expect(open.value).toBe(true)
+
+    picker.toggle()
+    expect(open.value).toBe(false)
+  })
+
+  it('should not show while disabled', () => {
+    const picker = setup({ month: '2026-08', disabled: true })
+
+    picker.show()
+    expect(picker.open.value).toBe(false)
+
+    picker.toggle()
+    expect(picker.open.value).toBe(false)
+  })
+
+  it('should reset a rejected draft', () => {
+    const picker = setup({ month: '2026-08' })
+
+    picker.edit('nope')
+    expect(picker.commit()).toBe(false)
+
+    picker.input.reset()
+
+    expect(picker.draft.value).toBe('')
+    expect(picker.resets.value).toBe(1)
+  })
+
+  it('should not reset while disabled', () => {
+    const value = shallowRef<CalendarValue>('2026-08-12')
+    const picker = setup({ month: '2026-08', disabled: true, value })
+
+    picker.input.reset()
+
+    expect(picker.resets.value).toBe(0)
+    expect(value.value).toBe('2026-08-12')
+  })
+
+  it('should apply a preset function', () => {
+    const picker = setup({
+      month: '2026-08',
+      presets: [{ id: 'later', label: 'Later', value: () => '2026-08-20' }],
+    })
+
+    expect(picker.apply('later')).toBe(true)
+    expect(picker.value.value).toBe('2026-08-20')
+  })
+
+  it('should apply a range preset that has only a start', () => {
+    const picker = setup({
+      mode: 'range',
+      month: '2026-08',
+      presets: [{ id: 'open', label: 'Open', value: { start: '2026-08-03' } }],
+    })
+
+    expect(picker.apply('open')).toBe(true)
+    expect(picker.value.value).toEqual({ start: '2026-08-03' })
+  })
+
+  it('should stay open when created disabled outside a scope', () => {
+    const open = shallowRef(true)
+    const picker = createDatePicker({ month: '2026-08', disabled: true, open })
+
+    expect(picker.open.value).toBe(true)
+  })
+
+  it('should borrow nothing when no date context is installed', () => {
+    let picker: DatePickerContext | undefined
+
+    const Child = defineComponent({
+      setup () {
+        picker = createDatePicker({ month: '2026-08' })
+
+        return () => null
+      },
+    })
+
+    const wrapper = mount(Child)
+
+    expect(picker!.commit()).toBe(true)
+    picker!.edit('2026-08-12')
+    expect(picker!.commit()).toBe(true)
+    expect(picker!.value.value).toBe('2026-08-12')
+
+    wrapper.unmount()
+  })
+
+  it('should fall back to 1970 when the adapter has no current date', () => {
+    const picker = setup({ month: '2026-08', adapter: new NullDateAdapter() })
+
+    expect(picker.apply('today')).toBe(true)
+    expect(picker.value.value).toBe('1970-01-01')
+  })
+
+  it('should fall back to 1970 when the adapter day is not a calendar day', () => {
+    const picker = setup({ month: '2026-08', adapter: new StuckIsoAdapter() })
+
+    expect(picker.apply('today')).toBe(true)
+    expect(picker.value.value).toBe('1970-01-01')
   })
 })

@@ -130,6 +130,13 @@ class NullDateAdapter extends V0PlainDateAdapter {
   }
 }
 
+/** Every instant is the same non-day, so a 36 hour scan never crosses midnight. */
+class StuckIsoAdapter extends V0PlainDateAdapter {
+  override toISO (_date: Date): string {
+    return 'not-a-day'
+  }
+}
+
 /**
  * Years outside 0000–9999 stay valid, as Temporal `toISO` does, but the
  * string is not a 4-digit day. `parseISO` cannot turn that month back into a date.
@@ -820,6 +827,33 @@ describe('createCalendar', () => {
   })
 
   describe('navigation', () => {
+    it('should ignore focus that is not a day', () => {
+      const { calendar, stop } = setup({ month: '2026-08' })
+
+      expect(calendar.focused.value).toBe('2026-08-04')
+
+      calendar.focus('nope')
+      calendar.focus('2026-02-31')
+
+      expect(calendar.focused.value).toBe('2026-08-04')
+
+      stop()
+    })
+
+    it('should treat Saturday and Sunday as the weekend when the adapter omits them', () => {
+      const adapter = new V0PlainDateAdapter()
+
+      ;(adapter as { weekendDays?: unknown }).weekendDays = undefined
+
+      const { calendar, stop } = setup({ month: '2026-08', adapter, firstDayOfWeek: 0 })
+
+      expect(cell(calendar, '2026-08-01').weekend).toBe(true)
+      expect(cell(calendar, '2026-08-02').weekend).toBe(true)
+      expect(cell(calendar, '2026-08-03').weekend).toBe(false)
+
+      stop()
+    })
+
     it('should clamp the visible month when min moves past it', async () => {
       const min = shallowRef<string | undefined>(undefined)
       const { calendar, stop } = setup({ month: '2026-02', min, firstDayOfWeek: 0 })
@@ -1475,6 +1509,19 @@ describe('createCalendar', () => {
       expect(calendar.anchor.value).toBe('1970-01')
       expect(calendar.focused.value).toBe('1970-01-01')
       expect(cell(calendar, '1970-01-01').today).toBe(true)
+
+      stop()
+    })
+
+    it('should keep the one-day wait when no next day appears', () => {
+      const pending = vi.getTimerCount()
+      const { calendar, stop } = setup({
+        month: '2026-08',
+        adapter: new StuckIsoAdapter(),
+      })
+
+      expect(vi.getTimerCount()).toBeGreaterThan(pending)
+      expect(calendar.anchor.value).toBe('2026-08')
 
       stop()
     })

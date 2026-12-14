@@ -184,4 +184,105 @@ describe('dateRangePicker', () => {
 
     expect(wrapper.get('#custom-start').attributes('aria-label')).toBeDefined()
   })
+
+  it('should render the end field from its slot', async () => {
+    const Host = defineComponent({
+      setup () {
+        return () => h(DateRangePicker.Root, { month: '2026-08' }, {
+          default: () => h(DateRangePicker.End, { renderless: true }, {
+            default: (slot: DatePickerFieldSlotProps) => h('input', { ...slot.attrs, id: 'custom-end' }),
+          }),
+        })
+      },
+    })
+    const wrapper = mount(Host, { attachTo: document.body })
+
+    wrappers.push(wrapper)
+    await nextTick()
+
+    expect(wrapper.get('#custom-end').attributes('aria-label')).toBeDefined()
+    expect(wrapper.get('#custom-end').attributes('id')).toBe('custom-end')
+  })
+
+  it('should submit the range and expose the group', async () => {
+    const { model, wrapper } = mountRange({
+      name: 'span',
+      form: 'schedule',
+      mandatory: true,
+    })
+
+    await nextTick()
+
+    const hidden = wrapper.get('input[type="hidden"]')
+    const group = wrapper.get('[role="group"]')
+    const root = wrapper.getComponent(DateRangePicker.Root)
+
+    expect(hidden.attributes('name')).toBe('span')
+    expect(hidden.attributes('form')).toBe('schedule')
+    expect((root.vm as { element: HTMLElement | null }).element).toBe(group.element)
+
+    const bare = defineComponent({
+      setup () {
+        return () => h(DateRangePicker.Root, { month: '2026-08', renderless: true })
+      },
+    })
+    const renderless = mount(bare, { attachTo: document.body })
+
+    wrappers.push(renderless)
+    await nextTick()
+
+    expect((renderless.getComponent(DateRangePicker.Root).vm as { element: HTMLElement | null }).element).toBeNull()
+
+    await day(wrapper, '10')!.trigger('click')
+    await nextTick()
+    await day(wrapper, '12')!.trigger('click')
+    await nextTick()
+
+    expect(model.value).toEqual({ start: '2026-08-10', end: '2026-08-12' })
+    expect((wrapper.get('input[type="hidden"]').element as HTMLInputElement).value).toBe('2026-08-10/2026-08-12')
+  })
+
+  it('should mark a disabled button root', async () => {
+    const Host = defineComponent({
+      setup () {
+        return () => h(DateRangePicker.Root, {
+          as: 'button',
+          disabled: true,
+          month: '2026-08',
+          ariaLabelledby: 'caption',
+        })
+      },
+    })
+    const wrapper = mount(Host, { attachTo: document.body })
+
+    wrappers.push(wrapper)
+    await nextTick()
+
+    const root = wrapper.get('button')
+
+    expect(root.attributes('disabled')).toBe('')
+    expect(root.attributes('aria-disabled')).toBeUndefined()
+    expect(root.attributes('aria-labelledby')).toBe('caption')
+    expect(root.attributes('aria-label')).toBeUndefined()
+  })
+
+  it('should describe the group from the mounted description', async () => {
+    const Host = defineComponent({
+      setup () {
+        return () => h(DateRangePicker.Root, { month: '2026-08', ariaDescribedby: 'help' }, {
+          default: () => h(DateRangePicker.Description, () => 'Choose a span'),
+        })
+      },
+    })
+    const wrapper = mount(Host, { attachTo: document.body })
+
+    wrappers.push(wrapper)
+    await nextTick()
+
+    const group = wrapper.get('[role="group"]')
+
+    expect(group.attributes('aria-describedby')).toContain('help')
+    expect(group.attributes('aria-describedby')).toContain(wrapper.get('[id$="-description"]').attributes('id'))
+    expect(wrapper.text()).toContain('Choose a span')
+  })
 })
