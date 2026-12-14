@@ -613,7 +613,10 @@ describe('quTimePicker', () => {
       expect(hours.matches(':focus-visible')).toBe(true)
       expect(getComputedStyle(hours).backgroundColor).toBe(serialize('color-mix(in srgb, #ffffff 12%, transparent)'))
 
-      expect(getComputedStyle(minutes).opacity).toBe('0.7')
+      // The header fades between 70% and full over the standard duration, so a
+      // sample taken just after focus can still be in flight (Chromium reports
+      // that as 0.702186 rather than 0.7).
+      await expect.poll(() => Number(getComputedStyle(minutes).opacity)).toBeCloseTo(0.7, 2)
 
       await userEvent.hover(minutes)
 
