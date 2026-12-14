@@ -1065,6 +1065,140 @@ describe('datePicker', () => {
     expect(up.wrapper.get('[role="grid"]').attributes('aria-label')).toContain('July')
   })
 
+  it('should emit boundary instead of paging when navigation is off', async () => {
+    let boundary: { direction: string, target: string } | undefined
+
+    const Probe = defineComponent({
+      setup () {
+        const root = useDatePickerRoot('v0:date-picker')
+
+        root.focus('2026-08-31')
+
+        return () => null
+      },
+    })
+    const Host = defineComponent({
+      setup () {
+        return () => h(DatePicker.Root, {
+          month: '2026-08',
+          showAdjacentMonths: false,
+          noAutoNavigation: true,
+        }, {
+          default: () => [
+            h(DatePicker.Grid, {
+              onBoundary: (value: { direction: string, target: string }) => {
+                boundary = value
+              },
+            }, { default: cells }),
+            h(Probe),
+          ],
+        })
+      },
+    })
+    const wrapper = mount(Host, { attachTo: document.body })
+
+    wrappers.push(wrapper)
+    await nextTick()
+
+    const spill = wrapper.get('[id$="-day-2026-09-01"]')
+
+    expect(spill.attributes('aria-hidden')).toBe('true')
+    expect(spill.text()).toBe('')
+
+    await wrapper.get('[role="grid"]').trigger('keydown', { key: 'ArrowRight' })
+    await nextTick()
+
+    expect(boundary).toEqual({ direction: 'right', target: '2026-09-01' })
+    expect(wrapper.get('[role="grid"]').attributes('aria-label')).toContain('August')
+    expect(wrapper.get('[role="grid"]').attributes('aria-activedescendant')).toContain('2026-08-31')
+  })
+
+  it('should focus the next visible month without paging', async () => {
+    let boundary: { direction: string, target: string } | undefined
+
+    const Probe = defineComponent({
+      setup () {
+        const root = useDatePickerRoot('v0:date-picker')
+
+        root.focus('2026-08-31')
+
+        return () => null
+      },
+    })
+    const Host = defineComponent({
+      setup () {
+        return () => h(DatePicker.Root, {
+          month: '2026-08',
+          months: 2,
+          showAdjacentMonths: false,
+          noAutoNavigation: true,
+        }, {
+          default: () => [
+            h(DatePicker.Grid, {
+              onBoundary: (value: { direction: string, target: string }) => {
+                boundary = value
+              },
+            }, { default: cells }),
+            h(Probe),
+          ],
+        })
+      },
+    })
+    const wrapper = mount(Host, { attachTo: document.body })
+
+    wrappers.push(wrapper)
+    await nextTick()
+    await wrapper.get('[role="grid"]').trigger('keydown', { key: 'ArrowRight' })
+    await nextTick()
+
+    expect(boundary).toBeUndefined()
+    expect(wrapper.get('[role="grid"]').attributes('aria-activedescendant')).toContain('2026-09-01')
+    expect(wrapper.get('[role="grid"]').attributes('aria-label')).toContain('August')
+  })
+
+  it('should focus a later visible month when the row ends', async () => {
+    let boundary: { direction: string, target: string } | undefined
+
+    const Probe = defineComponent({
+      setup () {
+        const root = useDatePickerRoot('v0:date-picker')
+
+        root.focus('2026-08-30')
+
+        return () => null
+      },
+    })
+    const Host = defineComponent({
+      setup () {
+        return () => h(DatePicker.Root, {
+          month: '2026-08',
+          months: 2,
+          showAdjacentMonths: false,
+          noAutoNavigation: true,
+        }, {
+          default: () => [
+            h(DatePicker.Grid, {
+              onBoundary: (value: { direction: string, target: string }) => {
+                boundary = value
+              },
+            }, { default: cells }),
+            h(Probe),
+          ],
+        })
+      },
+    })
+    const wrapper = mount(Host, { attachTo: document.body })
+
+    wrappers.push(wrapper)
+    await nextTick()
+    await wrapper.get('[role="grid"]').trigger('keydown', { key: 'ArrowDown' })
+    await nextTick()
+
+    expect(boundary).toBeUndefined()
+    expect(wrapper.get('[role="grid"]').attributes('aria-activedescendant')).toContain('2026-09-06')
+    expect(wrapper.get('[role="grid"]').attributes('aria-label')).toContain('August')
+  })
+
   it('should not select a day that is not in the month', async () => {
     const model = shallowRef<CalendarValue>()
     const Host = defineComponent({

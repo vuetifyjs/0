@@ -12,7 +12,7 @@
  * grid's own disabled flag, so the two attributes do not collapse.
  * `data-mark` is `start`, `end`, `between`, or `day` when the cell is selected.
  * `data-weekend` marks a weekend day from the locale. Saturday and Sunday
- * is the default.
+ * is the default. `showAdjacentMonths` false leaves a spill day empty.
  */
 
 <script lang="ts">
@@ -58,6 +58,8 @@
     isToday: boolean
     /** Whether the day belongs to an adjacent month. */
     isOutside: boolean
+    /** Whether a spill day is left empty. */
+    isHidden: boolean
     /** Whether the day is a weekend in the active locale. */
     isWeekend: boolean
     /** Whether the grid's active descendant is this day. */
@@ -68,6 +70,7 @@
       'role': 'gridcell'
       'aria-selected': boolean
       'aria-disabled': boolean
+      'aria-hidden': true | undefined
       'data-mark': CalendarCell['mark']
       'data-selected': true | undefined
       'data-disabled': true | undefined
@@ -137,6 +140,8 @@
 
     if (!cell || cell.disabled) return
 
+    if (cell.outside && !root.showAdjacentMonths.value) return
+
     if (cell.outside) {
       const twin = inMonth()
 
@@ -152,6 +157,7 @@
     const shut = !cell || cell.disabled || root.isDisabled.value
     const today = cell?.today === true
     const outside = cell?.outside === true
+    const hidden = outside && !root.showAdjacentMonths.value
     const focused = cell?.focused === true
     const weekend = cell?.weekend === true
     const day = cell?.day ?? Number(iso.slice(8, 10))
@@ -166,6 +172,7 @@
       isDisabled: shut || outside,
       isToday: today,
       isOutside: outside,
+      isHidden: hidden,
       isWeekend: weekend,
       isFocused: focused,
       attrs: {
@@ -173,6 +180,7 @@
         'role': 'gridcell',
         'aria-selected': selected,
         'aria-disabled': shut || (outside && !selectable),
+        'aria-hidden': hidden || undefined,
         'data-mark': cell?.mark,
         'data-selected': selected || undefined,
         'data-disabled': shut || undefined,
@@ -192,6 +200,6 @@
     :as
     :renderless
   >
-    <slot v-bind="slotProps">{{ slotProps.day }}</slot>
+    <slot v-if="!slotProps.isHidden" v-bind="slotProps">{{ slotProps.day }}</slot>
   </Atom>
 </template>

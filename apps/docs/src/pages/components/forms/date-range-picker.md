@@ -102,6 +102,8 @@ A day that spills into the next month is the same day as the in-month cell besid
 
 Pass `page` as the page anchor on each day. That tells the spill copy from the in-month copy when both are on screen.
 
+The linked pair is `months` on one grid. An independent pair is two roots on the same range. Give each its own `month`, set `showAdjacentMonths` to false, and set `noAutoNavigation`. Grid emits `boundary`. The parent focuses the other grid or sets `month`.
+
 :::
 
 ## Accessibility

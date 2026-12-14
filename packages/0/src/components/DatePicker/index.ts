@@ -19,7 +19,7 @@ export type { DatePickerDayProps, DatePickerDaySlotProps } from './DatePickerDay
 export type { DatePickerDescriptionProps, DatePickerDescriptionSlotProps } from './DatePickerDescription.vue'
 export type { DatePickerErrorProps, DatePickerErrorSlotProps } from './DatePickerError.vue'
 export type { DatePickerFieldProps, DatePickerFieldSlotProps } from './DatePickerField.vue'
-export type { DatePickerGridProps, DatePickerGridSlotProps } from './DatePickerGrid.vue'
+export type { DatePickerGridBoundary, DatePickerGridProps, DatePickerGridSlotProps } from './DatePickerGrid.vue'
 export type { DatePickerHiddenInputProps } from './DatePickerHiddenInput.vue'
 export type { DatePickerNextProps, DatePickerNextSlotProps } from './DatePickerNext.vue'
 export type { DatePickerPresetProps, DatePickerPresetSlotProps } from './DatePickerPreset.vue'

@@ -1227,6 +1227,39 @@ describe('createCalendar', () => {
       open.stop()
     })
 
+    it('should report the next day without paging', () => {
+      const { calendar, stop } = setup({ month: '2026-08' })
+
+      calendar.focus('2026-08-31')
+
+      expect(calendar.aim('day', 1)).toBe('2026-09-01')
+      expect(calendar.anchor.value).toBe('2026-08')
+      expect(calendar.focused.value).toBe('2026-08-31')
+
+      stop()
+    })
+
+    it('should match the day move would stop on', () => {
+      const past = setup({ month: '2026-08', max: '2026-08-20' })
+
+      past.calendar.focus('2026-08-25')
+
+      expect(past.calendar.aim('day', 1)).toBe('2026-08-25')
+      expect(past.calendar.focused.value).toBe('2026-08-25')
+      expect(past.calendar.anchor.value).toBe('2026-08')
+
+      past.stop()
+
+      const inside = setup({ month: '2026-08', max: '2026-08-20' })
+
+      inside.calendar.focus('2026-08-18')
+
+      expect(inside.calendar.aim('day', 5)).toBe('2026-08-20')
+      expect(inside.calendar.focused.value).toBe('2026-08-18')
+
+      inside.stop()
+    })
+
     it('should honor first and last, and ignore them when unbounded', () => {
       const bounded = setup({ month: '2026-08', min: '2026-06-01', max: '2026-10-31' })
 

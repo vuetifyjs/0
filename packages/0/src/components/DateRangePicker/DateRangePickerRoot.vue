@@ -47,6 +47,10 @@
     month?: string
     /** Adjacent months, starting at `month`. @default 1 */
     months?: number
+    /** Spill days are days. Set false when another calendar shows the next month. @default true */
+    showAdjacentMonths?: boolean
+    /** An arrow that leaves the visible months emits `boundary` instead of paging. @default false */
+    noAutoNavigation?: boolean
     /** `YYYY-MM-DD`. Days before it are refused. */
     min?: string
     /** `YYYY-MM-DD`. Days after it are refused. */
@@ -115,6 +119,8 @@
     readonly: _readonly = false,
     month,
     months = 1,
+    showAdjacentMonths = true,
+    noAutoNavigation = false,
     min,
     max,
     days,
@@ -180,6 +186,8 @@
     titleId,
     name: toRef(() => name),
     form: toRef(() => form),
+    showAdjacentMonths: toRef(() => showAdjacentMonths),
+    noAutoNavigation: toRef(() => noAutoNavigation),
   }
 
   provideDatePickerRoot(namespace, context)

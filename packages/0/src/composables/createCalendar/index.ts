@@ -315,6 +315,17 @@ export interface CalendarContext {
    */
   focus: (iso: string) => void
   /**
+   * The day `move` would focus. Does not page, and does not move focus.
+   *
+   * @example
+   * ```ts
+   * calendar.focus('2026-08-31')
+   * calendar.aim('day', 1) // '2026-09-01'
+   * calendar.anchor.value  // unchanged
+   * ```
+   */
+  aim: (unit: CalendarUnit, amount: number) => string
+  /**
    * Walks the focused day and pages when it leaves the visible months.
    * A step past `min` or `max` lands on that wall.
    */
@@ -599,6 +610,48 @@ export function createCalendar<Z = Date> (options: CalendarOptions<Z> = {}): Cal
     if (target === anchor.value) return
 
     place(target)
+  }
+
+  function aim (unit: CalendarUnit, amount: number): string {
+    const from = adapter.parseISO(focused.value)
+    let to: Z
+
+    switch (unit) {
+      case 'month': {
+        to = adapter.addMonths(from, amount)
+        break
+      }
+      case 'year': {
+        to = adapter.addYears(from, amount)
+        break
+      }
+      case 'week': {
+        to = adapter.addDays(from, amount * 7)
+        break
+      }
+      default: {
+        to = adapter.addDays(from, amount)
+      }
+    }
+
+    const iso = adapter.toISO(to)
+    let edge: string
+
+    if (!day(iso) || !adapter.isValid(iso)) {
+      edge = amount < 0
+        ? (limit(min) ?? '0000-01-01')
+        : (limit(max) ?? '9999-12-31')
+    } else {
+      edge = bound(iso)
+    }
+
+    // A wall behind the focused day is not a destination. `move` stays put.
+    const behind = (amount > 0 && edge < focused.value)
+      || (amount < 0 && edge > focused.value)
+
+    if (behind) return focused.value
+
+    return edge
   }
 
   function move (unit: CalendarUnit, amount: number) {
@@ -1050,6 +1103,7 @@ export function createCalendar<Z = Date> (options: CalendarOptions<Z> = {}): Cal
     step,
     goto,
     focus,
+    aim,
     move,
     first: () => {
       const low = limit(min)

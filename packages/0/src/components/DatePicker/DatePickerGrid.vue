@@ -5,12 +5,13 @@
  *
  * @remarks
  * One tab stop for the visible months. Arrow keys move inside the page that
- * holds the focused day, including a spill day, and page when the day leaves
- * the visible months. Home and End move to the week edges. PageUp and PageDown
- * move one month, and Shift plus those keys change the year. Days are not
- * tabbable. The grid names itself with the title when Title is mounted, and
- * with the first month's label otherwise. A missing `aria-labelledby` id
- * would override that label.
+ * holds the focused day. A spill day is included unless `showAdjacentMonths`
+ * is false. An arrow that leaves the visible months pages, unless
+ * `noAutoNavigation` is set, which emits `boundary` instead. Home and End
+ * move to the week edges. PageUp and PageDown move one month, and Shift plus
+ * those keys change the year. Days are not tabbable. The grid names itself
+ * with the title when Title is mounted, and with the first month's label
+ * otherwise. A missing `aria-labelledby` id would override that label.
  */
 
 <script lang="ts">
@@ -59,6 +60,13 @@
       'onKeydown': (event: KeyboardEvent) => void
     }
   }
+
+  export interface DatePickerGridBoundary {
+    /** Arrow key that left the visible months. */
+    direction: 'up' | 'down' | 'left' | 'right'
+    /** `YYYY-MM-DD` the arrow would focus. */
+    target: string
+  }
 </script>
 
 <script setup lang="ts">
@@ -68,6 +76,10 @@
 
   defineSlots<{
     default: (props: DatePickerGridSlotProps) => any
+  }>()
+
+  const emit = defineEmits<{
+    boundary: [value: DatePickerGridBoundary]
   }>()
 
   const {
@@ -103,31 +115,42 @@
     return locate(false) ?? locate(true)
   }
 
+  function held (iso: string) {
+    for (const item of root.pages.value) {
+      for (const week of item.weeks) {
+        for (const cell of week) {
+          if (cell.iso === iso && !cell.outside) return true
+        }
+      }
+    }
+
+    return false
+  }
+
+  function land (cell: CalendarCell | undefined) {
+    if (!cell) return false
+
+    if (!root.showAdjacentMonths.value && cell.outside && !held(cell.iso)) return false
+
+    root.focus(cell.iso)
+
+    return true
+  }
+
   function neighbor (offset: number, vertical: boolean) {
     const found = placed()
 
     if (!found) return false
 
-    if (vertical) {
-      const cell = found.weeks[found.row + offset]?.[found.column]
-
-      if (!cell) return false
-
-      root.focus(cell.iso)
-
-      return true
-    }
+    if (vertical) return land(found.weeks[found.row + offset]?.[found.column])
 
     const current = found.weeks[found.row]?.[found.column]
     const flat = found.weeks.flat()
     const index = isUndefined(current) ? -1 : flat.indexOf(current)
-    const cell = flat[index + offset]
 
-    if (!cell || index === -1) return false
+    if (index === -1) return false
 
-    root.focus(cell.iso)
-
-    return true
+    return land(flat[index + offset])
   }
 
   function weekEdge (last: boolean) {
@@ -136,9 +159,37 @@
     if (!found) return
 
     const week = found.weeks[found.row]
-    const cell = week?.[last ? week.length - 1 : 0]
+
+    if (!week) return
+
+    const cell = root.showAdjacentMonths.value
+      ? week[last ? week.length - 1 : 0]
+      : (last ? week.findLast(item => !item.outside) : week.find(item => !item.outside))
 
     if (cell) root.focus(cell.iso)
+  }
+
+  function onArrow (direction: DatePickerGridBoundary['direction'], offset: number, vertical: boolean) {
+    if (neighbor(offset, vertical)) return
+
+    const unit = vertical ? 'week' : 'day'
+    const target = root.aim(unit, offset)
+
+    if (target === root.focused.value) return
+
+    if (held(target)) {
+      root.focus(target)
+
+      return
+    }
+
+    if (root.noAutoNavigation.value) {
+      emit('boundary', { direction, target })
+
+      return
+    }
+
+    root.move(unit, offset)
   }
 
   function onKeydown (event: KeyboardEvent) {
@@ -149,32 +200,28 @@
 
     if (key === 'ArrowLeft') {
       event.preventDefault()
-
-      if (!neighbor(-step, false)) root.move('day', -step)
+      onArrow('left', -step, false)
 
       return
     }
 
     if (key === 'ArrowRight') {
       event.preventDefault()
-
-      if (!neighbor(step, false)) root.move('day', step)
+      onArrow('right', step, false)
 
       return
     }
 
     if (key === 'ArrowUp') {
       event.preventDefault()
-
-      if (!neighbor(-1, true)) root.move('week', -1)
+      onArrow('up', -1, true)
 
       return
     }
 
     if (key === 'ArrowDown') {
       event.preventDefault()
-
-      if (!neighbor(1, true)) root.move('week', 1)
+      onArrow('down', 1, true)
 
       return
     }

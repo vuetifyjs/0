@@ -117,6 +117,8 @@ The keys apply while Grid is focused. A disabled grid ignores them and leaves th
 | `Enter` / `Space` | Select the focused day when it belongs to the visible month. A spill day is not a selection |
 | `Escape` | Close the popover when it is open |
 
+`showAdjacentMonths` defaults to true, so spill days stay in the grid. `noAutoNavigation` makes Grid emit `boundary` when an arrow leaves the visible months, instead of changing the month.
+
 `readonly` still moves focus. Enter and Space do not change the selection. Prev and Next stay available. `disabled` takes the grid out of the tab order, disables Prev, Next, Preset, and Activator, and closes an open popover.
 
 ### Locale keys
