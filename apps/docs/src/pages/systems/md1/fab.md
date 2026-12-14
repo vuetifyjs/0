@@ -40,7 +40,7 @@ Use one per screen, for a positive action such as create, share or navigate; not
 ::: ds-example
 /systems/md1/fab/basic
 
-The inbox's promoted action is Compose: each press starts a draft at the top of the list, its delete button removes it, and the messages scroll beneath the FAB while it holds its corner.
+The inbox's promoted action is Compose: each press starts a draft at the top of the list, which lifts in as the rows below slide down to make room. Its delete button removes it, and the messages scroll beneath the FAB while it holds its corner.
 :::
 
 ## Anatomy
