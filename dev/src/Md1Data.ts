@@ -438,8 +438,6 @@ export const todos = {
 
 // Photos (gallery)
 
-export type Album = 'Travel' | 'Team' | 'Product'
-
 export const photos = {
   all: ref<Photo[]>([
     { id: 1, title: 'Harbour at dawn', album: 'Travel', taken: 'Oct 18', hue: '#00695C' },
