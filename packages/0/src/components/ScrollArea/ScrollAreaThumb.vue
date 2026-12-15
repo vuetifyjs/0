@@ -70,9 +70,9 @@
   const root = useScrollAreaRoot(namespace)
   const scrollbar = useScrollAreaScrollbar(`${namespace}:scrollbar`)
 
-  const orientation = scrollbar.orientation.value
-  const isVertical = orientation === 'vertical'
-  const isDragging = toRef(() => root.dragging.value === orientation)
+  const orientation = toRef(() => scrollbar.orientation.value)
+  const isVertical = toRef(() => orientation.value === 'vertical')
+  const isDragging = toRef(() => root.dragging.value === orientation.value)
 
   const origin = shallowRef({ pointer: 0, offset: 0 })
   let latest = 0
@@ -80,7 +80,7 @@
   let selection = ''
 
   function coordinate (e: PointerEvent) {
-    return isVertical ? e.clientY : e.clientX
+    return isVertical.value ? e.clientY : e.clientX
   }
 
   function onPointerdown (e: PointerEvent) {
@@ -91,8 +91,8 @@
     target.setPointerCapture(e.pointerId)
 
     latest = coordinate(e)
-    origin.value = { pointer: latest, offset: root.metrics.value[orientation].offset }
-    root.onStartDrag(orientation)
+    origin.value = { pointer: latest, offset: root.metrics.value[orientation.value].offset }
+    root.onStartDrag(orientation.value)
   }
 
   function release () {
@@ -112,8 +112,8 @@
 
     const update = useRaf(() => {
       const moved = latest - origin.value.pointer
-      const delta = !isVertical && root.isRtl.value ? -moved : moved
-      root.scrollTo(orientation, origin.value.offset + delta * scrollbar.ratio.value)
+      const delta = !isVertical.value && root.isRtl.value ? -moved : moved
+      root.scrollTo(orientation.value, origin.value.offset + delta * scrollbar.ratio.value)
     })
 
     useDocumentEventListener('pointermove', (e: PointerEvent) => {
@@ -135,17 +135,17 @@
   })
 
   const slotProps = toRef((): ScrollAreaThumbSlotProps => {
-    const position = !isVertical && root.isRtl.value
+    const position = !isVertical.value && root.isRtl.value
       ? -scrollbar.position.value
       : scrollbar.position.value
 
     return {
       isDragging: isDragging.value,
       attrs: {
-        'data-orientation': orientation,
-        'data-state': root.isOverflowing(orientation) ? 'visible' : 'hidden',
+        'data-orientation': orientation.value,
+        'data-state': root.isOverflowing(orientation.value) ? 'visible' : 'hidden',
         'data-dragging': isDragging.value || undefined,
-        'style': isVertical
+        'style': isVertical.value
           ? {
             flexShrink: 0,
             height: `${scrollbar.size.value}px`,

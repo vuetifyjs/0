@@ -27,7 +27,7 @@
 
   // Types
   import type { AtomProps } from '#v0/components/Atom'
-  import type { RegistryContext, RegistryTicketInput } from '#v0/composables/createRegistry'
+  import type { RegistryContext, RegistryTicket, RegistryTicketInput } from '#v0/composables/createRegistry'
   import type { MaybeRefOrGetter, Ref } from 'vue'
 
   export type ScrollAreaVisibility = 'auto' | 'always' | 'scroll' | 'hover'
@@ -45,7 +45,13 @@
 
   export type ScrollAreaMetrics = Record<ScrollAreaOrientation, ScrollAreaAxis>
 
-  export interface ScrollAreaPartTicket extends RegistryTicketInput {
+  export interface ScrollAreaPartTicketInput extends RegistryTicketInput {
+    type: 'viewport' | 'scrollbar'
+    orientation?: ScrollAreaOrientation
+    el: MaybeRefOrGetter<Element | null>
+  }
+
+  export interface ScrollAreaPartTicket extends RegistryTicket {
     type: 'viewport' | 'scrollbar'
     orientation?: ScrollAreaOrientation
     el: MaybeRefOrGetter<Element | null>
@@ -53,7 +59,7 @@
 
   export interface ScrollAreaContext {
     visibility: Readonly<Ref<ScrollAreaVisibility>>
-    parts: RegistryContext<ScrollAreaPartTicket>
+    parts: RegistryContext<ScrollAreaPartTicketInput, ScrollAreaPartTicket>
     viewportEl: Readonly<Ref<Element | null>>
     metrics: Readonly<Ref<ScrollAreaMetrics>>
     thickness: Readonly<Ref<Record<ScrollAreaOrientation, number>>>
@@ -94,6 +100,7 @@
   }
 
   export interface ScrollAreaRootExpose {
+    /** Scrolls the viewport to an offset from the start edge along an axis. `Infinity` scrolls to the end. */
     scrollTo: (orientation: ScrollAreaOrientation, offset: number) => void
     isScrolling: Readonly<Ref<boolean>>
   }
@@ -107,7 +114,7 @@
     isOverflowX: boolean
     /** Whether the content overflows vertically. */
     isOverflowY: boolean
-    /** Scrolls the viewport to an offset from the start edge along an axis. */
+    /** Scrolls the viewport to an offset from the start edge along an axis. `Infinity` scrolls to the end. */
     scrollTo: (orientation: ScrollAreaOrientation, offset: number) => void
     attrs: {
       'data-visibility': ScrollAreaVisibility
@@ -139,7 +146,7 @@
     delay = 600,
   } = defineProps<ScrollAreaRootProps>()
 
-  const parts = createRegistry<ScrollAreaPartTicket>({ reactive: true })
+  const parts = createRegistry<ScrollAreaPartTicketInput, ScrollAreaPartTicket>({ reactive: true })
 
   const metrics = shallowRef<ScrollAreaMetrics>({
     horizontal: { viewport: 0, content: 0, offset: 0 },
@@ -196,11 +203,17 @@
     }
   }
 
+  // Element direction, not the document's: a subtree can be rtl on its own.
+  // Sampled on measure and on scroll, because a `dir` change does not resize.
+  function direction (el: Element) {
+    return getComputedStyle(el).direction === 'rtl'
+  }
+
   function update () {
     const el = viewportEl.value
     if (!el) return
 
-    isRtl.value = getComputedStyle(el).direction === 'rtl'
+    isRtl.value = direction(el)
     metrics.value = read(el)
   }
 
@@ -209,6 +222,7 @@
     /* v8 ignore next -- defensive: scroll only fires on a mounted viewport */
     if (!el) return
 
+    isRtl.value = direction(el)
     metrics.value = read(el)
 
     if (visibility === 'auto' || visibility === 'always') return
@@ -227,8 +241,13 @@
     const el = viewportEl.value
     if (!el) return
 
-    const axis = metrics.value[orientation]
-    const value = clamp(offset, 0, Math.max(0, axis.content - axis.viewport))
+    isRtl.value = direction(el)
+
+    const max = Math.max(0, orientation === 'vertical'
+      ? el.scrollHeight - el.clientHeight
+      : el.scrollWidth - el.clientWidth)
+    // clamp() maps every non-finite number to min, so the documented end offset is resolved first
+    const value = offset === Infinity ? max : clamp(offset, 0, max)
 
     if (orientation === 'vertical') el.scrollTop = value
     else el.scrollLeft = isRtl.value ? -value : value

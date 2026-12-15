@@ -31,6 +31,7 @@
 
   // Types
   import type { AtomExpose, AtomProps } from '#v0/components/Atom'
+  import type { ResizeObserverEntry } from '#v0/composables/useResizeObserver'
   import type { ScrollAreaOrientation } from './ScrollAreaRoot.vue'
   import type { Ref } from 'vue'
 
@@ -107,19 +108,32 @@
     root.measure(orientation, 0)
   })
 
-  const isVertical = orientation === 'vertical'
+  const isVertical = toRef(() => orientation === 'vertical')
   const track = shallowRef(0)
+  let observed: ResizeObserverEntry | undefined
+
+  function place (entry: ResizeObserverEntry) {
+    const content = entry.contentRect
+    track.value = isVertical.value ? content.height : content.width
+    const border = entry.borderBoxSize[0]
+    /* v8 ignore next -- defensive: borderBoxSize is filled by the observer or its measuring fallback */
+    if (!border) return
+    root.measure(orientation, isVertical.value ? border.inlineSize : border.blockSize)
+  }
 
   useResizeObserver(el, ([entry]) => {
     /* v8 ignore next -- defensive: the observer always reports the observed element */
     if (!entry) return
-    const content = entry.contentRect
-    track.value = isVertical ? content.height : content.width
-    const border = entry.borderBoxSize[0]
-    /* v8 ignore next -- defensive: borderBoxSize is filled by the observer or its measuring fallback */
-    if (!border) return
-    root.measure(orientation, isVertical ? border.inlineSize : border.blockSize)
+    observed = entry
+    place(entry)
   }, { immediate: true, box: 'border-box' })
+
+  // The registry copies orientation at register time; a later prop change has to be written through
+  watch(() => orientation, (next, previous) => {
+    ticket.orientation = next
+    if (previous) root.measure(previous, 0)
+    if (observed) place(observed)
+  })
 
   const axis = toRef(() => root.metrics.value[orientation])
 
@@ -165,7 +179,7 @@
     const style = getComputedStyle(element)
     const rect = element.getBoundingClientRect()
 
-    if (isVertical) {
+    if (isVertical.value) {
       return { begin: rect.top + Number.parseFloat(style.borderTopWidth) + Number.parseFloat(style.paddingTop), end: 0 }
     }
 
@@ -179,7 +193,7 @@
     if (e.button !== 0 || e.target !== e.currentTarget) return
 
     const { begin, end } = start(e.currentTarget as Element)
-    const pointer = isVertical
+    const pointer = isVertical.value
       ? e.clientY - begin
       : (root.isRtl.value ? end - e.clientX : e.clientX - begin)
 
@@ -191,7 +205,7 @@
     const scale = e.deltaMode === 1
       ? LINE_HEIGHT
       : (e.deltaMode === 2 ? axis.value.viewport : 1)
-    const delta = (isVertical ? e.deltaY || e.deltaX : e.deltaX || e.deltaY) * scale
+    const delta = (isVertical.value ? e.deltaY || e.deltaX : e.deltaX || e.deltaY) * scale
     const { offset, content, viewport } = axis.value
 
     if (delta === 0) return
@@ -214,7 +228,7 @@
       'aria-hidden': 'true',
       'data-orientation': orientation,
       'data-state': presence.isPresent.value ? 'visible' : 'hidden',
-      'style': isVertical
+      'style': isVertical.value
         ? {
           position: 'absolute',
           top: 0,

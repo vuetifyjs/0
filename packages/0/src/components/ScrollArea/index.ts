@@ -7,7 +7,7 @@ export { default as ScrollAreaThumb } from './ScrollAreaThumb.vue'
 export { default as ScrollAreaViewport } from './ScrollAreaViewport.vue'
 
 export type { ScrollAreaCornerProps, ScrollAreaCornerSlotProps } from './ScrollAreaCorner.vue'
-export type { ScrollAreaAxis, ScrollAreaContext, ScrollAreaMetrics, ScrollAreaOrientation, ScrollAreaPartTicket, ScrollAreaRootExpose, ScrollAreaRootProps, ScrollAreaRootSlotProps, ScrollAreaVisibility } from './ScrollAreaRoot.vue'
+export type { ScrollAreaAxis, ScrollAreaContext, ScrollAreaMetrics, ScrollAreaOrientation, ScrollAreaPartTicket, ScrollAreaPartTicketInput, ScrollAreaRootExpose, ScrollAreaRootProps, ScrollAreaRootSlotProps, ScrollAreaVisibility } from './ScrollAreaRoot.vue'
 export type { ScrollAreaScrollbarContext, ScrollAreaScrollbarProps, ScrollAreaScrollbarSlotProps, ScrollAreaScrollbarState } from './ScrollAreaScrollbar.vue'
 export type { ScrollAreaThumbProps, ScrollAreaThumbSlotProps, ScrollAreaThumbState } from './ScrollAreaThumb.vue'
 export type { ScrollAreaViewportProps, ScrollAreaViewportSlotProps } from './ScrollAreaViewport.vue'

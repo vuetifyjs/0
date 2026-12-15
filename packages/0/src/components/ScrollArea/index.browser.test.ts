@@ -144,7 +144,7 @@ describe('scrollArea', () => {
     it('should size the thumb to the visible share of the content', async () => {
       const { thumb } = await mountArea()
 
-      // 100px viewport / 1000px content * 100px track
+      // 100 / 1000 of the track is 10px, which the 18px minimum raises
       expect(thumb('vertical').style.height).toBe('18px')
     })
 
@@ -331,6 +331,15 @@ describe('scrollArea', () => {
       const { viewport, expose } = await mountArea()
 
       expose().scrollTo('vertical', 5000)
+      await settle()
+
+      expect(viewport.scrollTop).toBe(900)
+    })
+
+    it('should treat Infinity as the end of the scroll range', async () => {
+      const { viewport, expose } = await mountArea()
+
+      expose().scrollTo('vertical', Infinity)
       await settle()
 
       expect(viewport.scrollTop).toBe(900)
