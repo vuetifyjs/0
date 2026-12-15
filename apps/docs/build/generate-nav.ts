@@ -40,13 +40,18 @@ export interface NavItemDivider {
   divider: true
 }
 
-export type NavItem = NavItemLink | NavItemCategory | NavItemDivider
+export interface NavItemSubheader {
+  subheader: string
+}
+
+export type NavItem = NavItemLink | NavItemCategory | NavItemDivider | NavItemSubheader
 
 interface PageInfo {
   path: string
   urlPath: string
   name: string
   order: number
+  group?: string
   hidden: boolean
   level?: 1 | 2 | 3
   emphasized?: EmphasisLevel
@@ -82,8 +87,17 @@ const SUBCATEGORY_ORDER: Record<string, string[]> = {
   guide: ['essentials', 'fundamentals', 'features', 'integration', 'tooling'],
   components: ['primitives', 'providers', 'actions', 'disclosure', 'forms', 'data', 'semantic'],
   composables: ['foundation', 'registration', 'selection', 'forms', 'data', 'semantic', 'reactivity', 'system', 'plugins', 'transformers'],
-  systems: ['bulma', 'emerald'],
+  systems: ['bulma', 'emerald', 'md1'],
 }
+
+// Subcategory names that title case gets wrong
+const SUBCATEGORY_NAMES: Record<string, string> = {
+  md1: 'Material Design 1',
+}
+
+// Design-system pages stay one folder per system. `features.group` is the
+// extra level Components and Composables get from a subdirectory.
+const PAGE_GROUP_ORDER = ['actions', 'overlay', 'disclosure', 'navigation', 'forms', 'content', 'feedback', 'foundation', 'style', 'patterns', 'layout']
 
 // Standalone pages that appear between sections
 const STANDALONE: Record<string, { order: number, name: string }> = {
@@ -211,6 +225,7 @@ function createPageInfo (relPath: string, file: string, name: string, frontmatte
     urlPath: getUrlPath(file),
     name,
     order: frontmatter.features?.order ?? 999,
+    group: frontmatter.features?.group,
     hidden: false,
     level: frontmatter.features?.level,
     emphasized: emphasis,
@@ -243,16 +258,46 @@ function buildSubcategories (section: string, pages: PageInfo[]): NavItem[] {
     ...roots.toSorted(comparePages).map(toNavLink),
     ...Array.from(subcategories.entries())
       .toSorted(createSubcategoryComparator(order))
-      .map(([subcategory, subPages]) => toSubcategory(titleCase(subcategory), subPages, collapsible)),
+      .map(([subcategory, subPages]) => toSubcategory(SUBCATEGORY_NAMES[subcategory] ?? titleCase(subcategory), subPages, collapsible)),
   ]
 }
 
 // A subcategory that owns an index page becomes a link that still expands —
 // the same shape a top-level section gets — rather than a dead label with the
 // index page listed under it as a separate child.
+function groupPages (pages: PageInfo[]): NavItem[] {
+  const loose: PageInfo[] = []
+  const groups = new Map<string, PageInfo[]>()
+
+  for (const page of pages) {
+    if (!page.group) {
+      loose.push(page)
+      continue
+    }
+
+    const members = groups.get(page.group) ?? []
+    members.push(page)
+    groups.set(page.group, members)
+  }
+
+  if (groups.size === 0) return loose.toSorted(comparePages).map(toNavLink)
+
+  const grouped = Array.from(groups.entries())
+    .toSorted(createSubcategoryComparator(PAGE_GROUP_ORDER))
+    .flatMap(([group, members]): NavItem[] => [
+      { subheader: titleCase(group) },
+      ...members.toSorted(comparePages).map(toNavLink),
+    ])
+
+  return [
+    ...loose.toSorted(comparePages).map(toNavLink),
+    ...grouped,
+  ]
+}
+
 function toSubcategory (name: string, pages: PageInfo[], collapsible = false): NavItem {
   const index = pages.find(p => p.path.endsWith('index.md'))
-  const children = pages.filter(p => p !== index).toSorted(comparePages).map(toNavLink)
+  const children = groupPages(pages.filter(p => p !== index))
 
   if (!index) {
     const item: NavItemCategory = { name, children }

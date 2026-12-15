@@ -56,6 +56,9 @@ export default defineConfig({
   ],
   define: {
     'process.env': {},
+    // The md1 dashboard is excluded from the Emerald demo deploy at compile
+    // time, so its chunks (and the account avatar) never reach that dist.
+    '__MD1__': JSON.stringify(!(process.env.DEMO_BASE ?? '').includes('/demo/')),
     '__DEV__': process.env.NODE_ENV !== 'production',
     '__VITE_LOGGER_ENABLED__': JSON.stringify(process.env.VITE_LOGGER_ENABLED ?? 'false'),
     '__VERSION__': '"0.0.1"',
@@ -70,11 +73,13 @@ export default defineConfig({
       '@vuetify/paper': fileURLToPath(new URL('../packages/paper/src', import.meta.url)),
       '@paper/bulma': fileURLToPath(new URL('../packages/bulma/src', import.meta.url)),
       '@paper/emerald': fileURLToPath(new URL('../packages/emerald/src', import.meta.url)),
+      '@paper/md1': fileURLToPath(new URL('../packages/md1/src', import.meta.url)),
       // internal
       '#v0': fileURLToPath(new URL('../packages/0/src', import.meta.url)),
       '#paper': fileURLToPath(new URL('../packages/paper/src', import.meta.url)),
       '#bulma': fileURLToPath(new URL('../packages/bulma/src', import.meta.url)),
       '#emerald': fileURLToPath(new URL('../packages/emerald/src', import.meta.url)),
+      '#md1': fileURLToPath(new URL('../packages/md1/src', import.meta.url)),
     },
   },
   // Beasties joins the `/demo/emerald/` base onto `dev/dist` and looks for
