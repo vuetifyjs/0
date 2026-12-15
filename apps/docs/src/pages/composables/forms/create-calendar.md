@@ -37,6 +37,8 @@ calendar.month.value.weeks
 calendar.today() // pages to today and selects nothing
 ```
 
+`months` shows that many adjacent months, starting at `month`. The default is 1 and the cap is 12. `month` is the first page. `pages` is every page. Prev and next still move one month.
+
 ## Adapters
 
 Inside a component, an omitted `adapter` comes from the installed [date plugin](/composables/plugins/use-date). [useDate](/composables/plugins/use-date) reads that same context, so both share its [DateAdapter](/composables/plugins/use-date#dateadapter-interface), locale, and week start. The grid does not call `useDate()`. That call throws outside a component. There, or with no plugin, the grid constructs a [V0PlainDateAdapter](/composables/plugins/use-date#adapters). It does not install the plugin.
@@ -115,7 +117,8 @@ flowchart TD
 | Option | Type | Default | Purpose |
 | - | - | - | - |
 | `mode` | `'single' \| 'range'` | `'single'` | One day, or a start and end. A ref is read live. Inside a component, changing it clears the selection |
-| `month` | `YYYY-MM` | current month | Visible month. A ref is written back when the grid pages, and when `min` or `max` clamps the month it started on |
+| `month` | `YYYY-MM` | current month | First page. A ref is written back when the grid pages, and when `min` or `max` clamps the month it started on |
+| `months` | number | `1` | Adjacent pages, starting at `month`. Below 1 counts as 1 and above 12 counts as 12. Prev and next move one month |
 | `value` | ISO day or `{ start, end }` | unset | Selection. A ref is written back |
 | `min` / `max` | `YYYY-MM-DD` | unset | Days outside the range are disabled |
 | `disabled` | `boolean \| string[] \| (iso) => boolean` | `false` | `true` disables every day. An array of `YYYY-MM-DD` days, or a function, disables the days it names. Paging still runs |
@@ -141,19 +144,24 @@ Range mode stores `{ start, end }`.
 
 `mode` may be a ref or a getter. Inside a component, switching it clears the selection and writes that empty value back. `mandatory` does not keep the previous day. The next click starts in the new mode.
 
-`select` refuses a spill day and a disabled day. A spill day before year 0000 or after year 9999 is disabled, because it is not a `YYYY-MM-DD` day. Days between the ends can still be disabled. `readonly` makes `select` and `unselect` do nothing, and it does not mark cells disabled. Paging still runs.
+A selected cell sets `mark`. A single day, a one-day range, and an end with no start are `day`. Two different ends are `start`, `between`, and `end`. A day that is not `YYYY-MM-DD` has no mark.
+
+`select` refuses a disabled day, and a day that is only a spill. A day that is in month on a visible page is selected. A spill day before year 0000 or after year 9999 is disabled, because it is not a `YYYY-MM-DD` day. Days between the ends can still be disabled. `readonly` makes `select` and `unselect` do nothing, and it does not mark cells disabled. Paging still runs.
+
+Each cell has `weekend`. It is true when the day is a weekend for the locale. The date adapter's `weekendDays` supplies those days from CLDR. Saturday and Sunday is the default. `ar-EG` is Friday and Saturday. An explicit `firstDayOfWeek` does not change which days are weekends.
 
 ## Reactivity
 
 | Property | Reactive | Notes |
 | - | :-: | - |
-| `month` | <AppSuccessIcon /> | One month object. `weeks` is the cell grid |
+| `month` | <AppSuccessIcon /> | The first page. `weeks` is that page's cells |
+| `pages` | <AppSuccessIcon /> | Every visible page, first month first |
 | `weekdays` | <AppSuccessIcon /> | Seven labels, rotated to `firstDayOfWeek` |
 | `label` | <AppSuccessIcon /> | Localized month and year |
 | `anchor` | <AppSuccessIcon /> | Visible month, `YYYY-MM` |
 | `focused` | <AppSuccessIcon /> | Day the grid is on. May be disabled |
 | `value` | <AppSuccessIcon /> | Selected day, or `{ start, end }` |
-| `isFirst` / `isLast` | <AppSuccessIcon /> | Visible month is against `min`, `max`, or the first or last representable month |
+| `isFirst` / `isLast` | <AppSuccessIcon /> | The first page is against `min`. The last page is against `max`, or the first or last representable month |
 | `select` / `today` / `move` | <AppErrorIcon /> | Methods |
 
 `today()` pages to the current month and focuses today. It does not select. `selectToday()` selects today when that day is allowed.
@@ -169,9 +177,9 @@ When the grid borrows a date plugin, `label` and `weekdays` follow that plugin's
 
 ### A range across closed days
 
-The grid opens on the current month. The 12th through the 20th start selected. The 10th is the minimum, so earlier days are disabled. The 15th and 16th are disabled and sit inside that range. Today has a rounded outline.
+The grid opens on the current month. The 12th through the 20th start selected. The 10th is the minimum, so earlier days are disabled. The 15th and 16th are disabled and sit inside that range. Today has a border.
 
-The first and last days use a solid primary fill and on-primary text. Days between them use a primary tint. A click starts a new range, and the next click sets the end. Disabled and spill days cannot become an endpoint. `value` is `{ start, end }`.
+The first and last days use a solid primary fill and on-primary text. Days between them use a primary tint. Those fills read `cell.mark`. A click starts a new range, and the next click sets the end. Disabled and spill days cannot become an endpoint. `value` is `{ start, end }`.
 
 Single and Range switch `mode` on the same grid. The switch clears the selection. Single mode then selects one day, and a second click clears it unless `mandatory` is set. `fixedWeeks` is off, so the grid is only as tall as the month. Prev and next page the month.
 
@@ -191,7 +199,7 @@ No. `today()` moves the visible month and the focused day. `selectToday()` selec
 
 ??? Why is month not an array?
 
-The grid is one month. `month` is that month. A length-1 list would only pretend to be a multi-month calendar.
+`month` is the first page. `pages` is every visible month. Prev and next still move one month.
 
 ??? Does createCalendar use an installed date plugin?
 

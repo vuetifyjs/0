@@ -98,6 +98,9 @@ abstract class DateAdapter<T> {
   abstract get firstDayOfWeek (): number
   abstract set firstDayOfWeek (value: number)
 
+  /** Weekend days, 0=Sunday … 6=Saturday. Defaults to the locale's CLDR weekend. */
+  weekendDays (locale?: string): readonly number[]
+
   // Construction & Conversion
   abstract date (value?: unknown): T | null
   abstract toJsDate (value: T): Date

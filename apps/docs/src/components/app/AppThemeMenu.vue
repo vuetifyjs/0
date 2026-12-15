@@ -45,6 +45,7 @@
         <AppPaletteAntDesignButton />
         <AppPaletteEmeraldButton />
         <AppPaletteBulmaButton />
+        <AppPaletteMd1Button />
       </div>
 
       <slot name="palettes-footer" />

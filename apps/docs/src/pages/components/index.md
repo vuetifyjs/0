@@ -79,6 +79,8 @@ Form control components with accessibility and validation support.
 | - | - |
 | [Checkbox](/components/forms/checkbox) | Checkbox controls with dual-mode (standalone/group) and tri-state support |
 | [Combobox](/components/forms/combobox) | Filterable selection with autocomplete, virtual focus, and custom input |
+| [DatePicker](/components/forms/date-picker) | Month grid for choosing one day. The value is a `YYYY-MM-DD` string |
+| [DateRangePicker](/components/forms/date-range-picker) | Month grid for choosing a start and an end |
 | [Form](/components/forms/form) | Form validation coordinator with submit handling and error aggregation |
 | [Input](/components/forms/input) | Text input with label, description, error messages, and character counting |
 | [NumberField](/components/forms/number-field) | Numeric input with increment/decrement, formatting, and scrub |
@@ -115,6 +117,7 @@ Components with meaningful HTML defaults. Render semantic elements by default bu
 | [Overflow](/components/semantic/overflow) | Responsive truncation primitive |
 | [Pagination](/components/semantic/pagination) | Page navigation with semantic `<nav>` wrapper |
 | [Progress](/components/semantic/progress) | Headless progress bar with multi-segment and buffer support |
+| [ScrollArea](/components/semantic/scroll-area) | Native scrolling with custom, styleable scrollbars |
 | [Snackbar](/components/semantic/snackbar) | Toast notification with queue, positioning, and auto-dismiss |
 | [Splitter](/components/semantic/splitter) | Resizable panel layout with drag handles |
 

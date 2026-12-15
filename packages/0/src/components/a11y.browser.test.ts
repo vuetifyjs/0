@@ -14,6 +14,8 @@ import CollapsibleFixture from './fixtures/Collapsible.vue'
 import ComboboxFixture from './fixtures/Combobox.vue'
 import DataGridFixture from './fixtures/DataGrid.vue'
 import DataTableFixture from './fixtures/DataTable.vue'
+import DatePickerFixture from './fixtures/DatePicker.vue'
+import DateRangePickerFixture from './fixtures/DateRangePicker.vue'
 import AlertDialogDegenerate from './fixtures/degenerate/AlertDialog.vue'
 import AvatarDegenerate from './fixtures/degenerate/Avatar.vue'
 import ButtonDegenerate from './fixtures/degenerate/Button.vue'
@@ -46,6 +48,7 @@ import ProgressFixture from './fixtures/Progress.vue'
 import RadioFixture from './fixtures/Radio.vue'
 import RatingFixture from './fixtures/Rating.vue'
 import ScrimFixture from './fixtures/Scrim.vue'
+import ScrollAreaFixture from './fixtures/ScrollArea.vue'
 import SelectFixture from './fixtures/Select.vue'
 import SelectionFixture from './fixtures/Selection.vue'
 import SingleFixture from './fixtures/Single.vue'
@@ -139,6 +142,8 @@ const FIXTURES = {
   Combobox: ComboboxFixture,
   DataGrid: DataGridFixture,
   DataTable: DataTableFixture,
+  DatePicker: DatePickerFixture,
+  DateRangePicker: DateRangePickerFixture,
   Dialog: DialogFixture,
   ExpansionPanel: ExpansionPanelFixture,
   Form: FormFixture,
@@ -159,6 +164,7 @@ const FIXTURES = {
   Radio: RadioFixture,
   Rating: RatingFixture,
   Scrim: ScrimFixture,
+  ScrollArea: ScrollAreaFixture,
   Select: SelectFixture,
   Selection: SelectionFixture,
   Single: SingleFixture,
