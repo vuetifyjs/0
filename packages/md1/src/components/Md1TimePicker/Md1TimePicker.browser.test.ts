@@ -120,7 +120,10 @@ async function settle () {
   await nextTick()
 }
 
-afterEach(() => {
+afterEach(async () => {
+  // A click leaves the real pointer on the minutes button, and :hover holds it at full opacity.
+  await userEvent.unhover(document.body)
+
   while (teardowns.length > 0) {
     teardowns.pop()!()
   }
