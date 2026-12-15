@@ -45,6 +45,7 @@ This is a **pnpm monorepo** containing:
 | [`@vuetify/v0`](./packages/0) | Core headless components and composables |
 | [`@vuetify/play`](./packages/play) | Playground hash protocol |
 | [`@paper/emerald`](./packages/emerald) | Emerald design system |
+| [`@paper/md1`](./packages/md1) | Material Design 1 design system |
 | [`@paper/bulma`](./packages/bulma) | Bulma compat design system |
 | [`@paper/genesis`](./packages/genesis) | Genesis design system (docs primitives) |
 | [`@vuetify/paper`](./packages/paper) | Styling primitives (private, dormant) |
@@ -214,6 +215,7 @@ import { ... } from '@vuetify/v0/date'       // Date adapter and utilities
 | [Overflow](https://0.vuetifyjs.com/components/semantic/overflow) | Responsive truncation primitive with overflow detection and indicator |
 | [Pagination](https://0.vuetifyjs.com/components/semantic/pagination) | Page navigation with semantic `<nav>` wrapper |
 | [Progress](https://0.vuetifyjs.com/components/semantic/progress) | Headless progress indicator with multi-segment and buffer support |
+| [ScrollArea](https://0.vuetifyjs.com/components/semantic/scroll-area) | Native scrolling with custom, styleable scrollbars |
 | [Snackbar](https://0.vuetifyjs.com/components/semantic/snackbar) | Toast notification with queue, positioning, and auto-dismiss |
 | [Splitter](https://0.vuetifyjs.com/components/semantic/splitter) | Resizable panel layout with drag handles |
 

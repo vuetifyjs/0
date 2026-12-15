@@ -74,6 +74,7 @@
           <AppPaletteAntDesignButton />
           <AppPaletteEmeraldButton />
           <AppPaletteBulmaButton />
+          <AppPaletteMd1Button />
         </div>
       </div>
 
