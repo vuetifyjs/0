@@ -1070,7 +1070,7 @@ describe('createNotifications', () => {
       })
 
       it('should merge saved state onto a notification registered after restore', () => {
-        const until = '2026-12-01T00:00:00.000Z'
+        const until = new Date(Date.now() + 86_400_000).toISOString()
         const readAt = '2026-01-01T00:00:00.000Z'
         const app = createApp({ render: () => null })
         app.use(createStoragePlugin({ adapter: new MemoryStorageAdapter() }))
@@ -1095,7 +1095,7 @@ describe('createNotifications', () => {
         app.use(createNotificationsPlugin({ persist: true }))
         app.mount(document.createElement('div'))
 
-        const until = new Date('2026-12-01T00:00:00.000Z')
+        const until = new Date(Date.now() + 86_400_000)
 
         app.runWithContext(() => {
           const context = useNotifications()
@@ -1185,7 +1185,7 @@ describe('createNotifications', () => {
         app.use(createStoragePlugin({ adapter: new MemoryStorageAdapter() }))
 
         app.runWithContext(() => {
-          useStorage().set('notifications', [{ id: 'banner', subject: 'Old', snoozedUntil: '2026-12-01T00:00:00.000Z' }])
+          useStorage().set('notifications', [{ id: 'banner', subject: 'Old', snoozedUntil: new Date(Date.now() + 86_400_000).toISOString() }])
         })
 
         app.use(createNotificationsPlugin({ persist: true }))
@@ -1217,7 +1217,7 @@ describe('createNotifications', () => {
       })
 
       it('should merge saved state onto a notification registered by an adapter', () => {
-        const until = '2026-12-01T00:00:00.000Z'
+        const until = new Date(Date.now() + 86_400_000).toISOString()
         const adapter = {
           setup: (ctx: { register: (input: { id: string, subject: string }) => unknown }) => {
             ctx.register({ id: 'banner', subject: 'from-adapter' })

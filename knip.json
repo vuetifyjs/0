@@ -73,6 +73,12 @@
         ],
         "#emerald": [
           "../../packages/emerald/src"
+        ],
+        "@paper/md1": [
+          "../../packages/md1/src"
+        ],
+        "#md1": [
+          "../../packages/md1/src"
         ]
       }
     },

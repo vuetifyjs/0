@@ -1,6 +1,7 @@
 <script setup lang="ts">
   // Baked theme.css must not be imported here — it paints `--v0-*` on `:root`.
   import { EmeraldStyleSheetAdapter, emeraldColors, emeraldDarkColors } from '@paper/emerald'
+  import { Md1StyleSheetAdapter, md1Colors, md1DarkColors } from '@paper/md1'
   import { useHead } from '@unhead/vue'
   import faqs from 'virtual:faqs'
   import mdRoutes from 'virtual:md-routes'
@@ -35,6 +36,15 @@
   const emeraldAdapter = new EmeraldStyleSheetAdapter({
     v0Aliases: true,
     stylesheetId: 'emerald-docs-tokens',
+  })
+
+  // Same path as Emerald: the adapter's generated sheet, scoped to
+  // `[data-theme="md1-*"]`, never the package CSS and never
+  // `createMd1Plugin` (its theme plugin would fight V0UnheadThemeAdapter
+  // for `data-theme` on <html>).
+  const md1Adapter = new Md1StyleSheetAdapter({
+    v0Aliases: true,
+    stylesheetId: 'md1-docs-tokens',
   })
 
   const AppSettingsSheet = defineAsyncComponent(() => import('@/components/app/AppSettingsSheet.vue'))
@@ -78,6 +88,20 @@
   })
 
   const url = toRef(() => `${PROD_SITE_URL}${route.path}`)
+
+  // Material Design 1 is set in Roboto and the package loads no fonts, so the
+  // md1 pages load it, and only they: the docs shell's stack names Roboto as a
+  // fallback, so a face declared site-wide would reach the shell wherever the
+  // stack falls through to it.
+  // Every weight and italic is declared; a file downloads only when text uses
+  // it. The typography and writing examples add the Noto families per script.
+  const md1Fonts = toRef(() => route.path.startsWith('/systems/md1')
+    ? [
+      { key: 'md1-fonts-preconnect', rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous' as const },
+      { key: 'md1-roboto', rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap' },
+    ]
+    : [])
+
   const breadcrumbs = useBreadcrumbItems()
 
   // Advertise the page's markdown twin so agent fetchers and AI crawlers can
@@ -185,6 +209,7 @@
       { key: 'llms', rel: 'alternate', type: 'text/plain', href: `${PROD_SITE_URL}/llms.txt`, title: 'llms.txt' },
       { key: 'llms-full', rel: 'alternate', type: 'text/plain', href: `${PROD_SITE_URL}/llms-full.txt`, title: 'llms-full.txt' },
       ...markdown.value,
+      ...md1Fonts.value,
     ]),
     meta: [
       { key: 'description', name: 'description', content: 'Headless components and composables for building modern applications and design systems' },
@@ -203,6 +228,13 @@
       innerHTML: emeraldAdapter.generate({
         'emerald-light': emeraldColors,
         'emerald-dark': emeraldDarkColors,
+      }),
+    }, {
+      key: 'md1-docs-tokens',
+      id: 'md1-docs-tokens',
+      innerHTML: md1Adapter.generate({
+        'md1-light': md1Colors,
+        'md1-dark': md1DarkColors,
       }),
     }],
     script: toRef(() => [
@@ -326,7 +358,7 @@
       );
     }
 
-    [data-theme]:not([data-theme="light"]):not([data-theme="odyssey"]):not([data-theme="tailwind-light"]):not([data-theme="material-3-light"]):not([data-theme="ant-design-light"]):not([data-theme="radix-light"]):not([data-theme="emerald-light"]):not([data-theme="bulma-light"]) &.dot-grid::before {
+    [data-theme]:not([data-theme="light"]):not([data-theme="odyssey"]):not([data-theme="tailwind-light"]):not([data-theme="material-3-light"]):not([data-theme="ant-design-light"]):not([data-theme="radix-light"]):not([data-theme="emerald-light"]):not([data-theme="bulma-light"]):not([data-theme="md1-light"]) &.dot-grid::before {
       --dot-opacity: 10%;
     }
 
@@ -359,9 +391,12 @@
       position: relative;
 
       /* Long API tokens (useIntersectionObserver, SUPPORTS_*) must break
-         instead of widening the layout viewport on phones. */
+         instead of widening the layout viewport on phones. Prose only: a
+         Material Design 1 heading inside a live example keeps its own wrap. */
       @media (max-width: 767px) {
-        overflow-wrap: anywhere;
+        &:not(.genesis-docs-example-preview__panel[data-theme^='md1-'] *) {
+          overflow-wrap: anywhere;
+        }
       }
 
       > .header-anchor {
@@ -483,7 +518,9 @@
       }
     }
 
-    p {
+    /* Prose paragraphs only: a Material Design 1 example sets its own
+       paragraph spacing, which a single-class rule there cannot win against. */
+    p:not(.genesis-docs-example-preview__panel[data-theme^='md1-'] p) {
       margin-bottom: .5rem;
     }
 

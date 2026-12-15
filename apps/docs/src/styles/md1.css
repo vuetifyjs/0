@@ -1,0 +1,270 @@
+/**
+ * Docs-only layout for @paper/md1 examples (pages/systems/md1).
+ * Material Design 1 examples mount inline in the docs document (DocsSystemExample), so
+ * a viewport-fixed component (an app bar, a bottom navigation, a positioned
+ * FAB, a snackbar portal, a persistent bottom sheet) would paint over the
+ * docs shell. Containment makes this wrapper the containing block of its
+ * `position: fixed` descendants, so the component ships no docs-only
+ * attribute and the example still shows the real fixed positioning.
+ * A snackbar portal inside it passes `:teleport="false"` so it stays inside.
+ */
+
+.md1-docs-screen {
+  position: relative;
+  height: 360px;
+  overflow: clip;
+  contain: layout paint;
+}
+
+/*
+ * Docs shell colours. The token sheet bridges the package roles onto `--v0-*`
+ * for every `[data-theme="md1-*"]` element, and it lands after the docs
+ * palette, so these overrides sit on `:root` alone: the shell repaints, while
+ * an example panel carries its own `data-theme` and keeps the package values.
+ *
+ * The shell uses each role mostly as ink (navigation, links, overlines,
+ * callout titles, focus rings), and the package's 500 / A200 / A400 swatches
+ * read at 1.5 to 3.6:1 as ink on the dark #303030 / Grey 800 surfaces. On
+ * dark, ink takes the light tone (lead decision 12: primary 100; the accent's
+ * 200, the package's dark accent ink; the 200 of each severity) with black
+ * ink on the few fills. On light, the severities and accent take the darkest
+ * tone that clears 4.5:1 inside a 10% callout tint. Indigo 800 and Indigo 50
+ * are the tints that carry secondary ink: Indigo 700 and Indigo 100 pass only
+ * full-strength ink.
+ */
+:root[data-theme="md1-dark"] {
+  --v0-primary: #C5CAE9; /* Indigo 100: 8.2:1 on #303030, 6.2:1 on Grey 800 */
+  --v0-on-primary: rgba(0, 0, 0, 0.87);
+  --v0-secondary: #F48FB1; /* Pink 200 */
+  --v0-on-secondary: rgba(0, 0, 0, 0.87);
+  --v0-accent: #F48FB1;
+  --v0-on-accent: rgba(0, 0, 0, 0.87);
+  --v0-error: #EF9A9A; /* Red 200 */
+  --v0-on-error: rgba(0, 0, 0, 0.87);
+  --v0-info: #90CAF9; /* Blue 200 */
+  --v0-on-info: rgba(0, 0, 0, 0.87);
+  --v0-success: #A5D6A7; /* Green 200 */
+  --v0-on-success: rgba(0, 0, 0, 0.87);
+  --v0-warning: #FFCC80; /* Orange 200 */
+  --v0-on-warning: rgba(0, 0, 0, 0.87);
+  --v0-surface-tint: #283593; /* Indigo 800: 60% white reads 4.8:1 */
+}
+
+:root[data-theme="md1-light"] {
+  --v0-secondary: #C51162; /* Pink A700 */
+  --v0-accent: #C51162;
+  --v0-error: #C62828; /* Red 800 */
+  --v0-info: #1565C0; /* Blue 800 */
+  --v0-success: #1B5E20; /* Green 900 */
+  --v0-warning: #BF360C; /* Deep Orange 900: no orange clears 4.5:1 on white */
+  --v0-surface-tint: #E8EAF6; /* Indigo 50 */
+}
+
+/*
+ * Inline code on the light theme. The shell's chip pairs `--v0-surface-tint`,
+ * Indigo 50, with secondary ink, 54% black, which reads at 4.4:1. The chip
+ * takes the Grey 100 surface variant and primary ink instead, 15:1; secondary
+ * ink on Grey 100 would land at 4.496:1, just under the 4.5:1 floor. Code
+ * inside a live example keeps the example's colours.
+ */
+:root[data-theme="md1-light"] .markdown-body :not(pre) > code:not(.genesis-docs-example-preview *) {
+  background: var(--v0-surface-variant);
+  color: var(--v0-on-surface);
+}
+
+/*
+ * The dark example canvas. The dark theme figure is a #303030 background
+ * under Grey 800 cards and dialogs and a Grey 900 app bar, so a dark panel
+ * paints the background, not the kit's surface, and each component brings
+ * its own sheet. The frame around the panel takes Grey 900 instead of the
+ * shell's surface tint (Indigo 800 under the Material Design 1 shell), so no
+ * docs colour borders the screen. A surface tab bar has no sheet of its own
+ * (the tabs page draws it on a white or Grey 800 sheet), so a bare one gets
+ * the surface. The light panel is already white, the light surface.
+ */
+.genesis-docs-example-preview:has(.genesis-docs-example-preview__panel[data-theme="md1-dark"]) {
+  --v0-surface-tint: #212121; /* Grey 900 */
+}
+
+.genesis-docs-example-preview .genesis-docs-example-preview__panel[data-theme="md1-dark"] {
+  background: var(--md1-background, #303030);
+}
+
+.genesis-docs-example-preview__panel[data-theme="md1-dark"] > [data-theme="md1-dark"] > .md1-tabs,
+.genesis-docs-example-preview__panel[data-theme="md1-dark"] > [data-theme="md1-dark"] > .md1-docs-tabs-narrow > .md1-tabs {
+  background: var(--md1-surface, #424242);
+}
+
+/*
+ * Centred examples. A Material Design 1 example sits in its preview panel as
+ * a grid item, centred across the panel and down it when the panel has spare
+ * height, and its visible content is centred as one group:
+ *
+ * - Most examples shrink to their content.
+ * - Examples with a designed width (a max-width, or children sized in
+ *   percentages) fill the panel up to that width and centre inside it.
+ * - Stacks span the panel and centre each child. Screens, sheets, cards,
+ *   frames and grids keep their designed width; toolbars span the stack.
+ * - Full-bleed examples (toolbars, data tables, drawers, bottom navigation,
+ *   bottom sheets) keep the full width.
+ * - Examples that would collapse when shrunk (auto-fill grids, wrapping swatch
+ *   rows, a query container) keep the full width and centre their tracks.
+ *   Card backdrops fit their tracks to the cards so a lone card centres.
+ */
+.genesis-docs-example-preview__panel[data-theme^="md1-"] {
+  display: grid;
+}
+
+.genesis-docs-example-preview__panel[data-theme^="md1-"] > [data-theme^="md1-"] {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+}
+
+.genesis-docs-example-preview__panel[data-theme^="md1-"] > [data-theme^="md1-"] > * {
+  min-width: 0;
+}
+
+.genesis-docs-example-preview__panel[data-theme^="md1-"] > [data-theme^="md1-"] > :is([class*="md1-docs-toolbar"], .md1-toolbar, .md1-data-table, .md1-docs-table),
+.genesis-docs-example-preview__panel[data-theme^="md1-"] > [data-theme^="md1-"] > :has(.md1-toolbar, .md1-data-table, .md1-navigation-drawer, .md1-bottom-navigation, .md1-bottom-sheet) {
+  width: -webkit-fill-available;
+  width: -moz-available;
+  width: stretch;
+  justify-self: center;
+}
+
+.genesis-docs-example-preview__panel[data-theme^="md1-"] > [data-theme^="md1-"] > :is(
+  .md1-docs-screen,
+  .md1-docs-nav-frame,
+  .md1-docs-fields,
+  .md1-docs-fields-dense,
+  .md1-docs-field,
+  .md1-docs-errors-fields,
+  .md1-docs-errors-sheet,
+  .md1-docs-errors-article,
+  .md1-docs-help-field,
+  .md1-docs-search,
+  .md1-docs-search-scroller,
+  .md1-docs-compose,
+  .md1-docs-sliders,
+  .md1-docs-progress-sheet,
+  .md1-docs-progress-video,
+  .md1-docs-fab-sheet,
+  .md1-docs-offline-empty,
+  .md1-docs-cards,
+  .md1-docs-selection-cards,
+  .md1-docs-palette,
+  .md1-docs-leading,
+  .md1-docs-layout-breakpoints,
+  .md1-docs-layout-keylines,
+  .md1-docs-motion-easing,
+  [class*="md1-docs-grid-list"]
+),
+.genesis-docs-example-preview__panel[data-theme^="md1-"] > [data-theme^="md1-"] > :has(.md1-grid-list) {
+  width: -webkit-fill-available;
+  width: -moz-available;
+  width: stretch;
+  justify-self: center;
+}
+
+.genesis-docs-example-preview__panel[data-theme^="md1-"] > [data-theme^="md1-"] > :is(.md1-docs-stack, [class*="md1-docs-"][class*="-stack"], .md1-docs-motion-stagger, .md1-docs-motion-reduced, .md1-docs-motion-stage-wrap, .md1-docs-layout-increments, .md1-docs-layout-spacing) {
+  width: -webkit-fill-available;
+  width: -moz-available;
+  width: stretch;
+  justify-self: center;
+  align-items: center;
+}
+
+.genesis-docs-example-preview__panel[data-theme^="md1-"] > [data-theme^="md1-"] > :is(.md1-docs-stack, [class*="md1-docs-"][class*="-stack"], .md1-docs-motion-stagger, .md1-docs-motion-reduced, .md1-docs-motion-stage-wrap, .md1-docs-layout-increments, .md1-docs-layout-spacing) > :is([class*="-screen"], [class*="-sheet"], [class*="-card"], [class*="-frame"], [class*="-grid"], [class*="-text"], [class*="-pad"], .md1-grid-list) {
+  width: -webkit-fill-available;
+  width: -moz-available;
+  width: stretch;
+}
+
+.genesis-docs-example-preview__panel[data-theme^="md1-"] > [data-theme^="md1-"] > :is(.md1-docs-stack, [class*="md1-docs-"][class*="-stack"], .md1-docs-motion-stagger, .md1-docs-motion-reduced, .md1-docs-motion-stage-wrap, .md1-docs-layout-increments, .md1-docs-layout-spacing) > :is(.md1-toolbar, [class*="md1-docs-toolbar"], .md1-tabs, .md1-data-table) {
+  align-self: stretch;
+}
+
+.genesis-docs-example-preview__panel[data-theme^="md1-"] > [data-theme^="md1-"] > :is(
+  .md1-docs-collection,
+  .md1-docs-roles,
+  .md1-docs-ink,
+  .md1-docs-inks,
+  .md1-docs-themes,
+  .md1-docs-states,
+  .md1-docs-hues,
+  .md1-docs-elevation-levels,
+  .md1-docs-elevation-components,
+  .md1-docs-elevation-recipe,
+  .md1-docs-elevation-themes,
+  .md1-docs-icon-gallery,
+  .md1-docs-layout-devices,
+  .md1-docs-motion-ink,
+  .md1-docs-scripts,
+  .md1-docs-landscape
+) {
+  width: -webkit-fill-available;
+  width: -moz-available;
+  width: stretch;
+  justify-self: center;
+  justify-content: center;
+}
+
+.genesis-docs-example-preview__panel[data-theme^="md1-"] > [data-theme^="md1-"] > .md1-docs-landscape > * {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.genesis-docs-example-preview__panel[data-theme^="md1-"] > [data-theme^="md1-"] > :is(.md1-docs-cards, .md1-docs-selection-cards) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 344px));
+  justify-content: center;
+}
+
+/*
+ * Example rows. Example styles are document-global, so one definition of
+ * `.md1-docs-row` serves every page: a wrapping row, centred as a group like
+ * the rest of the example. `.md1-docs-row-loose` widens the gap to 16 px for
+ * the dialog and picker activator rows. `:where()` keeps the specificity at one
+ * class, so an example's own modifier class still applies.
+ */
+:where(.genesis-docs-example-preview__panel[data-theme^="md1-"]) .md1-docs-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--md1-spacing-1, 8px);
+}
+
+:where(.genesis-docs-example-preview__panel[data-theme^="md1-"]) .md1-docs-row-loose {
+  gap: var(--md1-spacing-2, 16px);
+}
+
+/*
+ * Example readouts. A readout reports what the control above it holds. It is
+ * always rendered and keeps one line of height, so a value appearing or
+ * changing never re-centres the example and moves the control under the
+ * pointer.
+ */
+:where(.genesis-docs-example-preview__panel[data-theme^="md1-"]) .md1-docs-readout {
+  min-block-size: 1lh;
+  margin: 0;
+  text-align: center;
+}
+
+/*
+ * Drawers in a screen frame. The frame stands in for the device screen, so a
+ * drawer laid out in it takes the drawer width rule (the screen less one
+ * increment, at most five increments) from the frame, not the viewport, and
+ * never spills past its edge. A temporary drawer opens over the whole page, so
+ * it keeps the rule against the viewport; the persistent closed and mini
+ * widths are more specific and still win.
+ */
+.md1-docs-screen:has(.md1-navigation-drawer:not([data-type='temporary'])) {
+  container-type: inline-size;
+}
+
+.md1-docs-screen .md1-navigation-drawer:not([data-type='temporary']),
+.md1-docs-screen .md1-navigation-drawer:not([data-type='temporary']) .md1-navigation-drawer__sheet {
+  width: min(calc(100cqw - var(--md1-increment, 56px)), calc(5 * var(--md1-increment, 56px)));
+}
