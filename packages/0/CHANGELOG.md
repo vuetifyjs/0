@@ -1,5 +1,17 @@
 # @vuetify/v0
 
+## 1.5.0
+
+### Minor Changes
+
+- [#1171](https://github.com/vuetifyjs/0/pull/1171) [`383af65`](https://github.com/vuetifyjs/0/commit/383af6586898e5c5dd109a96bfbde174eade429e) Thanks [@johnleider](https://github.com/johnleider)! - feat(DatePicker): select a day or a range from a month grid
+
+  DatePicker and DateRangePicker open a month grid. The value is a `YYYY-MM-DD` day, or `{ start, end }` for a range. Presets write a named selection. Day cells set `data-weekend` from the locale's weekend. Saturday and Sunday is the default. Set `months` to show that many adjacent months on one grid. The first month stays `month`. Prev and Next still move one month. Two calendars can share one range. `showAdjacentMonths` hides spill days. `noAutoNavigation` emits `boundary` from the grid instead of paging.
+
+- [#1169](https://github.com/vuetifyjs/0/pull/1169) [`d5d07bf`](https://github.com/vuetifyjs/0/commit/d5d07bfd88bc1c32235770d24f6a48c283f17412) Thanks [@e1berd](https://github.com/e1berd)! - feat(ScrollArea): add a scroll area with custom, styleable scrollbars
+
+  `ScrollArea` keeps native scrolling and swaps the browser's scrollbars for `ScrollArea.Scrollbar` and `ScrollArea.Thumb` parts that you style yourself. The `visibility` prop shows them on hover, while scrolling, on overflow, or always, and `delay` sets how long they stay after the pointer leaves or scrolling stops. Scrollbars expose `data-state` for enter and exit transitions, `ScrollArea.Corner` fills the gap where two scrollbars meet, and right-to-left layouts are supported. `scrollTo` moves the viewport to an offset on an axis, and `Infinity` jumps to the end.
+
 ## 1.4.1
 
 ### Patch Changes
