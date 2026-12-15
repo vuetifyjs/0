@@ -142,7 +142,6 @@ declare module 'vue' {
     DocsHeaderAnchor: typeof import('./components/docs/DocsHeaderAnchor.vue')['default']
     DocsHighlight: typeof import('./components/docs/DocsHighlight.vue')['default']
     DocsIdentity: typeof import('./components/docs/DocsIdentity.vue')['default']
-    DocsKbd: typeof import('./components/docs/DocsKbd.vue')['default']
     DocsMarkup: typeof import('./components/docs/DocsMarkup.vue')['default']
     DocsMaturity: typeof import('./components/docs/DocsMaturity.vue')['default']
     DocsMd1Reference: typeof import('./components/docs/DocsMd1Reference.vue')['default']

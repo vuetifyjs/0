@@ -45,6 +45,7 @@ declare global {
   const V0Error: typeof import('../../packages/0/src/utilities/errors').V0Error
   const V0LocaleAdapter: typeof import('../../packages/0/src/composables/useLocale/index').V0LocaleAdapter
   const V0LoggerAdapter: typeof import('../../packages/0/src/composables/useLogger/index').V0LoggerAdapter
+  const V0PlainDateAdapter: typeof import('../../packages/0/src/composables/useDate/index').V0PlainDateAdapter
   const V0PopoverAdapter: typeof import('../../packages/0/src/composables/usePopover/index').V0PopoverAdapter
   const V0ReducedMotionAdapter: typeof import('../../packages/0/src/composables/useReducedMotion/index').V0ReducedMotionAdapter
   const V0RtlAdapter: typeof import('../../packages/0/src/composables/useRtl/index').V0RtlAdapter
@@ -64,6 +65,7 @@ declare global {
   const createBreakpoints: typeof import('../../packages/0/src/composables/useBreakpoints/index').createBreakpoints
   const createBreakpointsContext: typeof import('../../packages/0/src/composables/useBreakpoints/index').createBreakpointsContext
   const createBreakpointsPlugin: typeof import('../../packages/0/src/composables/useBreakpoints/index').createBreakpointsPlugin
+  const createCalendar: typeof import('../../packages/0/src/composables/createCalendar/index').createCalendar
   const createCombobox: typeof import('../../packages/0/src/composables/createCombobox/index').createCombobox
   const createComboboxContext: typeof import('../../packages/0/src/composables/createCombobox/index').createComboboxContext
   const createContext: typeof import('../../packages/0/src/composables/createContext/index').createContext
@@ -73,6 +75,7 @@ declare global {
   const createDataTableContext: typeof import('../../packages/0/src/composables/createDataTable/index').createDataTableContext
   const createDate: typeof import('../../packages/0/src/composables/useDate/index').createDate
   const createDateContext: typeof import('../../packages/0/src/composables/useDate/index').createDateContext
+  const createDatePicker: typeof import('../../packages/0/src/composables/createDatePicker/index').createDatePicker
   const createDatePlugin: typeof import('../../packages/0/src/composables/useDate/index').createDatePlugin
   const createElevation: typeof import('../../packages/paper/src/composables/useElevation/index').createElevation
   const createFallbackHydration: typeof import('../../packages/0/src/composables/useHydration/index').createFallbackHydration
@@ -154,6 +157,7 @@ declare global {
   const createTheme: typeof import('../../packages/0/src/composables/useTheme/index').createTheme
   const createThemeContext: typeof import('../../packages/0/src/composables/useTheme/index').createThemeContext
   const createThemePlugin: typeof import('../../packages/0/src/composables/useTheme/index').createThemePlugin
+  const createTimePicker: typeof import('../../packages/0/src/composables/createTimePicker/index').createTimePicker
   const createTimeline: typeof import('../../packages/0/src/composables/createTimeline/index').createTimeline
   const createTimelineContext: typeof import('../../packages/0/src/composables/createTimeline/index').createTimelineContext
   const createTokens: typeof import('../../packages/0/src/composables/createTokens/index').createTokens
@@ -425,6 +429,7 @@ declare module 'vue' {
     readonly V0Error: UnwrapRef<typeof import('../../packages/0/src/utilities/errors')['V0Error']>
     readonly V0LocaleAdapter: UnwrapRef<typeof import('../../packages/0/src/composables/useLocale/index')['V0LocaleAdapter']>
     readonly V0LoggerAdapter: UnwrapRef<typeof import('../../packages/0/src/composables/useLogger/index')['V0LoggerAdapter']>
+    readonly V0PlainDateAdapter: UnwrapRef<typeof import('../../packages/0/src/composables/useDate/index')['V0PlainDateAdapter']>
     readonly V0PopoverAdapter: UnwrapRef<typeof import('../../packages/0/src/composables/usePopover/index')['V0PopoverAdapter']>
     readonly V0ReducedMotionAdapter: UnwrapRef<typeof import('../../packages/0/src/composables/useReducedMotion/index')['V0ReducedMotionAdapter']>
     readonly V0RtlAdapter: UnwrapRef<typeof import('../../packages/0/src/composables/useRtl/index')['V0RtlAdapter']>
@@ -444,6 +449,7 @@ declare module 'vue' {
     readonly createBreakpoints: UnwrapRef<typeof import('../../packages/0/src/composables/useBreakpoints/index')['createBreakpoints']>
     readonly createBreakpointsContext: UnwrapRef<typeof import('../../packages/0/src/composables/useBreakpoints/index')['createBreakpointsContext']>
     readonly createBreakpointsPlugin: UnwrapRef<typeof import('../../packages/0/src/composables/useBreakpoints/index')['createBreakpointsPlugin']>
+    readonly createCalendar: UnwrapRef<typeof import('../../packages/0/src/composables/createCalendar/index')['createCalendar']>
     readonly createCombobox: UnwrapRef<typeof import('../../packages/0/src/composables/createCombobox/index')['createCombobox']>
     readonly createComboboxContext: UnwrapRef<typeof import('../../packages/0/src/composables/createCombobox/index')['createComboboxContext']>
     readonly createContext: UnwrapRef<typeof import('../../packages/0/src/composables/createContext/index')['createContext']>
@@ -453,6 +459,7 @@ declare module 'vue' {
     readonly createDataTableContext: UnwrapRef<typeof import('../../packages/0/src/composables/createDataTable/index')['createDataTableContext']>
     readonly createDate: UnwrapRef<typeof import('../../packages/0/src/composables/useDate/index')['createDate']>
     readonly createDateContext: UnwrapRef<typeof import('../../packages/0/src/composables/useDate/index')['createDateContext']>
+    readonly createDatePicker: UnwrapRef<typeof import('../../packages/0/src/composables/createDatePicker/index')['createDatePicker']>
     readonly createDatePlugin: UnwrapRef<typeof import('../../packages/0/src/composables/useDate/index')['createDatePlugin']>
     readonly createElevation: UnwrapRef<typeof import('../../packages/paper/src/composables/useElevation/index')['createElevation']>
     readonly createFallbackHydration: UnwrapRef<typeof import('../../packages/0/src/composables/useHydration/index')['createFallbackHydration']>
@@ -534,6 +541,7 @@ declare module 'vue' {
     readonly createTheme: UnwrapRef<typeof import('../../packages/0/src/composables/useTheme/index')['createTheme']>
     readonly createThemeContext: UnwrapRef<typeof import('../../packages/0/src/composables/useTheme/index')['createThemeContext']>
     readonly createThemePlugin: UnwrapRef<typeof import('../../packages/0/src/composables/useTheme/index')['createThemePlugin']>
+    readonly createTimePicker: UnwrapRef<typeof import('../../packages/0/src/composables/createTimePicker/index')['createTimePicker']>
     readonly createTimeline: UnwrapRef<typeof import('../../packages/0/src/composables/createTimeline/index')['createTimeline']>
     readonly createTimelineContext: UnwrapRef<typeof import('../../packages/0/src/composables/createTimeline/index')['createTimelineContext']>
     readonly createTokens: UnwrapRef<typeof import('../../packages/0/src/composables/createTokens/index')['createTokens']>

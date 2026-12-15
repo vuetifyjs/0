@@ -79,6 +79,8 @@ Form control components with accessibility and validation support.
 | - | - |
 | [Checkbox](/components/forms/checkbox) | Checkbox controls with dual-mode (standalone/group) and tri-state support |
 | [Combobox](/components/forms/combobox) | Filterable selection with autocomplete, virtual focus, and custom input |
+| [DatePicker](/components/forms/date-picker) | Month grid for choosing one day. The value is a `YYYY-MM-DD` string |
+| [DateRangePicker](/components/forms/date-range-picker) | Month grid for choosing a start and an end |
 | [Form](/components/forms/form) | Form validation coordinator with submit handling and error aggregation |
 | [Input](/components/forms/input) | Text input with label, description, error messages, and character counting |
 | [NumberField](/components/forms/number-field) | Numeric input with increment/decrement, formatting, and scrub |
