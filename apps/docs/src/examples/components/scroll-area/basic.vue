@@ -21,7 +21,7 @@
     </ScrollArea.Viewport>
 
     <ScrollArea.Scrollbar
-      class="w-2.5 p-0.5 transition-opacity duration-200 data-[state=hidden]:opacity-0"
+      class="w-[10px] py-2 transition-opacity duration-200 data-[state=hidden]:opacity-0"
       orientation="vertical"
     >
       <ScrollArea.Thumb class="rounded-full bg-on-surface/30 hover:bg-on-surface/50" />

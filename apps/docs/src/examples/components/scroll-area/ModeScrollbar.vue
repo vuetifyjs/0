@@ -9,9 +9,8 @@
 <template>
   <ScrollArea.Scrollbar
     :class="[
-      'p-0.5 bg-surface-variant/40 transition-opacity duration-300',
-      'data-[state=hidden]:opacity-0',
-      orientation === 'vertical' ? 'w-2.5' : 'h-2.5',
+      'transition-opacity duration-300 data-[state=hidden]:opacity-0',
+      orientation === 'vertical' ? 'w-[10px] py-2' : 'h-[10px] px-2',
     ]"
     :orientation
   >

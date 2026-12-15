@@ -1,30 +1,33 @@
 <script setup lang="ts">
   import { ScrollArea } from '@vuetify/v0'
-  import { shallowRef } from 'vue'
-  import StyledScrollbar from './StyledScrollbar.vue'
+  import { shallowRef, toRef } from 'vue'
+  import ModeScrollbar from './ModeScrollbar.vue'
+  import { columns, modes, rows } from './modes'
 
   import type { ScrollAreaVisibility } from '@vuetify/v0'
 
-  const modes: ScrollAreaVisibility[] = ['hover', 'scroll', 'auto', 'always']
   const visibility = shallowRef<ScrollAreaVisibility>('hover')
 
-  const rows = Array.from({ length: 30 }, (_, row) => row + 1)
-  const columns = Array.from({ length: 12 }, (_, column) => String.fromCodePoint(65 + column))
+  const detail = toRef(() => modes.find(mode => mode.id === visibility.value)?.detail)
 </script>
 
 <template>
   <div class="flex flex-col gap-4">
-    <div class="flex flex-wrap gap-2">
-      <button
-        v-for="mode in modes"
-        :key="mode"
-        class="px-3 py-1 text-sm rounded-md border border-divider data-[active]:bg-primary data-[active]:text-on-primary"
-        :data-active="mode === visibility || undefined"
-        type="button"
-        @click="visibility = mode"
-      >
-        {{ mode }}
-      </button>
+    <div class="flex flex-col gap-2">
+      <div class="flex flex-wrap gap-2">
+        <button
+          v-for="mode in modes"
+          :key="mode.id"
+          class="px-3 py-1 text-sm rounded-md border border-divider data-[active]:bg-primary data-[active]:text-on-primary"
+          :data-active="mode.id === visibility || undefined"
+          type="button"
+          @click="visibility = mode.id"
+        >
+          {{ mode.id }}
+        </button>
+      </div>
+
+      <p class="text-sm text-on-surface-variant">{{ detail }}</p>
     </div>
 
     <ScrollArea.Root
@@ -48,9 +51,9 @@
         </table>
       </ScrollArea.Viewport>
 
-      <StyledScrollbar orientation="vertical" />
+      <ModeScrollbar orientation="vertical" />
 
-      <StyledScrollbar orientation="horizontal" />
+      <ModeScrollbar orientation="horizontal" />
 
       <ScrollArea.Corner class="bg-surface-variant/40" />
     </ScrollArea.Root>
