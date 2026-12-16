@@ -6,6 +6,8 @@
   // Framework
   import { Form } from '@vuetify/v0'
 
+  import { md1To } from './md1-path'
+
   // Utilities
   import { shallowRef } from 'vue'
   import { useRouter } from 'vue-router'
@@ -28,7 +30,7 @@
   const password = shallowRef('')
 
   async function onSignIn (submit: () => Promise<boolean>) {
-    if (await submit()) router.push('/md1')
+    if (await submit()) router.push(md1To())
   }
 </script>
 
@@ -66,13 +68,13 @@
         </div>
 
         <div class="md1-demo-auth__forgot">
-          <Md1Button dense @click="router.push('/md1/forgot')">Forgot password?</Md1Button>
+          <Md1Button dense @click="router.push(md1To('forgot'))">Forgot password?</Md1Button>
         </div>
 
         <div class="md1-demo-auth__actions">
           <Md1Button variant="raised" @click="onSignIn(submit)">Sign in</Md1Button>
 
-          <Md1Button @click="router.push('/md1/sign-up')">Create account</Md1Button>
+          <Md1Button @click="router.push(md1To('sign-up'))">Create account</Md1Button>
         </div>
       </Form>
     </main>

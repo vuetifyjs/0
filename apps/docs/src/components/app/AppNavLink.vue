@@ -138,8 +138,31 @@
   // between words (Md1Navigation|Drawer) rather than mid-word.
   const words = toRef(() => name.split(/(?<=[a-z0-9])(?=[A-Z])/))
 
-  function Label () {
-    return words.value.flatMap((word, index) => index ? [h('wbr'), word] : [word])
+  function marker () {
+    return h('span', {
+      'aria-hidden': 'true',
+      'class': [
+        'ms-1 inline-block w-2 h-2 rounded-[2px] align-middle',
+        emphasized === 1 && 'bg-success',
+      ],
+      'style': heatmapStyle.value,
+    })
+  }
+
+  // The square stays with the last letter. A flex sibling sits on the first
+  // line, which is the wrong corner once the name wraps.
+  function Label (slotProps: { marked?: boolean }) {
+    return words.value.flatMap((word, index) => {
+      const last = index === words.value.length - 1 && slotProps.marked
+      const chars = [...word]
+      const tail = last ? chars.pop() ?? '' : ''
+      const head = last ? chars.join('') : word
+      const piece = last
+        ? [head, h('span', { class: 'whitespace-nowrap' }, [tail, marker()])]
+        : [head]
+
+      return index ? [h('wbr'), ...piece] : piece
+    })
   }
 
   const itemRef = useTemplateRef<HTMLLIElement>('item')
@@ -226,15 +249,7 @@
         v-bind="props"
         @click="onOpen"
       >
-        <span class="min-w-0 [overflow-wrap:anywhere]"><Label /></span>
-
-        <span v-if="showHeatmap" class="h-[1lh] flex items-center shrink-0">
-          <span
-            class="w-2 h-2 rounded-[2px]"
-            :class="{ 'bg-success': emphasized === 1 }"
-            :style="heatmapStyle"
-          />
-        </span>
+        <span class="min-w-0 [overflow-wrap:anywhere]"><Label :marked="showHeatmap" /></span>
       </Atom>
 
       <!-- Category header (not navigable) -->

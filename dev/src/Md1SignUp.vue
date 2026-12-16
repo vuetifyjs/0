@@ -6,6 +6,8 @@
   // Framework
   import { Form, useTimer } from '@vuetify/v0'
 
+  import { md1To } from './md1-path'
+
   // Utilities
   import { shallowRef } from 'vue'
   import { useRouter } from 'vue-router'
@@ -40,7 +42,7 @@
 
   // The acknowledgement shows before the app takes over.
   const timer = useTimer(() => {
-    router.push('/md1/setup')
+    router.push(md1To('setup'))
   }, { duration: 1400 })
 
   async function onCreate (submit: () => Promise<boolean>) {
@@ -106,7 +108,7 @@
         <div class="md1-demo-auth__actions">
           <Md1Button :disabled="created" variant="raised" @click="onCreate(submit)">Create account</Md1Button>
 
-          <Md1Button @click="router.push('/md1/sign-in')">Sign in instead</Md1Button>
+          <Md1Button @click="router.push(md1To('sign-in'))">Sign in instead</Md1Button>
         </div>
       </Form>
     </main>

@@ -5,6 +5,7 @@
   // Framework
   import { Button } from '@vuetify/v0'
 
+  import { md1To } from './md1-path'
   // Context
   import { orders } from './Md1Data'
 
@@ -35,7 +36,7 @@
   const step = toRef(() => ['processing', 'shipped', 'delivered'][rank.value - 1])
 
   function back () {
-    router.push('/md1/orders')
+    router.push(md1To('orders'))
   }
 </script>
 
