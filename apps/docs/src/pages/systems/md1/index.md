@@ -24,6 +24,13 @@ Material Design 1 is the Vuetify 10th Anniversary Edition of the 2014 guidelines
 
 <DocsSystemActivator palette="md1" />
 
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
+  <DocsCard href="/demo/md1/" hoverable>
+    <div class="text-lg font-semibold mb-2">Dashboard</div>
+    <div class="text-sm text-on-surface-variant">A demo of these components, including the navigation drawer, inbox, and orders.</div>
+  </DocsCard>
+</div>
+
 > [!NOTE]
 > Reference: [m1.material.io](https://m1.material.io/). The Vue package is MIT.
 

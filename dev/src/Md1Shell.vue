@@ -18,6 +18,7 @@
   // Framework
   import { clamp, IN_BROWSER, isNull, isString, useBreakpoints, useReducedMotion, useStorage, useTimer } from '@vuetify/v0'
 
+  import { md1To } from './md1-path'
   // Context
   import { activity, profile, search } from './Md1Data'
 
@@ -36,17 +37,17 @@
 
   /** Top-level destinations: the drawer's first list and the phone bottom bar. */
   const links: Link[] = [
-    { label: 'Overview', to: '/md1', icon: 'home' },
-    { label: 'Inbox', to: '/md1/inbox', icon: 'inbox' },
-    { label: 'Contacts', to: '/md1/contacts', icon: 'person' },
-    { label: 'Activity', to: '/md1/activity', icon: 'history' },
+    { label: 'Overview', to: md1To(), icon: 'home' },
+    { label: 'Inbox', to: md1To('inbox'), icon: 'inbox' },
+    { label: 'Contacts', to: md1To('contacts'), icon: 'person' },
+    { label: 'Activity', to: md1To('activity'), icon: 'history' },
   ]
 
   /** The drawer's Workspace group. */
   const tools: Link[] = [
-    { label: 'Orders', to: '/md1/orders', icon: 'reorder' },
-    { label: 'Files', to: '/md1/files', icon: 'folder' },
-    { label: 'Gallery', to: '/md1/gallery', icon: 'photo' },
+    { label: 'Orders', to: md1To('orders'), icon: 'reorder' },
+    { label: 'Files', to: md1To('files'), icon: 'folder' },
+    { label: 'Gallery', to: md1To('gallery'), icon: 'photo' },
   ]
 
   /** The header's 16:9 cover, a flat indigo dusk scene: the demo ships no raster images. */
@@ -104,7 +105,7 @@
   /** Routes whose primary action sits at the bottom end (the assistant's send,
       the gallery's speed dial): the offer yields the corner and takes the
       spec's start placement there instead. */
-  const docked = toRef(() => current.value === '/md1/assistant' || current.value === '/md1/gallery')
+  const docked = toRef(() => current.value === md1To('assistant') || current.value === md1To('gallery'))
 
   function go (to: string) {
     router.push(to)
@@ -152,13 +153,13 @@
 
     history.value = [value, ...history.value.filter(past => past !== value)].slice(0, 5)
     morph(false)
-    router.push({ path: '/md1/search', query: { q: value } })
+    router.push({ path: md1To('search'), query: { q: value } })
   }
 
   // Already on the results page, typing filters it live; Enter still commits to history.
   watch(query, value => {
-    if (searching.value && route.path === '/md1/search') {
-      router.replace({ path: '/md1/search', query: value.trim() ? { q: value } : {} })
+    if (searching.value && route.path === md1To('search')) {
+      router.replace({ path: md1To('search'), query: value.trim() ? { q: value } : {} })
     }
   })
 
@@ -212,7 +213,7 @@
     // The row's leading 24 dp glyph, not the full-width row: the spec's figures
     // frame prompts on glyphs, and a row-wide disc reads as a blob. The press
     // still reaches the real link: the glyph's click bubbles to its anchor.
-    4: () => `${mobile.value ? '.md1-bottom-navigation' : '.md1-navigation-drawer'} a[href="${href('/md1/inbox')}"] .md1-icon`,
+    4: () => `${mobile.value ? '.md1-bottom-navigation' : '.md1-navigation-drawer'} a[href="${href(md1To('inbox'))}"] .md1-icon`,
     5: () => '.md1-demo-inbox-fab',
   } as const
 
@@ -397,7 +398,7 @@
 
   function onEntry (id: number) {
     activity.read(id)
-    go('/md1/activity')
+    go(md1To('activity'))
   }
 
   /**
@@ -501,7 +502,7 @@
 
             <Md1Menu.Divider />
 
-            <Md1Menu.Item @select="go('/md1/activity')">See all activity</Md1Menu.Item>
+            <Md1Menu.Item @select="go(md1To('activity'))">See all activity</Md1Menu.Item>
           </Md1Menu.Content>
         </Md1Menu>
 
@@ -553,7 +554,7 @@
 
             <Md1Menu.Item @select="onTour">Show tips</Md1Menu.Item>
 
-            <Md1Menu.Item @select="go('/md1/sign-in')">Sign out</Md1Menu.Item>
+            <Md1Menu.Item @select="go(md1To('sign-in'))">Sign out</Md1Menu.Item>
           </Md1Menu.Content>
         </Md1Menu>
       </Md1Toolbar.Actions>
@@ -586,7 +587,7 @@
         <!-- The caret swaps the destinations for the account actions, the
              account-chooser arrangement of the period's drawers. -->
         <Md1List v-if="accounts" aria-label="Account">
-          <Md1List.Item :href="href('/md1/profile')" value="/md1/profile" @click.prevent="onAccount('/md1/profile')">
+          <Md1List.Item :href="href(md1To('profile'))" :value="md1To('profile')" @click.prevent="onAccount(md1To('profile'))">
             Profile
           </Md1List.Item>
 
@@ -594,7 +595,7 @@
             Add account
           </Md1List.Item>
 
-          <Md1List.Item :href="href('/md1/sign-in')" value="/md1/sign-in" @click.prevent="onAccount('/md1/sign-in')">
+          <Md1List.Item :href="href(md1To('sign-in'))" :value="md1To('sign-in')" @click.prevent="onAccount(md1To('sign-in'))">
             Sign out
           </Md1List.Item>
         </Md1List>
@@ -613,7 +614,7 @@
               {{ link.label }}
             </Md1List.Item>
 
-            <Md1List.Item :href="href('/md1/assistant')" value="/md1/assistant" @click.prevent="go('/md1/assistant')">
+            <Md1List.Item :href="href(md1To('assistant'))" :value="md1To('assistant')" @click.prevent="go(md1To('assistant'))">
               <Md1List.Icon name="feedback" />
 
               Assistant
@@ -637,13 +638,13 @@
           <Md1Divider v-if="!group" />
 
           <Md1List :model-value="current">
-            <Md1List.Item :href="href('/md1/settings')" value="/md1/settings" @click.prevent="go('/md1/settings')">
+            <Md1List.Item :href="href(md1To('settings'))" :value="md1To('settings')" @click.prevent="go(md1To('settings'))">
               <Md1List.Icon name="settings" />
 
               Settings
             </Md1List.Item>
 
-            <Md1List.Item :href="href('/md1/help')" value="/md1/help" @click.prevent="go('/md1/help')">
+            <Md1List.Item :href="href(md1To('help'))" :value="md1To('help')" @click.prevent="go(md1To('help'))">
               <Md1List.Icon name="help" />
 
               Help &amp; feedback

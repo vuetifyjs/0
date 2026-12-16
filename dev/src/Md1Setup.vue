@@ -14,6 +14,8 @@
   // Framework
   import { Form, useBreakpoints, useTimer } from '@vuetify/v0'
 
+  import { md1To } from './md1-path'
+
   // Utilities
   import { defineComponent, ref, shallowRef, toRef, watch, watchEffect } from 'vue'
   import { useRouter } from 'vue-router'
@@ -77,7 +79,7 @@
   const tips = shallowRef(true)
 
   const done = shallowRef(false)
-  const leave = useTimer(() => router.push('/md1'), { duration: 1400 })
+  const leave = useTimer(() => router.push(md1To()), { duration: 1400 })
 
   /** Each step's banked `submit`, registered by `Enlist` as the Forms mount. */
   const submits: Submit[] = []

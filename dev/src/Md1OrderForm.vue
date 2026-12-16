@@ -17,6 +17,7 @@
   // Framework
   import { Form, isString, useTimer } from '@vuetify/v0'
 
+  import { md1To } from './md1-path'
   // Context
   import { orders } from './Md1Data'
 
@@ -136,7 +137,7 @@
   const open = shallowRef(false)
   const confirm = shallowRef(false)
 
-  const timer = useTimer(() => router.push('/md1/orders'), { duration: 1400 })
+  const timer = useTimer(() => router.push(md1To('orders')), { duration: 1400 })
 
   /** What a unit of each category runs, so the saved order carries a believable total. */
   const prices: Record<keyof typeof categories, number> = {
@@ -178,7 +179,7 @@
 
   function onDiscard () {
     if (dirty.value) confirm.value = true
-    else router.push('/md1/orders')
+    else router.push(md1To('orders'))
   }
 </script>
 
@@ -307,7 +308,7 @@
         <Md1Dialog.Actions>
           <Md1Dialog.Cancel>Keep editing</Md1Dialog.Cancel>
 
-          <Md1Dialog.Confirm @confirm="router.push('/md1/orders')">Discard</Md1Dialog.Confirm>
+          <Md1Dialog.Confirm @confirm="router.push(md1To('orders'))">Discard</Md1Dialog.Confirm>
         </Md1Dialog.Actions>
       </Md1Dialog.Content>
     </Md1Dialog>

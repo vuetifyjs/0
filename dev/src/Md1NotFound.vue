@@ -2,6 +2,8 @@
   // Framework
   import { Md1Button, Md1Icon } from '@paper/md1'
 
+  import { md1To } from './md1-path'
+
   // Utilities
   import { useRouter } from 'vue-router'
 </script>
@@ -20,7 +22,7 @@
 
     <p class="md1-demo-missing__text">Check the address, or head back to the overview.</p>
 
-    <Md1Button @click="router.push('/md1')">Back to overview</Md1Button>
+    <Md1Button @click="router.push(md1To())">Back to overview</Md1Button>
   </div>
 </template>
 

@@ -5,6 +5,7 @@
   // Framework
   import { Button, useDataTable } from '@vuetify/v0'
 
+  import { md1To } from './md1-path'
   // Context
   import { orders } from './Md1Data'
 
@@ -78,7 +79,7 @@
 
     if (target?.closest('button, a, input, dialog, [role="checkbox"]')) return
 
-    router.push(`/md1/orders/${order.id}`)
+    router.push(`${md1To('orders')}/${order.id}`)
   }
 
   /** An inline edit saves a whole number of items; the total follows at the order's unit price. */
@@ -94,7 +95,7 @@
 
 <template>
   <div class="md1-demo-orders__bar">
-    <Md1Button variant="raised" @click="router.push('/md1/orders/new')">New order</Md1Button>
+    <Md1Button variant="raised" @click="router.push(md1To('orders/new'))">New order</Md1Button>
   </div>
 
   <Md1DataTable v-model:rows-per-page="rows" v-model:selected="selected" class="md1-demo-orders__table" selectable>
@@ -158,7 +159,7 @@
             <Button.Root
               :aria-label="`Open order ${order.id}`"
               class="md1-demo-orders__open"
-              @click="router.push(`/md1/orders/${order.id}`)"
+              @click="router.push(`${md1To('orders')}/${order.id}`)"
             >
               {{ order.id }}
             </Button.Root>

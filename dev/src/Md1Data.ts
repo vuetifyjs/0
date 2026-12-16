@@ -13,6 +13,7 @@ import { createFilter, isArray, isUndefined } from '@vuetify/v0'
 
 // Assets
 import avatar from './assets/john.png'
+import { md1To } from './md1-path'
 
 // Utilities
 import { computed, ref, shallowRef, toValue } from 'vue'
@@ -591,7 +592,7 @@ export function search (query: MaybeRefOrGetter<string>): ComputedRef<Group[]> {
           id: `contact-${contact.id}`,
           title: contact.name,
           detail: `${contact.email} · ${contact.label}`,
-          to: '/md1/contacts',
+          to: md1To('contacts'),
         })),
       },
       {
@@ -601,7 +602,7 @@ export function search (query: MaybeRefOrGetter<string>): ComputedRef<Group[]> {
           id: `order-${order.id}`,
           title: `Order ${order.id} · ${order.customer}`,
           detail: `${order.shown} · ${money.format(order.total)} · ${order.status}`,
-          to: '/md1/orders',
+          to: md1To('orders'),
         })),
       },
       {
@@ -611,7 +612,7 @@ export function search (query: MaybeRefOrGetter<string>): ComputedRef<Group[]> {
           id: `file-${file.id}`,
           title: file.name,
           detail: file.meta,
-          to: '/md1/files',
+          to: md1To('files'),
         })),
       },
       {
@@ -621,7 +622,7 @@ export function search (query: MaybeRefOrGetter<string>): ComputedRef<Group[]> {
           id: `message-${message.id}`,
           title: message.subject,
           detail: `${message.from} — ${message.preview}`,
-          to: '/md1/inbox',
+          to: md1To('inbox'),
         })),
       },
       {
@@ -631,7 +632,7 @@ export function search (query: MaybeRefOrGetter<string>): ComputedRef<Group[]> {
           id: `todo-${todo.id}`,
           title: todo.text,
           detail: todo.done ? 'Done' : 'To do',
-          to: '/md1',
+          to: md1To(),
         })),
       },
       {
@@ -641,7 +642,7 @@ export function search (query: MaybeRefOrGetter<string>): ComputedRef<Group[]> {
           id: `photo-${photo.id}`,
           title: photo.title,
           detail: `${photo.album} · ${photo.taken}`,
-          to: '/md1/gallery',
+          to: md1To('gallery'),
         })),
       },
       {
@@ -651,7 +652,7 @@ export function search (query: MaybeRefOrGetter<string>): ComputedRef<Group[]> {
           id: `entry-${entry.id}`,
           title: entry.action,
           detail: `${entry.time} · ${entry.detail}`,
-          to: '/md1/activity',
+          to: md1To('activity'),
         })),
       },
     ]

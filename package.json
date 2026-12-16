@@ -13,7 +13,7 @@
     "build:dev": "pnpm --filter=dev build",
     "build:play": "pnpm --filter=@vuetify-private/playground build",
     "build:docs": "pnpm --filter=docs build && pnpm build:demo",
-    "build:demo": "DEMO_BASE=/demo/emerald/ pnpm --filter=dev build && rm -rf apps/docs/dist/demo && mkdir -p apps/docs/dist/demo && cp -R dev/dist apps/docs/dist/demo/emerald",
+    "build:demo": "DEMO_BASE=/demo/emerald/ pnpm --filter=dev build && rm -rf apps/docs/dist/demo && mkdir -p apps/docs/dist/demo && cp -R dev/dist apps/docs/dist/demo/emerald && DEMO_BASE=/demo/md1/ pnpm --filter=dev build && cp -R dev/dist apps/docs/dist/demo/md1",
     "build:apps": "pnpm --filter=docs --filter=dev --filter=@vuetify-private/playground build",
     "build:all": "pnpm --filter=\"./packages/*\" --filter=docs --filter=dev --filter=@vuetify-private/playground build",
     "test": "vitest",

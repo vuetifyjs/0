@@ -4,6 +4,7 @@
   // Framework
   import { Button } from '@vuetify/v0'
 
+  import { md1To } from './md1-path'
   import { sales, todos } from './Md1Data'
 
   // Utilities
@@ -12,10 +13,10 @@
 
   /** Each gauge tile presses through to the page behind its number. */
   const gauges = [
-    { label: 'Storage', value: 82, to: '/md1/files' },
-    { label: 'Bandwidth', value: 64, to: '/md1/orders' },
-    { label: 'Sessions', value: 41, to: '/md1/activity' },
-    { label: 'Errors', value: 7, to: '/md1/help' },
+    { label: 'Storage', value: 82, to: md1To('files') },
+    { label: 'Bandwidth', value: 64, to: md1To('orders') },
+    { label: 'Sessions', value: 41, to: md1To('activity') },
+    { label: 'Errors', value: 7, to: md1To('help') },
   ]
 
   /** 2 * PI * r for the r=20 gauge ring. */

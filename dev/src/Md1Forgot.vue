@@ -6,6 +6,8 @@
   // Framework
   import { Form, useTimer } from '@vuetify/v0'
 
+  import { md1To } from './md1-path'
+
   // Utilities
   import { shallowRef } from 'vue'
   import { useRouter } from 'vue-router'
@@ -25,7 +27,7 @@
 
   // The acknowledgement shows before sign-in returns.
   const timer = useTimer(() => {
-    router.push('/md1/sign-in')
+    router.push(md1To('sign-in'))
   }, { duration: 1400 })
 
   async function onSend (submit: () => Promise<boolean>) {
@@ -64,7 +66,7 @@
         <div class="md1-demo-auth__actions">
           <Md1Button :disabled="sent" variant="raised" @click="onSend(submit)">Send reset link</Md1Button>
 
-          <Md1Button @click="router.push('/md1/sign-in')">Back to sign in</Md1Button>
+          <Md1Button @click="router.push(md1To('sign-in'))">Back to sign in</Md1Button>
         </div>
       </Form>
     </main>

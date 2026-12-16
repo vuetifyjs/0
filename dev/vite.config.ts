@@ -56,9 +56,11 @@ export default defineConfig({
   ],
   define: {
     'process.env': {},
-    // The md1 dashboard is excluded from the Emerald demo deploy at compile
-    // time, so its chunks (and the account avatar) never reach that dist.
-    '__MD1__': JSON.stringify(!(process.env.DEMO_BASE ?? '').includes('/demo/')),
+    // Emerald's demo drops the md1 dashboard at compile time. The md1 demo
+    // (`DEMO_BASE=/demo/md1/`) keeps it, with an empty route prefix so the
+    // public URL is `/demo/md1/` rather than `/demo/md1/md1`.
+    '__MD1__': JSON.stringify(!(process.env.DEMO_BASE ?? '').includes('/demo/') || (process.env.DEMO_BASE ?? '').includes('/demo/md1')),
+    '__MD1_ROOT__': JSON.stringify((process.env.DEMO_BASE ?? '').includes('/demo/md1') ? '' : '/md1'),
     '__DEV__': process.env.NODE_ENV !== 'production',
     '__VITE_LOGGER_ENABLED__': JSON.stringify(process.env.VITE_LOGGER_ENABLED ?? 'false'),
     '__VERSION__': '"0.0.1"',
@@ -87,6 +89,18 @@ export default defineConfig({
   // same reason: inlining UnoCSS utilities is inconsistent and shifts layout.
   ssgOptions: {
     beastiesOptions: false,
+    // The shell's index child is the empty path. vite-ssg writes that as
+    // `dist/.html`, a second copy of `/`. A child of `/` also loses its
+    // leading slash (`orders/new`), and the second router.push then resolves
+    // it relative to itself (`/orders/orders/new`, the 404). Param routes
+    // stay out: nginx has no SPA fallback for them.
+    includedRoutes (paths) {
+      return paths.flatMap(path => {
+        if (!path || path.includes(':') || path === '/.' || path === '.' || path.endsWith('/.')) return []
+
+        return [path.startsWith('/') ? path : `/${path}`]
+      })
+    },
   },
   build: {
     minify: false,
