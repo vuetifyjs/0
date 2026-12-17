@@ -103,6 +103,22 @@
       "overall": 3.6
     }
   },
+  "DatePicker": {
+    "coverage": {
+      "statements": 2.5,
+      "functions": 0,
+      "branches": 0,
+      "overall": 1.3
+    }
+  },
+  "DateRangePicker": {
+    "coverage": {
+      "statements": 0,
+      "functions": 0,
+      "branches": 0,
+      "overall": 0
+    }
+  },
   "Dialog": {
     "coverage": {
       "statements": 100,
@@ -263,6 +279,14 @@
       "overall": 0
     }
   },
+  "ScrollArea": {
+    "coverage": {
+      "statements": 3.7,
+      "functions": 0,
+      "branches": 0,
+      "overall": 1.9
+    }
+  },
   "Select": {
     "coverage": {
       "statements": 8.3,
@@ -401,10 +425,10 @@
   },
   "createCalendar": {
     "coverage": {
-      "statements": 99.3,
+      "statements": 97,
       "functions": 100,
-      "branches": 100,
-      "overall": 99.7
+      "branches": 98.3,
+      "overall": 98.2
     }
   },
   "createCombobox": {
@@ -2098,6 +2122,14 @@
         "tier": "fast"
       },
       "_tier": "fast"
+    }
+  },
+  "createDatePicker": {
+    "coverage": {
+      "statements": 98.1,
+      "functions": 96.3,
+      "branches": 100,
+      "overall": 97.9
     }
   },
   "createFilter": {
@@ -11000,10 +11032,10 @@
   },
   "helpers": {
     "coverage": {
-      "statements": 98.6,
+      "statements": 100,
       "functions": 100,
       "branches": 100,
-      "overall": 99.3
+      "overall": 100
     },
     "benchmarks": {
       "_groups": {
