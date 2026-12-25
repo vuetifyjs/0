@@ -187,6 +187,9 @@ export function createFocusTraversal (
 
   function onKeydown (e: KeyboardEvent) {
     const cols = toValue(_columns)
+    if (e.altKey || e.metaKey) return
+    if (e.ctrlKey && !(cols && ['Home', 'End'].includes(e.key))) return
+
     const rtl = isRtl(e)
 
     // Grid mode: all 4 arrows have distinct meanings

@@ -177,6 +177,7 @@
     // embedded switch or combobox inside a row), let that control handle its
     // own key events rather than intercepting them at the tree level.
     if (!onItem) return
+    if (/^(?:Arrow|Home|End)/.test(e.key) && (e.altKey || e.ctrlKey || e.metaKey)) return
 
     const id = roving.focusedId.value
     const ticket = isNullOrUndefined(id) ? undefined : nested.get(id)

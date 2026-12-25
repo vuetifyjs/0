@@ -131,6 +131,7 @@
 
   function onKeydown (event: KeyboardEvent) {
     if (isDisabled.value || !isNullOrUndefined(bar)) return
+    if (event.key.startsWith('Arrow') && (event.altKey || event.ctrlKey || event.metaKey)) return
 
     if (event.key === 'ArrowDown') {
       event.preventDefault()
