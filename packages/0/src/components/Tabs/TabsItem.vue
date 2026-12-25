@@ -171,6 +171,8 @@
   }
 
   function onKeydown (e: KeyboardEvent) {
+    if (/^(?:Arrow|Home|End)/.test(e.key) && (e.altKey || e.ctrlKey || e.metaKey)) return
+
     const orientation = tabs.orientation.value
     const isHorizontal = orientation === 'horizontal'
     const manual = tabs.activation.value === 'manual'

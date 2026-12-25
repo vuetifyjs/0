@@ -241,7 +241,7 @@
     }
 
     const keys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
-    if (!keys.includes(e.key)) return
+    if (!keys.includes(e.key) || e.altKey || e.ctrlKey || e.metaKey) return
 
     e.preventDefault()
 
