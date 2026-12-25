@@ -91,6 +91,7 @@
 
   function onKeydown (event: KeyboardEvent) {
     if (menu.disabled.value || event.isComposing) return
+    if (event.key.startsWith('Arrow') && (event.altKey || event.ctrlKey || event.metaKey)) return
 
     const aimed = host(event)
     if (!isNullOrUndefined(aimed)) roving.focusedId.value = aimed.id

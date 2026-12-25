@@ -1354,6 +1354,42 @@ describe('treeview', () => {
       expect(parentProps.isOpen).toBe(false)
     })
 
+    it.each(['altKey', 'ctrlKey', 'metaKey'])('should ignore navigation keys with %s', async modifier => {
+      let parentProps: any
+
+      const wrapper = mount(Treeview.Root, {
+        slots: {
+          default: () =>
+            h(Treeview.List as any, {}, () => [
+              h(Treeview.Item as any, { value: 'parent' }, {
+                default: (props: any) => {
+                  parentProps = props
+                  return h(Treeview.Content as any, () =>
+                    h(Treeview.Group as any, {}, () =>
+                      h(Treeview.Item as any, { value: 'child' }, () => 'Child'),
+                    ),
+                  )
+                },
+              }),
+              h(Treeview.Item as any, { value: 'sibling' }, () => 'Sibling'),
+            ]),
+        },
+      })
+
+      await nextTick()
+
+      const list = wrapper.findComponent(Treeview.List as any)
+      await list.trigger('keydown', { key: 'ArrowDown' })
+      await list.trigger('keydown', { key: 'ArrowRight' })
+      expect(parentProps.isOpen).toBe(true)
+
+      for (const key of ['ArrowLeft', 'ArrowDown', 'End']) {
+        await list.trigger('keydown', { key, [modifier]: true })
+        expect(parentProps.isOpen).toBe(true)
+        expect(wrapper.findComponent(Treeview.Item as any).attributes('tabindex')).toBe('0')
+      }
+    })
+
     it('should move focus to parent with ArrowLeft on closed item', async () => {
       const wrapper = mount(Treeview.Root, {
         slots: {

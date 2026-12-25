@@ -453,6 +453,8 @@
       return
     }
 
+    if (event.key.startsWith('Arrow') && (event.altKey || event.ctrlKey || event.metaKey)) return
+
     if (event.key === pushKey) {
       if (current?.kind === 'submenu' && !isNullOrUndefined(current.submenuId)) {
         event.preventDefault()

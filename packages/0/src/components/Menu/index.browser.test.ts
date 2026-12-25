@@ -167,6 +167,65 @@ describe('menu', () => {
     expect(document.activeElement).toBe(item(wrapper, 'menuitem', 'Share').element)
   })
 
+  it.each(['Alt', 'Control', 'Meta'])('should ignore arrow keys with %s', async modifier => {
+    const wrapper = mount(dropdown(() => [
+      h(Menu.Sub, null, () => [
+        h(Menu.SubActivator, null, () => 'Share'),
+        h(Menu.SubContent, null, () => [
+          h(Menu.Item, null, () => 'Email'),
+        ]),
+      ]),
+    ]))
+    const trigger = wrapper.get('button')
+
+    trigger.element.focus()
+    await userEvent.keyboard(`{${modifier}>}{ArrowDown}{/${modifier}}`)
+    await settle()
+    expect(openMenus(wrapper)).toHaveLength(0)
+
+    await click(trigger)
+    await settle()
+    await userEvent.keyboard('{End}')
+    await settle()
+    await userEvent.keyboard(`{${modifier}>}{ArrowRight}{/${modifier}}`)
+    await settle()
+    expect(openMenus(wrapper)).toHaveLength(1)
+
+    await userEvent.keyboard('{ArrowRight}')
+    await settle()
+    expect(openMenus(wrapper)).toHaveLength(2)
+
+    await userEvent.keyboard(`{${modifier}>}{ArrowLeft}{/${modifier}}`)
+    await settle()
+    expect(openMenus(wrapper)).toHaveLength(2)
+  })
+
+  it.each(['Alt', 'Control', 'Meta'])('should not open a menubar menu from arrow keys with %s', async modifier => {
+    const wrapper = mount(defineComponent({
+      setup () {
+        return () => h(Menu.Root, null, {
+          default: () => [
+            h(Menu.Bar, null, () => [
+              h(Menu.Activator, { value: 'file' }, () => 'File'),
+            ]),
+            h(Menu.Content, { value: 'file' }, () => [
+              h(Menu.Item, null, () => 'New'),
+            ]),
+          ],
+        })
+      },
+    }))
+
+    wrapper.get('button').element.focus()
+    await userEvent.keyboard(`{${modifier}>}{ArrowDown}{ArrowUp}{/${modifier}}`)
+    await settle()
+    expect(openMenus(wrapper)).toHaveLength(0)
+
+    await userEvent.keyboard('{ArrowDown}')
+    await settle()
+    expect(openMenus(wrapper)).toHaveLength(1)
+  })
+
   it('should keep a click-opened submenu open after the pointer leaves', async () => {
     const wrapper = mount(dropdown(() => [
       h(Menu.Sub, null, () => [
