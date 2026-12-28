@@ -35,7 +35,7 @@ import { createFocusTraversal } from '#v0/composables/createFocusTraversal'
 import { useEventListener } from '#v0/composables/useEventListener'
 
 // Utilities
-import { onScopeDispose, toValue } from 'vue'
+import { nextTick, onScopeDispose, toValue } from 'vue'
 
 // Types
 import type { TraversalItem } from '#v0/composables/createFocusTraversal'
@@ -61,6 +61,13 @@ export interface VirtualFocusOptions {
    */
   columns?: MaybeRefOrGetter<number>
   onHighlight?: (id: ID) => void
+  /**
+   * Called synchronously when a highlighted item has an element getter that
+   * currently returns null. Scroll that row into the window here; the
+   * highlight retries once on the next tick. An item with no element
+   * (`el` missing) never calls this.
+   */
+  onPrepare?: (id: ID) => void
 }
 
 export interface VirtualFocusReturn {
@@ -85,16 +92,31 @@ export function useVirtualFocus (
     circular,
     columns,
     onHighlight,
+    onPrepare,
   } = options
 
   let previousEl: HTMLElement | null = null
+  let highlighted: { value: ID | undefined } | undefined
 
-  function applyHighlight (id: ID) {
+  function applyHighlight (id: ID, attempt = 0): boolean {
     const item = items().find(i => i.id === id)
     if (!item?.el) return false
 
     const el = toValue(item.el)
-    if (!el) return false
+    if (!el) {
+      // A missing getter means the row is not mounted. Preparing returns
+      // success so highlight() keeps the id; the retry reads the element
+      // after the window has rendered. A second miss drops the id.
+      if (attempt > 0 || !onPrepare || !highlighted) return false
+      onPrepare(id)
+      nextTick(() => {
+        if (highlighted!.value !== id) return
+        if (!applyHighlight(id, 1) && highlighted!.value === id) {
+          highlighted!.value = undefined
+        }
+      })
+      return true
+    }
 
     const controlEl = toValue(control)
 
@@ -123,6 +145,8 @@ export function useVirtualFocus (
     id => applyHighlight(id),
     { orientation, circular, columns },
   )
+
+  highlighted = traversal.activeId
 
   function highlight (id: ID) {
     const prev = traversal.activeId.value

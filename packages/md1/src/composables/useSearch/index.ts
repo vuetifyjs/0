@@ -34,7 +34,7 @@ import { createCombobox, isString, provideComboboxRoot } from '@vuetify/v0'
 import { shallowRef, toRef, watch } from 'vue'
 
 // Types
-import type { ComboboxRootContext } from '@vuetify/v0'
+import type { ComboboxRootContext, ID } from '@vuetify/v0'
 import type { MaybeRefOrGetter, Ref } from 'vue'
 
 export interface SearchOptions {
@@ -76,8 +76,29 @@ export function useSearch (options: SearchOptions = {}): SearchContext {
     onClear,
   } = options
 
-  const combobox = createCombobox({ id, disabled, strict: false, multiple: false })
-  const context: ComboboxRootContext = { ...combobox, listEl: shallowRef<HTMLElement | null>(null) }
+  function miss () {}
+
+  let reveal: (itemId: ID) => void = miss
+
+  function bindReveal (fn: (itemId: ID) => void) {
+    reveal = fn
+    return function unbind () {
+      if (reveal === fn) reveal = miss
+    }
+  }
+
+  const combobox = createCombobox({
+    id,
+    disabled,
+    strict: false,
+    multiple: false,
+    onPrepare: itemId => reveal(itemId),
+  })
+  const context: ComboboxRootContext = {
+    ...combobox,
+    listEl: shallowRef<HTMLElement | null>(null),
+    bindReveal,
+  }
 
   provideComboboxRoot(namespace, context)
 

@@ -154,7 +154,7 @@ import { createRegistry } from '../createRegistry'
 
 **Anti-example (do not introduce).** A `createSlider` that calls `document.querySelector('.thumb')` (or renders and binds its own element) to attach `pointermove`. The correct shape exposes `onPointerdown`, `onPointermove`, `onPointerup` and the `SliderThumb.vue` component wires them — or, if it must own the listener, takes the thumb element as an injected `MaybeRefOrGetter<EventTarget>` rather than finding it.
 
-§6.3's DOM-query alternative is a **component Root**, fire-and-forget read. It does not license `querySelector` inside a `create*` / `use*` factory, and it does not license a standing `el: () => document.querySelector(...)` getter. **Known misses:** `createCombobox` and `SelectRoot` still ship that standing getter for option nodes.
+§6.3's DOM-query alternative is a **component Root**, fire-and-forget read. It does not license `querySelector` inside a `create*` / `use*` factory, and it does not license a standing `el: () => document.querySelector(...)` getter. Option virtual focus reads `toElement(ticket.el)` (`createCombobox`, `SelectRoot`).
 
 ---
 
@@ -695,7 +695,7 @@ All four of these must hold or it is a §2.5 violation, not this carve-out:
 - The selector is a data attribute the sub-component owns, not a reconstructed id (`#${id}-option-${ticket.id}`).
 - Reactive observation (ResizeObserver, IntersectionObserver, virtual-focus `el`) still needs a ref so the observer can rebind across re-mounts. Pass that ref from the component that renders the node.
 
-**Known misses.** `createCombobox` (`index.ts`) and `SelectRoot.vue` still feed virtual-focus `el` via a standing `document.querySelector` on a reconstructed `#${id}-option-${ticket.id}`. That is a §2.5 violation, not this carve-out — do not cite them as precedent.
+Option virtual focus reads `toElement(ticket.el)`. The item writes that ref when it registers, and clears it on unmount when a virtualizer keeps the ticket (`ComboboxItem`, `SelectItem`). `createCombobox` and `SelectRoot` both resolve the getter from that ref. A reconstructed `#${id}-option-${ticket.id}` query is not a stand-in.
 
 ### 6.4 Optional injection
 

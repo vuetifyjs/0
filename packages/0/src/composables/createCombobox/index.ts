@@ -77,6 +77,11 @@ export interface ComboboxOptions {
   /** Positioning engine for the dropdown. @default CSS anchor positioning (`V0PopoverAdapter`) */
   positionAdapter?: PopoverAdapter
   displayValue?: (value: unknown) => string
+  /**
+   * Called synchronously when virtual focus needs an option that is not
+   * mounted. The highlight retries once on the next tick.
+   */
+  onPrepare?: (id: ID) => void
   id?: string
   name?: string
   form?: string
@@ -149,6 +154,7 @@ export function createCombobox (options: ComboboxOptions = {}): ComboboxContext 
     adapter,
     positionAdapter,
     displayValue = v => String(v ?? ''),
+    onPrepare,
     id: _id,
     name,
     form,
@@ -227,6 +233,7 @@ export function createCombobox (options: ComboboxOptions = {}): ComboboxContext 
       control: inputEl,
       target: () => null,
       orientation: 'vertical',
+      onPrepare,
     },
   )
 
