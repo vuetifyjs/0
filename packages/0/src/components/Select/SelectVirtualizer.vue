@@ -113,7 +113,7 @@
   function ensure (id: ID) {
     const index = rows.value.findIndex(item => item.id === id)
     if (index === -1) return
-    if (IN_BROWSER && document.getElementById(`${context.id}-option-${id}`)) return
+    if (IN_BROWSER && document.querySelector(`#${CSS.escape(`${context.id}-option-${id}`)}`)) return
     listRef.value?.scrollTo(index, { block: 'center' })
   }
 

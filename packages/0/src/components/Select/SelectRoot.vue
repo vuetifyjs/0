@@ -174,12 +174,14 @@
   const activatorEl = shallowRef<HTMLElement | null>(null)
   popover.attachAnchor(activatorEl)
 
-  let reveal: (itemId: ID) => void = () => {}
+  function miss () {}
+
+  let reveal: (itemId: ID) => void = miss
 
   function bindReveal (fn: (itemId: ID) => void) {
     reveal = fn
-    return () => {
-      if (reveal === fn) reveal = () => {}
+    return function unbind () {
+      if (reveal === fn) reveal = miss
     }
   }
 
