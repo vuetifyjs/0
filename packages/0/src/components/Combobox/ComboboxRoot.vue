@@ -29,12 +29,14 @@
   import type { AtomProps } from '#v0/components/Atom'
   import type { ComboboxAdapter, ComboboxContext } from '#v0/composables/createCombobox'
   import type { PopoverAdapter } from '#v0/composables/usePopover'
-  import type { MaybeArray } from '#v0/types'
+  import type { ID, MaybeArray } from '#v0/types'
   import type { ShallowRef } from 'vue'
 
   export interface ComboboxRootContext extends ComboboxContext {
     /** Listbox element. Written by Content; Control uses it to skip blur-commit. */
     listEl: ShallowRef<HTMLElement | null>
+    /** Scroll a virtualized option into view before virtual focus reads it. Returns an unbind. */
+    bindReveal: (reveal: (id: ID) => void) => () => void
   }
 
   export interface ComboboxRootProps extends AtomProps {
@@ -136,6 +138,15 @@
 
   const model = defineModel<T | T[]>()
 
+  let reveal: (itemId: ID) => void = () => {}
+
+  function bindReveal (fn: (itemId: ID) => void) {
+    reveal = fn
+    return () => {
+      if (reveal === fn) reveal = () => {}
+    }
+  }
+
   const combobox = createCombobox({
     id,
     name,
@@ -149,13 +160,14 @@
     adapter,
     positionAdapter,
     displayValue,
+    onPrepare: itemId => reveal(itemId),
   })
 
   useProxyModel(combobox.selection, model, { multiple: toRef(() => multiple) })
 
   const listEl = shallowRef<HTMLElement | null>(null)
 
-  provideComboboxRoot(namespace, { ...combobox, listEl })
+  provideComboboxRoot(namespace, { ...combobox, listEl, bindReveal })
 
   const slotProps = toRef((): ComboboxRootSlotProps => ({
     id: combobox.id,

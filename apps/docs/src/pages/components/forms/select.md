@@ -107,6 +107,18 @@ Reach for this pattern whenever a field accepts several independent choices that
 | `tag-filter.vue` | Wires the composable to the component and renders the filtered article list with its empty state |
 :::
 
+::: gn-example
+/components/select/virtual
+
+### Virtualized option list
+
+A city list of a thousand names does not need a thousand option nodes. `SelectVirtualizer` registers every option, then mounts only the rows inside the scroll window. Pass the items, a fixed row height, and the height of the list. Arrow keys and typeahead still reach a row that is off screen. The virtualizer scrolls that row into view, and the highlight lands once the row has rendered.
+
+Import `SelectVirtualizer` on its own. A menu that renders each `Select.Item` directly stays the same, and a short list does not pay for the virtualizer.
+
+Use this when mounting every option is the cost: cities, countries, large tag sets. For a handful of options, render `Select.Item` in `Select.Content` and skip the virtualizer. Selection, typeahead, and the listbox keyboard behavior stay the ones a normal Select already has. The row height has to match the rendered row, here `h-8` for 32 pixels, or the scroll window drifts.
+:::
+
 ## Recipes
 
 ### Accessible Name

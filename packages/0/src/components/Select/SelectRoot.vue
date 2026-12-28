@@ -80,6 +80,8 @@
     select: (id: ID) => void
     /** Handle one typed character */
     onTypeahead: (char: string) => void
+    /** Scroll a virtualized option into view before virtual focus reads it. Returns an unbind. */
+    bindReveal: (reveal: (id: ID) => void) => () => void
     /** Raw model value for fallback display before items register. Carries ticket values (type-erased at the compound boundary) */
     modelValue: Ref<unknown>
   }
@@ -172,6 +174,15 @@
   const activatorEl = shallowRef<HTMLElement | null>(null)
   popover.attachAnchor(activatorEl)
 
+  let reveal: (itemId: ID) => void = () => {}
+
+  function bindReveal (fn: (itemId: ID) => void) {
+    reveal = fn
+    return () => {
+      if (reveal === fn) reveal = () => {}
+    }
+  }
+
   const virtualFocus = useVirtualFocus(
     () => selection.values().map(ticket => ({
       id: ticket.id,
@@ -182,6 +193,7 @@
       control: activatorEl,
       target: () => null,
       orientation: 'vertical',
+      onPrepare: itemId => reveal(itemId),
     },
   )
 
@@ -277,6 +289,7 @@
     toggle,
     select,
     onTypeahead,
+    bindReveal,
     modelValue: model,
   })
 

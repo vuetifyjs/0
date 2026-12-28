@@ -24,6 +24,7 @@
   import { toElement } from '#v0/composables/toElement'
 
   // Utilities
+  import { isUndefined } from '#v0/utilities'
   import { onBeforeUnmount, toRef, toValue, useTemplateRef } from 'vue'
 
   // Types
@@ -94,7 +95,16 @@
   const atomRef = useTemplateRef<AtomExpose>('atom')
   const el = toRef(() => toElement(_el) ?? toElement(atomRef.value?.element) ?? null)
 
-  const ticket = root.selection.register({ id, value, disabled: () => toValue(disabled) ?? false, el })
+  const found = isUndefined(id) ? undefined : root.selection.get(id)
+  // A virtualizer onboards the full list and keeps those tickets when rows
+  // unmount. The live element has to land on that ticket or virtual focus
+  // still sees the empty one from onboard.
+  const adopted = !isUndefined(found)
+  const ticket = isUndefined(found)
+    ? root.selection.register({ id, value, disabled: () => toValue(disabled) ?? false, el })
+    : found
+
+  if (adopted) ticket.el = el
 
   const elementId = `${root.id}-option-${ticket.id}`
   const isSelected = toRef(() => toValue(ticket.isSelected))
@@ -111,6 +121,10 @@
   }
 
   onBeforeUnmount(() => {
+    if (adopted) {
+      ticket.el = undefined
+      return
+    }
     root.selection.unregister(ticket.id)
   })
 

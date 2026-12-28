@@ -118,6 +118,18 @@ Reach for this whenever the dataset is too large to ship to the client, needs fu
 | `user-picker.vue` | Demo entry wiring the composable to the picker, with an assignment summary and a clear action |
 :::
 
+::: gn-example
+/components/combobox/virtual
+
+### Virtualized option list
+
+Typing into a thousand-row combobox should filter the registry, not mount every row. `ComboboxVirtualizer` registers the full list so the filter still sees every value, then mounts only the matches inside the scroll window. Pass the items, a fixed row height, and the height of the list. Arrow keys move through the filtered rows, including ones that start off screen.
+
+Import `ComboboxVirtualizer` on its own. A combobox that renders each `Combobox.Item` directly is unchanged, and a short list does not pay for the virtualizer.
+
+Use this for a searchable catalog that is too long to paint at once. For a few dozen options, render `Combobox.Item` in `Combobox.Content`. The query still filters on each item's value, and `Combobox.Empty` still covers a query that matches nothing. Keep the row height aligned with the rendered row, here `h-8` for 32 pixels.
+:::
+
 ## Recipes
 
 ### Form Submission

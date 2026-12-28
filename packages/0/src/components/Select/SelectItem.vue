@@ -20,6 +20,7 @@
   import { toElement } from '#v0/composables/toElement'
 
   // Utilities
+  import { isUndefined } from '#v0/utilities'
   import { onBeforeUnmount, toRef, toValue, useTemplateRef } from 'vue'
 
   // Types
@@ -84,12 +85,18 @@
   const atomRef = useTemplateRef<AtomExpose>('atom')
   const el = toRef(() => toElement(atomRef.value?.element) ?? null)
 
-  const ticket = context.selection.register({
-    id,
-    value,
-    disabled: () => toValue(disabled) ?? false,
-    text: () => el.value?.textContent?.trim() ?? '',
-  })
+  const found = isUndefined(id) ? undefined : context.selection.get(id)
+  // A virtualizer onboards the full list and keeps those tickets when rows
+  // unmount. Adopting one leaves unregister to the virtualizer.
+  const adopted = !isUndefined(found)
+  const ticket = isUndefined(found)
+    ? context.selection.register({
+      id,
+      value,
+      disabled: () => toValue(disabled) ?? false,
+      text: () => el.value?.textContent?.trim() ?? '',
+    })
+    : found
 
   const elementId = `${context.id}-option-${ticket.id}`
   const isSelected = toRef(() => toValue(ticket.isSelected))
@@ -101,7 +108,7 @@
   }
 
   onBeforeUnmount(() => {
-    context.selection.unregister(ticket.id)
+    if (!adopted) context.selection.unregister(ticket.id)
   })
 
   const slotProps = toRef((): SelectItemSlotProps<V> => ({

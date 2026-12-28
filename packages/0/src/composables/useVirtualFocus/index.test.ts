@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Utilities
-import { effectScope, ref } from 'vue'
+import { effectScope, nextTick, ref } from 'vue'
 
 // Types
 import type { VirtualFocusItem } from './index'
@@ -154,6 +154,78 @@ describe('useVirtualFocus', () => {
 
       result!.highlight('a')
       expect(result!.highlightedId.value).toBe('b')
+    })
+
+    it('should not prepare an item that has no element', () => {
+      const onPrepare = vi.fn()
+      const noElItems: VirtualFocusItem[] = [
+        { id: 'a', el: undefined },
+        { id: 'b', el: elements[1] },
+      ]
+
+      let result: ReturnType<typeof useVirtualFocus>
+
+      scope.run(() => {
+        result = useVirtualFocus(() => noElItems, { control, onPrepare })
+      })
+
+      result!.highlight('b')
+      result!.highlight('a')
+
+      expect(onPrepare).not.toHaveBeenCalled()
+      expect(result!.highlightedId.value).toBe('b')
+    })
+
+    it('should keep highlightedId and apply it after onPrepare mounts the element', async () => {
+      const elRef = ref<HTMLElement | null>(null)
+      const onPrepare = vi.fn(() => {
+        elRef.value = elements[0]
+      })
+      elements[0].id = 'opt-a'
+      elements[0].scrollIntoView = vi.fn()
+
+      const refItems: VirtualFocusItem[] = [
+        { id: 'a', el: elRef },
+      ]
+
+      let result: ReturnType<typeof useVirtualFocus>
+
+      scope.run(() => {
+        result = useVirtualFocus(() => refItems, { control, onPrepare })
+      })
+
+      result!.highlight('a')
+
+      expect(result!.highlightedId.value).toBe('a')
+      expect(onPrepare).toHaveBeenCalledTimes(1)
+      expect(onPrepare).toHaveBeenCalledWith('a')
+      expect(control.getAttribute('aria-activedescendant')).toBeNull()
+
+      await nextTick()
+
+      expect(elements[0].dataset.highlighted).toBe('')
+      expect(control.getAttribute('aria-activedescendant')).toBe('opt-a')
+    })
+
+    it('should clear highlightedId when onPrepare does not mount the element', async () => {
+      const onPrepare = vi.fn()
+      const missing: VirtualFocusItem[] = [
+        { id: 'a', el: () => null },
+      ]
+
+      let result: ReturnType<typeof useVirtualFocus>
+
+      scope.run(() => {
+        result = useVirtualFocus(() => missing, { control, onPrepare })
+      })
+
+      result!.highlight('a')
+      expect(result!.highlightedId.value).toBe('a')
+
+      await nextTick()
+
+      expect(onPrepare).toHaveBeenCalledTimes(1)
+      expect(result!.highlightedId.value).toBeUndefined()
     })
 
     it('should support reactive element refs', () => {
