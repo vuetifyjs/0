@@ -5,8 +5,9 @@
  *
  * @remarks
  * Option component for the select dropdown. Registers with the parent selection
- * context and provides selection state via scoped slots. Element ID follows the
- * pattern `${rootId}-option-${ticketId}` for virtual focus resolution.
+ * context (including the rendered element) and provides selection state via
+ * scoped slots. Element ID follows `${rootId}-option-${ticketId}` for
+ * `aria-activedescendant`.
  */
 
 <script lang="ts">
@@ -25,6 +26,7 @@
 
   // Types
   import type { AtomExpose, AtomProps } from '#v0/components/Atom'
+  import type { MaybeElementRef } from '#v0/composables/toElement'
   import type { MaybeRefOrGetter } from 'vue'
 
   export interface SelectItemProps<V = unknown> extends AtomProps {
@@ -36,6 +38,8 @@
     value?: V
     /** Disables this specific option */
     disabled?: boolean | MaybeRefOrGetter<boolean>
+    /** Host element when renderless. Virtual focus uses this instead of the Atom node. */
+    el?: MaybeElementRef
   }
 
   export interface SelectItemSlotProps<V = unknown> {
@@ -78,16 +82,18 @@
     id,
     value,
     disabled,
+    el: _el,
   } = defineProps<SelectItemProps<V>>()
 
   const context = useSelectContext(namespace)
 
   const atomRef = useTemplateRef<AtomExpose>('atom')
-  const el = toRef(() => toElement(atomRef.value?.element) ?? null)
+  const el = toRef(() => toElement(_el) ?? toElement(atomRef.value?.element) ?? null)
 
   const found = isUndefined(id) ? undefined : context.selection.get(id)
   // A virtualizer onboards the full list and keeps those tickets when rows
-  // unmount. Adopting one leaves unregister to the virtualizer.
+  // unmount. The live element has to land on that ticket or virtual focus
+  // still sees the empty one from onboard.
   const adopted = !isUndefined(found)
   const ticket = isUndefined(found)
     ? context.selection.register({
@@ -95,8 +101,11 @@
       value,
       disabled: () => toValue(disabled) ?? false,
       text: () => el.value?.textContent?.trim() ?? '',
+      el,
     })
     : found
+
+  if (adopted) ticket.el = el
 
   const elementId = `${context.id}-option-${ticket.id}`
   const isSelected = toRef(() => toValue(ticket.isSelected))
@@ -108,7 +117,11 @@
   }
 
   onBeforeUnmount(() => {
-    if (!adopted) context.selection.unregister(ticket.id)
+    if (adopted) {
+      ticket.el = undefined
+      return
+    }
+    context.selection.unregister(ticket.id)
   })
 
   const slotProps = toRef((): SelectItemSlotProps<V> => ({

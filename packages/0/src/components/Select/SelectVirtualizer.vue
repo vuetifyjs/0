@@ -30,8 +30,8 @@
   // Context
   import { useSelectContext } from './SelectRoot.vue'
 
-  // Globals
-  import { IN_BROWSER } from '#v0/constants/globals'
+  // Transformers
+  import { toElement } from '#v0/composables/toElement'
 
   // Utilities
   import { isUndefined } from '#v0/utilities'
@@ -113,7 +113,8 @@
   function ensure (id: ID) {
     const index = rows.value.findIndex(item => item.id === id)
     if (index === -1) return
-    if (IN_BROWSER && document.querySelector(`#${CSS.escape(`${context.id}-option-${id}`)}`)) return
+    const ticket = context.selection.get(id)
+    if (!isUndefined(ticket) && !isUndefined(toElement(ticket.el))) return
     listRef.value?.scrollTo(index, { block: 'center' })
   }
 

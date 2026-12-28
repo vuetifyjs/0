@@ -25,8 +25,8 @@
   import { useTypeahead } from '#v0/composables/useTypeahead'
   import { useVirtualFocus } from '#v0/composables/useVirtualFocus'
 
-  // Globals
-  import { IN_BROWSER } from '#v0/constants/globals'
+  // Transformers
+  import { toElement } from '#v0/composables/toElement'
 
   // Utilities
   import { isUndefined, useId } from '#v0/utilities'
@@ -35,6 +35,7 @@
   // Types
   import type { AtomProps } from '#v0/components/Atom'
   import type { SelectionContext, SelectionTicketInput } from '#v0/composables/createSelection'
+  import type { MaybeElementRef } from '#v0/composables/toElement'
   import type { PopoverAdapter, PopoverReturn } from '#v0/composables/usePopover'
   import type { VirtualFocusReturn } from '#v0/composables/useVirtualFocus'
   import type { ID } from '#v0/types'
@@ -43,6 +44,8 @@
   export interface SelectTicketInput<V = unknown> extends SelectionTicketInput<V> {
     /** Option text read on each typeahead key */
     text: () => string
+    /** Rendered option element. Virtual focus reads this instead of querying the document. */
+    el?: MaybeElementRef
   }
 
   export interface SelectContext {
@@ -188,7 +191,10 @@
   const virtualFocus = useVirtualFocus(
     () => selection.values().map(ticket => ({
       id: ticket.id,
-      el: () => IN_BROWSER ? document.querySelector<HTMLElement>(`#${CSS.escape(`${id}-option-${ticket.id}`)}`) : null,
+      el: () => {
+        const node = toElement(ticket.el)
+        return node instanceof HTMLElement ? node : null
+      },
       disabled: ticket.disabled,
     })),
     {

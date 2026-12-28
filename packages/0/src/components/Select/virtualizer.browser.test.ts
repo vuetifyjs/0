@@ -93,6 +93,30 @@ describe('selectVirtualizer', () => {
     expect(highlighted.attributes('id')).toMatch(/option-city-29$/)
   })
 
+  it('should highlight the ticket element when a decoy shares its id', async () => {
+    const mounted = mountSelect()
+    wrapper = mounted.wrapper
+    await nextTick()
+    mounted.open()
+    await settle()
+
+    const option = wrapper.get('[role="option"]')
+    const decoy = document.createElement('div')
+    decoy.id = option.attributes('id')!
+    document.body.prepend(decoy)
+
+    try {
+      const activator = wrapper.get('[role="combobox"]').element
+      activator.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+      await settle()
+
+      expect(decoy.dataset.highlighted).toBeUndefined()
+      expect(wrapper.get('[role="option"][data-highlighted]').element).toBe(option.element)
+    } finally {
+      decoy.remove()
+    }
+  })
+
   it('should highlight a typeahead match that starts off screen', async () => {
     const mounted = mountSelect(true)
     wrapper = mounted.wrapper
