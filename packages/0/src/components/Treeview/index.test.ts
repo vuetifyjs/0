@@ -13,21 +13,21 @@ describe('treeview', () => {
 
       const wrapper = mount(Treeview.Root, {
         slots: {
-          default: () => h(Treeview.List, null, {
+          default: () => h(Treeview.List as never, null, {
             default: (props: { attrs: { onKeydown: (event: KeyboardEvent) => void } }) => {
               list = props
               return [
-                h(Treeview.Item, { value: 'parent' }, {
+                h(Treeview.Item as never, { value: 'parent' }, {
                   default: () => [
                     h('span', 'Parent'),
-                    h(Treeview.Content, () =>
-                      h(Treeview.Group, () =>
-                        h(Treeview.Item, { value: 'child' }, () => 'Child'),
+                    h(Treeview.Content as never, () =>
+                      h(Treeview.Group as never, () =>
+                        h(Treeview.Item as never, { value: 'child' }, () => 'Child'),
                       ),
                     ),
                   ],
                 }),
-                h(Treeview.Item, { value: 'sibling' }, () => 'Sibling'),
+                h(Treeview.Item as never, { value: 'sibling' }, () => 'Sibling'),
               ]
             },
           }),
