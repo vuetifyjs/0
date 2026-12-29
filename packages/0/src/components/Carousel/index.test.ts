@@ -1598,6 +1598,45 @@ describe('carousel', () => {
       expect(selected.value).toBe('b')
     })
 
+    it('should leave navigation keys with Alt, Ctrl, or Meta to the browser', async () => {
+      const selected = ref<string>('a')
+      let indicatorProps: any
+
+      mount(Carousel.Root, {
+        props: {
+          'modelValue': selected.value,
+          'onUpdate:modelValue': (v: unknown) => {
+            selected.value = v as string
+          },
+        },
+        slots: {
+          default: () => [
+            h(Carousel.Item as any, { value: 'a' }, { default: () => h('div', 'A') }),
+            h(Carousel.Item as any, { value: 'b' }, { default: () => h('div', 'B') }),
+            h(Carousel.Indicator as any, {}, {
+              default: (p: any) => {
+                indicatorProps = p
+                return h('div', 'Indicator')
+              },
+            }),
+          ],
+        },
+      })
+
+      await nextTick()
+
+      for (const modifiers of [{ altKey: true }, { ctrlKey: true }, { metaKey: true }]) {
+        for (const key of ['ArrowRight', 'ArrowLeft', 'Home', 'End']) {
+          const event = new KeyboardEvent('keydown', { key, cancelable: true, ...modifiers })
+          indicatorProps.items[0].attrs.onKeydown(event)
+          expect(event.defaultPrevented).toBe(false)
+        }
+      }
+
+      await nextTick()
+      expect(selected.value).toBe('a')
+    })
+
     it('should navigate with ArrowLeft in horizontal orientation', async () => {
       const selected = ref<string>('b')
       let indicatorProps: any
