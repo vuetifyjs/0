@@ -409,24 +409,57 @@ describe('dialog', () => {
 
   describe('content', () => {
     describe('rendering', () => {
-      it('should render as dialog by default', () => {
+      it('should render as dialog by default', async () => {
+        const wrapper = mountWithStack(Dialog.Root, {
+          props: { modelValue: true },
+          slots: {
+            default: () => h(Dialog.Content, {}, () => 'Content'),
+          },
+        })
+
+        await nextTick()
+        const content = wrapper.findComponent(Dialog.Content as any)
+        expect(content.element.tagName).toBe('DIALOG')
+      })
+
+      it('should omit the dialog element until the first open', async () => {
         const wrapper = mountWithStack(Dialog.Root, {
           slots: {
             default: () => h(Dialog.Content, {}, () => 'Content'),
           },
         })
 
-        const content = wrapper.findComponent(Dialog.Content as any)
-        expect(content.element.tagName).toBe('DIALOG')
+        expect(wrapper.find('dialog').exists()).toBe(false)
+
+        await wrapper.setProps({ modelValue: true })
+        await nextTick()
+        expect(wrapper.find('dialog').exists()).toBe(true)
+
+        await wrapper.setProps({ modelValue: false })
+        await nextTick()
+        expect(wrapper.find('dialog').exists()).toBe(true)
       })
 
-      it('should render children in default slot', () => {
+      it('should render the dialog element while closed when eager', () => {
         const wrapper = mountWithStack(Dialog.Root, {
+          slots: {
+            default: () => h(Dialog.Content, { eager: true }, () => 'Content'),
+          },
+        })
+
+        expect(wrapper.find('dialog').exists()).toBe(true)
+        expect(wrapper.find('dialog').text()).toBe('Content')
+      })
+
+      it('should render children in default slot', async () => {
+        const wrapper = mountWithStack(Dialog.Root, {
+          props: { modelValue: true },
           slots: {
             default: () => h(Dialog.Content, {}, () => h('p', 'Dialog content')),
           },
         })
 
+        await nextTick()
         expect(wrapper.find('p').text()).toBe('Dialog content')
       })
 
@@ -456,23 +489,29 @@ describe('dialog', () => {
     })
 
     describe('accessibility', () => {
-      it('should have role=dialog', () => {
+      it('should have role=dialog', async () => {
         const wrapper = mountWithStack(Dialog.Root, {
+          props: { modelValue: true },
           slots: {
             default: () => h(Dialog.Content, {}, () => 'Content'),
           },
         })
+
+        await nextTick()
 
         const content = wrapper.findComponent(Dialog.Content as any)
         expect(content.attributes('role')).toBe('dialog')
       })
 
-      it('should have aria-modal=true', () => {
+      it('should have aria-modal=true', async () => {
         const wrapper = mountWithStack(Dialog.Root, {
+          props: { modelValue: true },
           slots: {
             default: () => h(Dialog.Content, {}, () => 'Content'),
           },
         })
+
+        await nextTick()
 
         const content = wrapper.findComponent(Dialog.Content as any)
         expect(content.attributes('aria-modal')).toBe('true')
@@ -480,7 +519,7 @@ describe('dialog', () => {
 
       it('should have aria-labelledby pointing to title when Title is mounted', async () => {
         const wrapper = mountWithStack(Dialog.Root, {
-          props: { id: 'test-dialog' },
+          props: { id: 'test-dialog', modelValue: true },
           slots: {
             default: () => h(Dialog.Content, {}, () => [
               h(Dialog.Title, {}, () => 'Title'),
@@ -495,7 +534,7 @@ describe('dialog', () => {
 
       it('should have aria-describedby pointing to description when Description is mounted', async () => {
         const wrapper = mountWithStack(Dialog.Root, {
-          props: { id: 'test-dialog' },
+          props: { id: 'test-dialog', modelValue: true },
           slots: {
             default: () => h(Dialog.Content, {}, () => [
               h(Dialog.Description, {}, () => 'Description'),
@@ -732,6 +771,7 @@ describe('dialog', () => {
     describe('rendering', () => {
       it('should render as button by default', () => {
         const wrapper = mountWithStack(Dialog.Root, {
+          props: { modelValue: true },
           slots: {
             default: () => h(Dialog.Content, {}, () => [
               h(Dialog.Close, {}, () => 'Close'),
@@ -745,6 +785,7 @@ describe('dialog', () => {
 
       it('should set type=button when as=button', () => {
         const wrapper = mountWithStack(Dialog.Root, {
+          props: { modelValue: true },
           slots: {
             default: () => h(Dialog.Content, {}, () => [
               h(Dialog.Close, {}, () => 'Close'),
@@ -758,6 +799,7 @@ describe('dialog', () => {
 
       it('should omit type attribute when as is non-button element', () => {
         const wrapper = mountWithStack(Dialog.Root, {
+          props: { modelValue: true },
           slots: {
             default: () => h(Dialog.Content, {}, () => [
               h(Dialog.Close, { as: 'div' }, () => 'Close'),
@@ -773,6 +815,7 @@ describe('dialog', () => {
     describe('accessibility', () => {
       it('should have aria-label=Close', () => {
         const wrapper = mountWithStack(Dialog.Root, {
+          props: { modelValue: true },
           slots: {
             default: () => h(Dialog.Content, {}, () => [
               h(Dialog.Close, {}, () => 'Close'),
@@ -786,6 +829,7 @@ describe('dialog', () => {
 
       it('should fall back to the inline default aria-label when no locale plugin is configured', () => {
         const wrapper = mountWithStack(Dialog.Root, {
+          props: { modelValue: true },
           slots: {
             default: () => h(Dialog.Content, {}, () => [
               h(Dialog.Close, {}, () => 'Close'),
@@ -810,6 +854,7 @@ describe('dialog', () => {
         })
 
         const wrapper = mountWithStack(Dialog.Root, {
+          props: { modelValue: true },
           global: { plugins: [plugin] },
           slots: {
             default: () => h(Dialog.Content, {}, () => [
@@ -926,6 +971,7 @@ describe('dialog', () => {
     describe('rendering', () => {
       it('should render as h2 by default', () => {
         const wrapper = mountWithStack(Dialog.Root, {
+          props: { modelValue: true },
           slots: {
             default: () => h(Dialog.Content, {}, () => [
               h(Dialog.Title, {}, () => 'Title'),
@@ -939,6 +985,7 @@ describe('dialog', () => {
 
       it('should render as custom element when as prop is provided', () => {
         const wrapper = mountWithStack(Dialog.Root, {
+          props: { modelValue: true },
           slots: {
             default: () => h(Dialog.Content, {}, () => [
               h(Dialog.Title, { as: 'span' }, () => 'Title'),
@@ -954,7 +1001,7 @@ describe('dialog', () => {
         let captured: any
 
         const wrapper = mountWithStack(Dialog.Root, {
-          props: { id: 'test-dialog' },
+          props: { id: 'test-dialog', modelValue: true },
           slots: {
             default: () => h(Dialog.Content, {}, () => [
               h(Dialog.Title, { renderless: true }, {
@@ -978,7 +1025,7 @@ describe('dialog', () => {
     describe('accessibility', () => {
       it('should have correct id for aria-labelledby', () => {
         const wrapper = mountWithStack(Dialog.Root, {
-          props: { id: 'test-dialog' },
+          props: { id: 'test-dialog', modelValue: true },
           slots: {
             default: () => h(Dialog.Content, {}, () => [
               h(Dialog.Title, {}, () => 'Title'),
@@ -996,6 +1043,7 @@ describe('dialog', () => {
     describe('rendering', () => {
       it('should render as p by default', () => {
         const wrapper = mountWithStack(Dialog.Root, {
+          props: { modelValue: true },
           slots: {
             default: () => h(Dialog.Content, {}, () => [
               h(Dialog.Description, {}, () => 'Description'),
@@ -1009,6 +1057,7 @@ describe('dialog', () => {
 
       it('should render as custom element when as prop is provided', () => {
         const wrapper = mountWithStack(Dialog.Root, {
+          props: { modelValue: true },
           slots: {
             default: () => h(Dialog.Content, {}, () => [
               h(Dialog.Description, { as: 'span' }, () => 'Description'),
@@ -1024,7 +1073,7 @@ describe('dialog', () => {
         let captured: any
 
         const wrapper = mountWithStack(Dialog.Root, {
-          props: { id: 'test-dialog' },
+          props: { id: 'test-dialog', modelValue: true },
           slots: {
             default: () => h(Dialog.Content, {}, () => [
               h(Dialog.Description, { renderless: true }, {
@@ -1048,7 +1097,7 @@ describe('dialog', () => {
     describe('accessibility', () => {
       it('should have correct id for aria-describedby', () => {
         const wrapper = mountWithStack(Dialog.Root, {
-          props: { id: 'test-dialog' },
+          props: { id: 'test-dialog', modelValue: true },
           slots: {
             default: () => h(Dialog.Content, {}, () => [
               h(Dialog.Description, {}, () => 'Description'),
@@ -1145,14 +1194,15 @@ describe('dialog', () => {
       expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalled()
     })
 
-    it('should omit aria-labelledby/describedby when Title/Description are absent', () => {
+    it('should omit aria-labelledby/describedby when Title/Description are absent', async () => {
       const wrapper = mountWithStack(Dialog.Root, {
-        props: { id: 'no-title-dialog' },
+        props: { id: 'no-title-dialog', modelValue: true },
         slots: {
           default: () => h(Dialog.Content, {}, () => 'Just content'),
         },
       })
 
+      await nextTick()
       const content = wrapper.findComponent(Dialog.Content as any)
       // aria-labelledby/describedby should be omitted when Title/Description not mounted
       expect(content.attributes('aria-labelledby')).toBeUndefined()
@@ -1161,7 +1211,7 @@ describe('dialog', () => {
 
     it('should emit aria-labelledby/describedby when Title/Description are present', async () => {
       const wrapper = mountWithStack(Dialog.Root, {
-        props: { id: 'with-title-dialog' },
+        props: { id: 'with-title-dialog', modelValue: true },
         slots: {
           default: () => h(Dialog.Content, {}, () => [
             h(Dialog.Title, {}, () => 'Title'),
@@ -1223,6 +1273,28 @@ describe('dialog', () => {
 
       expect(html).toBeTruthy()
       expect(html).toContain('Open')
+      expect(html).not.toContain('Title')
+      expect(html).not.toContain('Description')
+    })
+
+    it('should render an open dialog to string', async () => {
+      const app = createSSRApp(defineComponent({
+        render: () =>
+          h(Dialog.Root as never, { id: 'test-dialog', modelValue: true }, {
+            default: () => [
+              h(Dialog.Activator as never, {}, () => 'Open'),
+              h(Dialog.Content as never, {}, () => [
+                h(Dialog.Title as never, {}, () => 'Title'),
+                h(Dialog.Description as never, {}, () => 'Description'),
+              ]),
+            ],
+          }),
+      }))
+
+      app.use(createStackPlugin())
+
+      const html = await renderToString(app)
+
       expect(html).toContain('Title')
       expect(html).toContain('Description')
     })

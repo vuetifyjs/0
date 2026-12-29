@@ -8,6 +8,10 @@
  * dialog element with `showModal()` for proper modal behavior including
  * focus trapping, backdrop, and escape key handling.
  *
+ * The dialog element mounts on the first open and stays mounted, so a closed
+ * dialog that has never opened is absent from the document. `eager` mounts it
+ * immediately.
+ *
  * Integrates with createStack for z-index coordination when multiple
  * dialogs are open simultaneously.
  */
@@ -19,6 +23,8 @@
   export interface DialogContentProps extends AtomProps {
     /** Namespace for dependency injection */
     namespace?: string
+    /** Render the dialog element before the first open */
+    eager?: boolean
     /** Close dialog when clicking outside content @default true */
     closeOnClickOutside?: boolean
     /**
@@ -73,6 +79,7 @@
 
   // Composables
   import { useClickOutside } from '#v0/composables/useClickOutside'
+  import { useLazy } from '#v0/composables/useLazy'
   import { useStack } from '#v0/composables/useStack'
   import { useToggleScope } from '#v0/composables/useToggleScope'
 
@@ -88,6 +95,7 @@
   const {
     as = 'dialog',
     namespace = 'v0:dialog',
+    eager = false,
     closeOnClickOutside = true,
     blocking = false,
     scrim = true,
@@ -97,6 +105,7 @@
   const emit = defineEmits<DialogContentEmits>()
 
   const context = useDialogContext(namespace)
+  const { hasContent } = useLazy(context.isOpen, { eager })
 
   const contentRef = useTemplateRef('content')
 
@@ -119,7 +128,6 @@
 
   watch(context.isOpen, isOpen => {
     const element = contentRef.value?.element as HTMLDialogElement | undefined
-    /* v8 ignore next -- defensive guard, element is always present after mount */
     if (!element) return
 
     if (isOpen) {
@@ -127,7 +135,7 @@
     } else {
       element.close?.()
     }
-  })
+  }, { flush: 'post' })
 
   onMounted(() => {
     if (context.isOpen.value) {
@@ -177,6 +185,7 @@
 
 <template>
   <Atom
+    v-if="hasContent"
     ref="content"
     :as
     :renderless

@@ -121,6 +121,18 @@ Use this when mounting every option is the cost: cities, countries, large tag se
 
 ## Recipes
 
+### Mount the panel before it opens
+
+The listbox is absent until the first open, then it stays mounted. Pass `eager` on `Select.Content` to render it immediately, including while it is still closed:
+
+```vue
+<template>
+  <Select.Content eager>
+    <!-- Listbox is in the document before the first open -->
+  </Select.Content>
+</template>
+```
+
 ### Accessible Name
 
 Pass `label` on `Select.Activator` when there is no visible text label — it lands on `aria-label`:

@@ -9,7 +9,9 @@
  * Single element — renders an Atom with popover attrs, positioning styles,
  * and listbox ARIA.
  *
- * Uses `useLazy` to defer slot rendering until the dropdown is first opened.
+ * The listbox element mounts on the first open and stays mounted, so a closed
+ * select that has never opened is absent from the document. `eager` mounts it
+ * immediately.
  */
 
 <script lang="ts">
@@ -88,11 +90,12 @@
 
 <template>
   <Atom
+    v-if="hasContent"
     ref="content"
     :as
     :renderless
     v-bind="slotProps.attrs"
   >
-    <slot v-if="hasContent" v-bind="slotProps" />
+    <slot v-bind="slotProps" />
   </Atom>
 </template>

@@ -254,34 +254,55 @@ describe('alertDialog', () => {
   })
 
   describe('content', () => {
-    it('should render as dialog by default', () => {
+    it('should render as dialog by default', async () => {
       const wrapper = mountWithStack(AlertDialog.Root, {
+        props: { modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => 'Content'),
         },
       })
 
+      await nextTick()
       const content = wrapper.findComponent(AlertDialog.Content as any)
       expect(content.element.tagName).toBe('DIALOG')
     })
 
-    it('should have role=alertdialog', () => {
+    it('should omit the dialog element until the first open', async () => {
       const wrapper = mountWithStack(AlertDialog.Root, {
         slots: {
           default: () => h(AlertDialog.Content, {}, () => 'Content'),
         },
       })
 
+      expect(wrapper.find('dialog').exists()).toBe(false)
+
+      await wrapper.setProps({ modelValue: true })
+      await nextTick()
+      expect(wrapper.find('dialog').exists()).toBe(true)
+    })
+
+    it('should have role=alertdialog', async () => {
+      const wrapper = mountWithStack(AlertDialog.Root, {
+        props: { modelValue: true },
+        slots: {
+          default: () => h(AlertDialog.Content, {}, () => 'Content'),
+        },
+      })
+
+      await nextTick()
       const content = wrapper.findComponent(AlertDialog.Content as any)
       expect(content.attributes('role')).toBe('alertdialog')
     })
 
-    it('should have aria-modal=true', () => {
+    it('should have aria-modal=true', async () => {
       const wrapper = mountWithStack(AlertDialog.Root, {
+        props: { modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => 'Content'),
         },
       })
+
+      await nextTick()
 
       const content = wrapper.findComponent(AlertDialog.Content as any)
       expect(content.attributes('aria-modal')).toBe('true')
@@ -289,7 +310,7 @@ describe('alertDialog', () => {
 
     it('should have aria-labelledby pointing to title when Title is mounted', async () => {
       const wrapper = mountWithStack(AlertDialog.Root, {
-        props: { id: 'test-alert' },
+        props: { id: 'test-alert', modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => [
             h(AlertDialog.Title, {}, () => 'Title'),
@@ -304,7 +325,7 @@ describe('alertDialog', () => {
 
     it('should have aria-describedby pointing to description when Description is mounted', async () => {
       const wrapper = mountWithStack(AlertDialog.Root, {
-        props: { id: 'test-alert' },
+        props: { id: 'test-alert', modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => [
             h(AlertDialog.Description, {}, () => 'Description'),
@@ -538,13 +559,13 @@ describe('alertDialog', () => {
 
       await nextTick()
 
-      const cancel = wrapper.findComponent(AlertDialog.Cancel as any)
-      const focusSpy = vi.spyOn(cancel.element as HTMLElement, 'focus')
+      const focusSpy = vi.spyOn(HTMLElement.prototype, 'focus')
 
       await wrapper.setProps({ modelValue: true })
       await nextTick()
 
       expect(focusSpy).toHaveBeenCalled()
+      focusSpy.mockRestore()
       wrapper.unmount()
     })
 
@@ -601,6 +622,7 @@ describe('alertDialog', () => {
   describe('title', () => {
     it('should render as h2 by default', () => {
       const wrapper = mountWithStack(AlertDialog.Root, {
+        props: { modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => [
             h(AlertDialog.Title, {}, () => 'Title'),
@@ -614,7 +636,7 @@ describe('alertDialog', () => {
 
     it('should have correct id for aria-labelledby', () => {
       const wrapper = mountWithStack(AlertDialog.Root, {
-        props: { id: 'test-alert' },
+        props: { id: 'test-alert', modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => [
             h(AlertDialog.Title, {}, () => 'Title'),
@@ -630,7 +652,7 @@ describe('alertDialog', () => {
       let captured: any
 
       const wrapper = mountWithStack(AlertDialog.Root, {
-        props: { id: 'test-alert' },
+        props: { id: 'test-alert', modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => [
             h(AlertDialog.Title, { renderless: true }, {
@@ -654,6 +676,7 @@ describe('alertDialog', () => {
   describe('description', () => {
     it('should render as p by default', () => {
       const wrapper = mountWithStack(AlertDialog.Root, {
+        props: { modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => [
             h(AlertDialog.Description, {}, () => 'Description'),
@@ -667,7 +690,7 @@ describe('alertDialog', () => {
 
     it('should have correct id for aria-describedby', () => {
       const wrapper = mountWithStack(AlertDialog.Root, {
-        props: { id: 'test-alert' },
+        props: { id: 'test-alert', modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => [
             h(AlertDialog.Description, {}, () => 'Description'),
@@ -683,7 +706,7 @@ describe('alertDialog', () => {
       let captured: any
 
       const wrapper = mountWithStack(AlertDialog.Root, {
-        props: { id: 'test-alert' },
+        props: { id: 'test-alert', modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => [
             h(AlertDialog.Description, { renderless: true }, {
@@ -707,6 +730,7 @@ describe('alertDialog', () => {
   describe('cancel', () => {
     it('should render as button by default', () => {
       const wrapper = mountWithStack(AlertDialog.Root, {
+        props: { modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => [
             h(AlertDialog.Cancel, {}, () => 'Cancel'),
@@ -786,6 +810,7 @@ describe('alertDialog', () => {
 
     it('should set type=button', () => {
       const wrapper = mountWithStack(AlertDialog.Root, {
+        props: { modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => [
             h(AlertDialog.Cancel, {}, () => 'Cancel'),
@@ -823,6 +848,7 @@ describe('alertDialog', () => {
 
     it('should render data-disabled when disabled', () => {
       const wrapper = mountWithStack(AlertDialog.Root, {
+        props: { modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => [
             h(AlertDialog.Cancel, { disabled: true }, () => 'Cancel'),
@@ -860,6 +886,7 @@ describe('alertDialog', () => {
 
     it('should omit type attribute when as is non-button element', () => {
       const wrapper = mountWithStack(AlertDialog.Root, {
+        props: { modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => [
             h(AlertDialog.Cancel, { as: 'div' }, () => 'Cancel'),
@@ -875,6 +902,7 @@ describe('alertDialog', () => {
   describe('close', () => {
     it('should render as button by default', () => {
       const wrapper = mountWithStack(AlertDialog.Root, {
+        props: { modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => [
             h(AlertDialog.Close, {}, () => 'X'),
@@ -888,6 +916,7 @@ describe('alertDialog', () => {
 
     it('should set type=button', () => {
       const wrapper = mountWithStack(AlertDialog.Root, {
+        props: { modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => [
             h(AlertDialog.Close, {}, () => 'X'),
@@ -901,6 +930,7 @@ describe('alertDialog', () => {
 
     it('should have aria-label=Close', () => {
       const wrapper = mountWithStack(AlertDialog.Root, {
+        props: { modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => [
             h(AlertDialog.Close, {}, () => 'X'),
@@ -914,6 +944,7 @@ describe('alertDialog', () => {
 
     it('should fall back to the inline default aria-label when no locale plugin is configured', () => {
       const wrapper = mountWithStack(AlertDialog.Root, {
+        props: { modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => [
             h(AlertDialog.Close, {}, () => 'X'),
@@ -938,6 +969,7 @@ describe('alertDialog', () => {
       })
 
       const wrapper = mountWithStack(AlertDialog.Root, {
+        props: { modelValue: true },
         global: { plugins: [plugin] },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => [
@@ -1042,6 +1074,7 @@ describe('alertDialog', () => {
 
     it('should omit type attribute when as is non-button element', () => {
       const wrapper = mountWithStack(AlertDialog.Root, {
+        props: { modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => [
             h(AlertDialog.Close, { as: 'div' }, () => 'X'),
@@ -1093,6 +1126,7 @@ describe('alertDialog', () => {
   describe('action', () => {
     it('should render as button by default', () => {
       const wrapper = mountWithStack(AlertDialog.Root, {
+        props: { modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => [
             h(AlertDialog.Action, {}, () => 'Confirm'),
@@ -1172,6 +1206,7 @@ describe('alertDialog', () => {
 
     it('should set type=button', () => {
       const wrapper = mountWithStack(AlertDialog.Root, {
+        props: { modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => [
             h(AlertDialog.Action, {}, () => 'Confirm'),
@@ -1312,6 +1347,7 @@ describe('alertDialog', () => {
 
     it('should render data-disabled when disabled', () => {
       const wrapper = mountWithStack(AlertDialog.Root, {
+        props: { modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => [
             h(AlertDialog.Action, { disabled: true }, () => 'Confirm'),
@@ -1406,6 +1442,7 @@ describe('alertDialog', () => {
 
     it('should omit type attribute when as is non-button element', () => {
       const wrapper = mountWithStack(AlertDialog.Root, {
+        props: { modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => [
             h(AlertDialog.Action, { as: 'div' }, () => 'Confirm'),
@@ -1522,7 +1559,7 @@ describe('alertDialog', () => {
   describe('edge cases', () => {
     it('should omit aria-labelledby/describedby when Title/Description are absent', () => {
       const wrapper = mountWithStack(AlertDialog.Root, {
-        props: { id: 'no-title-alert' },
+        props: { id: 'no-title-alert', modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => 'Just content'),
         },
@@ -1536,7 +1573,7 @@ describe('alertDialog', () => {
 
     it('should emit aria-labelledby/describedby when Title/Description are present', async () => {
       const wrapper = mountWithStack(AlertDialog.Root, {
-        props: { id: 'with-title-alert' },
+        props: { id: 'with-title-alert', modelValue: true },
         slots: {
           default: () => h(AlertDialog.Content, {}, () => [
             h(AlertDialog.Title, {}, () => 'Title'),
@@ -1672,6 +1709,28 @@ describe('alertDialog SSR', () => {
 
     expect(html).toBeTruthy()
     expect(html).toContain('Delete')
+    expect(html).not.toContain('Are you sure?')
+    expect(html).not.toContain('This cannot be undone.')
+  })
+
+  it('should render an open alert dialog to string', async () => {
+    const app = createSSRApp(defineComponent({
+      render: () =>
+        h(AlertDialog.Root as never, { id: 'test-alert', modelValue: true }, {
+          default: () => [
+            h(AlertDialog.Activator as never, {}, () => 'Delete'),
+            h(AlertDialog.Content as never, {}, () => [
+              h(AlertDialog.Title as never, {}, () => 'Are you sure?'),
+              h(AlertDialog.Description as never, {}, () => 'This cannot be undone.'),
+            ]),
+          ],
+        }),
+    }))
+
+    app.use(createStackPlugin())
+
+    const html = await renderToString(app)
+
     expect(html).toContain('Are you sure?')
     expect(html).toContain('This cannot be undone.')
   })
