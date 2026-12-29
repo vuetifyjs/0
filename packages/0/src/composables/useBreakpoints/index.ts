@@ -128,7 +128,8 @@ export function createBreakpoints (_options: BreakpointsOptions = {}): Breakpoin
   const { ssr, ...options } = _options
   const defaults = createDefaultBreakpoints()
   const { mobileBreakpoint, breakpoints } = mergeDeep(defaults, options as typeof defaults)
-  const sorted = Object.entries(breakpoints!).toSorted((a, b) => a[1] - b[1]) as [BreakpointName, number][]
+  // eslint-disable-next-line unicorn/no-array-sort -- toSorted is ES2023 (Chrome 110+); this runs at startup on the published Chrome 52+ baseline
+  const sorted = Object.entries(breakpoints!).sort((a, b) => a[1] - b[1]) as [BreakpointName, number][]
   const names = sorted.map(([n]) => n)
   const mb = isNumber(mobileBreakpoint) ? mobileBreakpoint : breakpoints[mobileBreakpoint] ?? breakpoints.md
 
