@@ -116,14 +116,18 @@ function bar (options: Options = {}) {
   const root = host.querySelector<HTMLFormElement>('.md1-search-bar')!
   const field = root.querySelector<HTMLElement>('.md1-search-bar__field')!
   const input = root.querySelector<HTMLInputElement>('.md1-search-bar__input')!
-  const list = root.querySelector<HTMLElement>('.md1-search-bar__list')!
+
+  // The listbox mounts on the first open, so a resting bar has no list node.
+  function list (): HTMLElement | null {
+    return root.querySelector<HTMLElement>('.md1-search-bar__list')
+  }
 
   function nav () {
     return root.querySelector<HTMLButtonElement>('.md1-search-bar__nav')!
   }
 
   function rows () {
-    return [...list.querySelectorAll<HTMLElement>('[role="option"]')].filter(row => row.style.display !== 'none')
+    return [...(list()?.querySelectorAll<HTMLElement>('[role="option"]') ?? [])].filter(row => row.style.display !== 'none')
   }
 
   return { host, root, field, input, list, nav, rows, query, onSubmit, onClear, onVoice }
@@ -146,16 +150,26 @@ describe('quSearchBar', () => {
       expect(input.tagName).toBe('INPUT')
       expect(input.getAttribute('role')).toBe('combobox')
       expect(input.getAttribute('aria-label')).toBe('Search')
-      expect(input.getAttribute('aria-controls')).toBe(list.id)
       expect(input.getAttribute('aria-expanded')).toBe('false')
       expect(input.placeholder).toBe('Search')
-      expect(list.getAttribute('role')).toBe('listbox')
+      expect(list()).toBeNull()
       expect(root.querySelector('.md1-search-bar__clear')).toBeNull()
       expect(root.querySelector('.md1-search-bar__voice')).toBeNull()
 
       for (const key of ['button', 'disabled', 'focused', 'open', 'scrolled']) {
         expect(Object.hasOwn(root.dataset, key)).toBe(false)
       }
+
+      const controls = input.getAttribute('aria-controls')
+
+      expect(controls).toBeTruthy()
+      await userEvent.click(input)
+      await settle()
+
+      const sheet = list()!
+
+      expect(sheet.id).toBe(controls)
+      expect(sheet.getAttribute('role')).toBe('listbox')
     })
 
     it('should name the field and the landmark from placeholder', async () => {
@@ -328,7 +342,7 @@ describe('quSearchBar', () => {
       await settle()
 
       await userEvent.click(input)
-      await expect.poll(() => list.matches(':popover-open')).toBe(true)
+      await expect.poll(() => list()?.matches(':popover-open')).toBe(true)
       await userEvent.keyboard('{Tab}')
       await settle()
 
@@ -353,7 +367,7 @@ describe('quSearchBar', () => {
       await settle()
 
       await userEvent.click(input)
-      await expect.poll(() => list.matches(':popover-open')).toBe(true)
+      await expect.poll(() => list()?.matches(':popover-open')).toBe(true)
       expect(root.dataset.open).toBe('true')
 
       await userEvent.click(nav())
@@ -391,7 +405,7 @@ describe('quSearchBar', () => {
       await settle()
 
       await userEvent.click(input)
-      await expect.poll(() => list.matches(':popover-open')).toBe(true)
+      await expect.poll(() => list()?.matches(':popover-open')).toBe(true)
 
       expect(rows().map(row => row.textContent)).toEqual(['beach', 'birthday'])
 
@@ -403,13 +417,13 @@ describe('quSearchBar', () => {
       expect(paths(row)).toEqual(md1Icons.history)
       expect(row.getBoundingClientRect().height).toBe(48)
       expect(text.getBoundingClientRect().left - row.getBoundingClientRect().left).toBe(72)
-      expect(list.getBoundingClientRect().width).toBe(field.getBoundingClientRect().width)
-      expect(Math.round(list.getBoundingClientRect().top)).toBe(Math.round(field.getBoundingClientRect().bottom))
+      expect(list()!.getBoundingClientRect().width).toBe(field.getBoundingClientRect().width)
+      expect(Math.round(list()!.getBoundingClientRect().top)).toBe(Math.round(field.getBoundingClientRect().bottom))
       expect(getComputedStyle(field).borderBottomLeftRadius).toBe('0px')
       expect(root.dataset.open).toBe('true')
       // Open is not at rest: the desktop drop lifts off and the sheet overlaps the page at 2 dp.
       await expect.poll(() => getComputedStyle(field).boxShadow).toBe(serialize('boxShadow', ELEVATION_2))
-      expect(getComputedStyle(list).boxShadow).toBe(serialize('boxShadow', ELEVATION_2))
+      expect(getComputedStyle(list()!).boxShadow).toBe(serialize('boxShadow', ELEVATION_2))
     })
 
     it('should shift to completions with the search glyph as the user types, filtered by the query', async () => {
@@ -417,7 +431,7 @@ describe('quSearchBar', () => {
       await settle()
 
       await userEvent.click(input)
-      await expect.poll(() => list.matches(':popover-open')).toBe(true)
+      await expect.poll(() => list()?.matches(':popover-open')).toBe(true)
       await userEvent.keyboard('bea')
       await settle()
 
@@ -433,8 +447,8 @@ describe('quSearchBar', () => {
       await userEvent.click(input)
       await settle()
 
-      expect(list.dataset.empty).toBe('true')
-      expect(getComputedStyle(list).display).toBe('none')
+      expect(list()!.dataset.empty).toBe('true')
+      expect(getComputedStyle(list()!).display).toBe('none')
       expect(Object.hasOwn(root.dataset, 'open')).toBe(false)
     })
 
@@ -445,18 +459,18 @@ describe('quSearchBar', () => {
       await userEvent.click(input)
       await settle()
 
-      expect(list.querySelector('.md1-search-bar__empty')).toBeNull()
-      expect(getComputedStyle(list).display).toBe('none')
+      expect(list()!.querySelector('.md1-search-bar__empty')).toBeNull()
+      expect(getComputedStyle(list()!).display).toBe('none')
 
       await userEvent.keyboard('zzz')
       await settle()
 
-      const empty = list.querySelector<HTMLElement>('.md1-search-bar__empty')!
+      const empty = list()!.querySelector<HTMLElement>('.md1-search-bar__empty')!
 
       expect(empty.textContent).toBe('No results')
       expect(empty.getBoundingClientRect().height).toBe(48)
       expect(getComputedStyle(empty).color).toBe('rgba(0, 0, 0, 0.54)')
-      expect(getComputedStyle(list).display).not.toBe('none')
+      expect(getComputedStyle(list()!).display).not.toBe('none')
       expect(root.dataset.open).toBe('true')
     })
 
@@ -465,7 +479,7 @@ describe('quSearchBar', () => {
       await settle()
 
       await userEvent.click(input)
-      await expect.poll(() => list.matches(':popover-open')).toBe(true)
+      await expect.poll(() => list()?.matches(':popover-open')).toBe(true)
       await userEvent.click(rows()[0]!)
       await settle()
 
@@ -481,7 +495,7 @@ describe('quSearchBar', () => {
       await settle()
 
       await userEvent.click(input)
-      await expect.poll(() => list.matches(':popover-open')).toBe(true)
+      await expect.poll(() => list()?.matches(':popover-open')).toBe(true)
       await userEvent.keyboard('{ArrowDown}')
       await settle()
 
@@ -503,7 +517,7 @@ describe('quSearchBar', () => {
       await settle()
 
       await userEvent.click(input)
-      await expect.poll(() => list.matches(':popover-open')).toBe(true)
+      await expect.poll(() => list()?.matches(':popover-open')).toBe(true)
       await userEvent.keyboard('{Escape}')
       await settle()
 
@@ -516,7 +530,7 @@ describe('quSearchBar', () => {
       await settle()
 
       await userEvent.click(input)
-      await expect.poll(() => list.matches(':popover-open')).toBe(true)
+      await expect.poll(() => list()?.matches(':popover-open')).toBe(true)
 
       const row = rows()[0]!
 
@@ -627,7 +641,7 @@ describe('quSearchBar', () => {
       await settle()
 
       expect(document.activeElement).not.toBe(input)
-      expect(list.matches(':popover-open')).toBe(false)
+      expect(list()).toBeNull()
       expect(onSubmit).not.toHaveBeenCalled()
     })
   })
@@ -680,14 +694,15 @@ describe('quSearchBar', () => {
       ]))
       await settle()
 
-      const [a, b] = host.querySelectorAll('.md1-search-bar__list')
-
-      expect(a!.querySelectorAll('[role="option"]')).toHaveLength(0)
+      expect(host.querySelectorAll('.md1-search-bar__list')).toHaveLength(0)
 
       await userEvent.click(host.querySelectorAll('input')[1]!)
       await settle()
 
-      expect([...b!.querySelectorAll('[role="option"]')].map(row => row.textContent)).toEqual(['beta'])
+      const lists = host.querySelectorAll('.md1-search-bar__list')
+
+      expect(lists).toHaveLength(1)
+      expect([...lists[0]!.querySelectorAll('[role="option"]')].map(row => row.textContent)).toEqual(['beta'])
     })
   })
 

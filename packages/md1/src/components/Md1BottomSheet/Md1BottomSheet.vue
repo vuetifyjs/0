@@ -224,6 +224,7 @@
     <Dialog.Content
       v-bind="{ ...attrs, ...hooks }"
       class="md1-bottom-sheet"
+      eager
       :scrim="false"
     >
       <div v-if="expanded" class="md1-bottom-sheet__bar">
