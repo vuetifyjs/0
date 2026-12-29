@@ -117,6 +117,8 @@
   }
 
   function onKeydown (index: number, e: KeyboardEvent) {
+    if (/^(?:Arrow|Home|End)/.test(e.key) && (e.altKey || e.ctrlKey || e.metaKey)) return
+
     const horizontal = carousel.orientation.value === 'horizontal'
     const size = carousel.size
     const rtl = horizontal && isRtl(e)
