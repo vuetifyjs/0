@@ -15,6 +15,10 @@ export default defineConfig([{
   platform: 'browser',
   dts: {
     vue: true,
+    compilerOptions: {
+      // @ts-expect-error TypeScript 6 option omitted from get-tsconfig types
+      stableTypeOrdering: true,
+    },
   },
   define: {
     __DEV__: 'false',
@@ -37,6 +41,10 @@ export default defineConfig([{
   ],
   dts: {
     vue: true,
+    compilerOptions: {
+      // @ts-expect-error TypeScript 6 option omitted from get-tsconfig types
+      stableTypeOrdering: true,
+    },
   },
   define: {
     __DEV__: 'process.env.NODE_ENV !== \'production\'',
