@@ -106,6 +106,17 @@ async function away () {
   await userEvent.hover(corner)
 }
 
+/**
+ * The bar listens for mouseenter and mouseleave. A pointer hover resolves
+ * getByRole('status').first(), and the portal also renders a hidden status
+ * announcer. A 150 ms bar unmounts while Playwright is still retrying the
+ * entrance slide, the locator binds the announcer, and the pointer stays on
+ * the slot so the next bar mounts already held.
+ */
+function point (el: HTMLElement, type: 'mouseenter' | 'mouseleave') {
+  el.dispatchEvent(new MouseEvent(type))
+}
+
 /** Waits out the entrance (1 ms under the tester's reduced motion) so geometry reads the resting position, not the start of the slide. */
 async function rest (el: HTMLElement) {
   await Promise.all(el.getAnimations().map(animation => animation.finished))
@@ -474,23 +485,27 @@ describe('quSnackbar', () => {
     })
 
     it('should honour a shorter timeout and pause it while hovered', async () => {
+      await away()
+
       const open = shallowRef(true)
       const host = standalone(open, { timeout: 150 })
       await settle()
 
       const el = snackbar(host)!
 
-      await userEvent.hover(el)
+      point(el, 'mouseenter')
       await new Promise(resolve => setTimeout(resolve, 300))
 
       expect(open.value).toBe(true)
 
-      await userEvent.unhover(el)
+      point(el, 'mouseleave')
 
       await expect.poll(() => open.value).toBe(false)
     })
 
     it('should pause while focus is inside it', async () => {
+      await away()
+
       const open = shallowRef(true)
       const host = standalone(open, { timeout: 150, action: 'Undo' })
       await settle()

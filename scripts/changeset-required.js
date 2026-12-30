@@ -6,6 +6,20 @@ import { execFileSync } from 'node:child_process'
 // Status letters match `git diff --name-status` (A added, M modified, D deleted, R rename).
 
 /**
+ * Published package source. Tests and benches sit beside it and do not ship,
+ * so a test-only diff must not demand a consumer changelog line.
+ *
+ * @param {string} filename
+ * @returns {boolean}
+ */
+export function isPublishedSource (filename) {
+  if (!/^packages\/[^/]+\/src\//.test(filename)) return false
+
+  return !/\.(?:(?:browser|ssr)\.)?test\.[jt]sx?$/.test(filename)
+    && !/\.bench\.[jt]sx?$/.test(filename)
+}
+
+/**
  * @param {{ status: string, filename: string }[]} files
  * @returns {string | null} A failure message, or null when the PR is fine.
  */
@@ -15,7 +29,7 @@ export function missingChangeset (files) {
     && /^\.changeset\/.+\.md$/.test(file.filename)
     && !file.filename.endsWith('/README.md'),
   )
-  const touchesSource = files.some(file => /^packages\/[^/]+\/src\//.test(file.filename))
+  const touchesSource = files.some(file => isPublishedSource(file.filename))
 
   if (touchesSource && !hasChangeset) {
     return 'This PR changes packages/*/src but does not add a .changeset/*.md file. Run `pnpm changeset`.'
