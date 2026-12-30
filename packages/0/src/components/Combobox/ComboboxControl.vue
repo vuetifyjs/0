@@ -84,7 +84,9 @@
 
   const atomRef = useTemplateRef<AtomExpose>('input')
   watch(() => toElement(atomRef.value?.element) ?? null, el => {
-    root.inputEl.value = el instanceof HTMLElement ? el : null
+    // `HTMLElement` is not declared under Node SSR. instanceof throws
+    // before the input exists.
+    root.inputEl.value = isElement(el) && el instanceof HTMLElement ? el : null
   }, { immediate: true })
   onBeforeUnmount(() => {
     root.inputEl.value = null

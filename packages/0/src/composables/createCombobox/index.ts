@@ -42,7 +42,7 @@ import { toArray } from '#v0/composables/toArray'
 import { toElement } from '#v0/composables/toElement'
 
 // Utilities
-import { isUndefined, useId } from '#v0/utilities'
+import { isElement, isUndefined, useId } from '#v0/utilities'
 import { computed, shallowRef, toRef, toValue, watch } from 'vue'
 
 // Types
@@ -219,7 +219,10 @@ export function createCombobox (options: ComboboxOptions = {}): ComboboxContext 
         id: ticket.id,
         el: () => {
           const node = toElement(ticket.el)
-          return node instanceof HTMLElement ? node : null
+
+          // `HTMLElement` is not declared under Node SSR. instanceof throws
+          // while resolving an option.
+          return isElement(node) && node instanceof HTMLElement ? node : null
         },
         disabled: ticket.disabled,
       })),

@@ -1643,6 +1643,41 @@ describe('combobox', () => {
       expect(isOpen()).toBe(false)
     })
 
+    it('should close on click-outside when the input has no state ancestor', async () => {
+      let open: () => void
+      const wrapper = mount(
+        defineComponent({
+          render () {
+            return h(Combobox.Root as any, {}, {
+              default: (slotProps: { open: () => void }) => {
+                open = slotProps.open
+                return [
+                  h(Combobox.Control as any),
+                  h(Combobox.Content as any, {}, () => 'Apple'),
+                ]
+              },
+            })
+          },
+        }),
+        { attachTo: document.body },
+      )
+      wrappers.push(wrapper)
+
+      await nextTick()
+      open!()
+      await nextTick()
+
+      const input = wrapper.find('input')
+      expect(input.attributes('aria-expanded')).toBe('true')
+      expect(input.element.closest('[data-state]')).toBeNull()
+
+      document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+      document.body.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))
+      await nextTick()
+
+      expect(input.attributes('aria-expanded')).toBe('false')
+    })
+
     it('should auto-close after single selection', async () => {
       const selected = ref<string>()
       const { itemSlotProps, open, isOpen } = await createCombobox({

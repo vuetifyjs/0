@@ -29,6 +29,7 @@
   import { toElement } from '#v0/composables/toElement'
 
   // Utilities
+  import { isElement } from '#v0/utilities'
   import { onBeforeUnmount, toRef, toValue, useTemplateRef, watch } from 'vue'
 
   // Types
@@ -75,7 +76,10 @@
   const content = useTemplateRef<AtomExpose>('content')
   const el = toRef(() => {
     const node = toElement(content.value?.element)
-    return node instanceof HTMLElement ? node : null
+
+    // `HTMLElement` is not declared under Node SSR. instanceof throws
+    // before the list exists.
+    return isElement(node) && node instanceof HTMLElement ? node : null
   })
 
   root.popover.attach(el)
@@ -91,7 +95,8 @@
   // Manual popover mode — dismiss on click outside both content and activator
   const activator = toRef(() => {
     const node = root.inputEl.value?.closest('[data-state]')
-    return node instanceof HTMLElement ? node : null
+
+    return isElement(node) && node instanceof HTMLElement ? node : null
   })
 
   useClickOutside(
