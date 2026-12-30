@@ -11,18 +11,21 @@ import { renderToString } from 'vue/server-renderer'
 import { Combobox } from './index'
 
 // Utilities
-import { createSSRApp, h } from 'vue'
+import { createSSRApp, defineComponent, h } from 'vue'
+
+// Types
+import type { Component } from 'vue'
 
 describe('combobox SSR', () => {
   it('should render a closed combobox where HTMLElement is absent', async () => {
     expect(typeof HTMLElement).toBe('undefined')
 
-    const app = createSSRApp({
-      render: () => h(Combobox.Root, () => [
-        h(Combobox.Control),
-        h(Combobox.Content, () => 'Apple'),
+    const app = createSSRApp(defineComponent({
+      render: () => h(Combobox.Root as unknown as Component, () => [
+        h(Combobox.Control as unknown as Component),
+        h(Combobox.Content as unknown as Component, () => 'Apple'),
       ]),
-    })
+    }))
 
     const html = await renderToString(app)
 
