@@ -209,8 +209,10 @@ The model always receives the `value` prop, not the `id`. When `id` and `value` 
 </script>
 
 <template>
+  <label id="language-label">Language</label>
+
   <Select.Root v-model="language" mandatory>
-    <Select.Activator>
+    <Select.Activator aria-labelledby="language-label">
       <Select.Value v-slot="{ selectedValue }">
         {{ languages.find(l => l.id === selectedValue)?.label }}
       </Select.Value>
@@ -248,8 +250,10 @@ Select supports pre-selected values via `v-model` or `:model-value`. The `Select
 
 <template>
   <!-- "Banana" shows immediately, no dropdown open needed -->
+  <label id="fruit-label">Fruit</label>
+
   <Select.Root v-model="fruit" mandatory>
-    <Select.Activator>
+    <Select.Activator aria-labelledby="fruit-label">
       <Select.Value v-slot="{ selectedValue }">{{ selectedValue }}</Select.Value>
       <Select.Placeholder>Pick a fruit…</Select.Placeholder>
     </Select.Activator>
@@ -277,6 +281,8 @@ Style interactive states without slot props:
 ## Accessibility
 
 The Select implements the [WAI-ARIA Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) pattern with a listbox popup.
+
+The activator is a combobox. Its accessible name comes from a visible label through `ariaLabelledby`, or from the `label` prop when that text is not on the page. The placeholder and the selected value are the control's content, so a combobox with only that text still has no accessible name. [Accessible Name](#accessible-name) shows both.
 
 ### ARIA Attributes
 

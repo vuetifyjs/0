@@ -25,6 +25,7 @@ import DialogDegenerate from './fixtures/degenerate/Dialog.vue'
 import ImageDegenerate from './fixtures/degenerate/Image.vue'
 import InputDegenerate from './fixtures/degenerate/Input.vue'
 import RadioDegenerate from './fixtures/degenerate/Radio.vue'
+import SelectDegenerate from './fixtures/degenerate/Select.vue'
 import SwitchDegenerate from './fixtures/degenerate/Switch.vue'
 import ToggleDegenerate from './fixtures/degenerate/Toggle.vue'
 import TourDegenerate from './fixtures/degenerate/Tour.vue'
@@ -224,6 +225,7 @@ const DEGENERATE = {
   Image: ImageDegenerate,
   Input: InputDegenerate,
   Radio: RadioDegenerate,
+  Select: SelectDegenerate,
   Switch: SwitchDegenerate,
   Toggle: ToggleDegenerate,
   Tour: TourDegenerate,
@@ -422,6 +424,23 @@ describe('accessibility sweep', () => {
     const orphaned = Object.keys(DEGENERATE).filter(name => !(name in FIXTURES)).toSorted()
 
     expect(orphaned).toEqual([])
+  })
+
+  it('should name the documented select from its visible label', async () => {
+    const wrapper = mount(SelectFixture, { attachTo: document.body })
+
+    await settle()
+
+    const activator = document.body.querySelector('[role="combobox"]')
+    expect(activator?.getAttribute('aria-labelledby')).toBe('fruit-label')
+    expect(activator?.getAttribute('aria-label')).toBeNull()
+    expect(document.querySelector('#fruit-label')?.textContent).toBe('Fruit')
+
+    const violations = await audit('Select name', document.body)
+    const unnamed = violations.filter(violation => violation.rule === 'button-name')
+    expect(unnamed).toEqual([])
+
+    wrapper.unmount()
   })
 
   for (const [name, fixture] of Object.entries(FIXTURES)) {
