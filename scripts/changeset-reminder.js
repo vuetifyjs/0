@@ -6,6 +6,8 @@
 // PR's file LIST and comments via `gh`; it never checks out or runs PR code.
 import { execFileSync } from 'node:child_process'
 
+import { isPublishedSource } from './changeset-required.js'
+
 const repo = process.env.REPO
 const pr = process.env.PR
 const MARKER = '<!-- changeset-reminder -->'
@@ -18,7 +20,7 @@ const files = JSON.parse(gh(['api', '--paginate', `repos/${repo}/pulls/${pr}/fil
 
 // A real changeset is a newly added .changeset/*.md that isn't the README.
 const hasChangeset = files.some(file => file.status === 'added' && /^\.changeset\/.+\.md$/.test(file.filename) && !file.filename.endsWith('/README.md'))
-const touchesSource = files.some(file => /^packages\/[^/]+\/src\//.test(file.filename))
+const touchesSource = files.some(file => isPublishedSource(file.filename))
 
 const found = `${MARKER}\n✅ **Changeset found** — this change will be included in the next release. Thanks!`
 const missing = `${MARKER}
