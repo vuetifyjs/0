@@ -79,6 +79,20 @@ Reach for this pattern whenever an accidental confirm is expensive or irreversib
 | `delete-project-dialog.vue` | Entry — renders the project list and mounts a dialog per row |
 :::
 
+## Recipes
+
+### Mount the panel before it opens
+
+The dialog element is absent until the first open, then it stays mounted. Pass `eager` on `AlertDialog.Content` to render it immediately, including while it is still closed:
+
+```vue
+<template>
+  <AlertDialog.Content eager>
+    <!-- Panel is in the document before the first open -->
+  </AlertDialog.Content>
+</template>
+```
+
 ## Accessibility
 
 AlertDialog uses `role="alertdialog"` instead of `role="dialog"`, signaling to assistive technologies that the dialog requires an immediate response.

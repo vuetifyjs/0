@@ -93,6 +93,20 @@ async function createSelect (options: {
 }
 
 describe('select', () => {
+  it('should keep the listbox out of the document until the first open', async () => {
+    const { wrapper, rootSlotProps } = await createSelect({ boot: false })
+
+    expect(wrapper.find('[role="listbox"]').exists()).toBe(false)
+
+    rootSlotProps.open()
+    await nextTick()
+    expect(wrapper.find('[role="listbox"]').exists()).toBe(true)
+
+    rootSlotProps.close()
+    await nextTick()
+    expect(wrapper.find('[role="listbox"]').exists()).toBe(true)
+  })
+
   describe('selection behavior', () => {
     it('should select an item via slot prop', async () => {
       const selected = ref<string>()

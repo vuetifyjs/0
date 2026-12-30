@@ -8,6 +8,10 @@
  * native dialog element with `showModal()` for proper modal behavior.
  * Defaults to blocking escape and click-outside dismissal.
  *
+ * The dialog element mounts on the first open and stays mounted, so a closed
+ * alert dialog that has never opened is absent from the document. `eager`
+ * mounts it immediately.
+ *
  * Integrates with createStack for z-index coordination when multiple
  * dialogs are open simultaneously.
  */
@@ -19,6 +23,8 @@
   export interface AlertDialogContentProps extends AtomProps {
     /** Namespace for dependency injection */
     namespace?: string
+    /** Render the dialog element before the first open */
+    eager?: boolean
     /** Close dialog when clicking outside content @default false */
     closeOnClickOutside?: boolean
     /** Close dialog when pressing Escape @default false */
@@ -74,6 +80,7 @@
 
   // Composables
   import { useClickOutside } from '#v0/composables/useClickOutside'
+  import { useLazy } from '#v0/composables/useLazy'
   import { useStack } from '#v0/composables/useStack'
   import { useToggleScope } from '#v0/composables/useToggleScope'
 
@@ -89,6 +96,7 @@
   const {
     as = 'dialog',
     namespace = 'v0:alert-dialog',
+    eager = false,
     closeOnClickOutside = false,
     closeOnEscape = false,
     blocking = false,
@@ -99,6 +107,7 @@
   const emit = defineEmits<AlertDialogContentEmits>()
 
   const context = useAlertDialogContext(namespace)
+  const { hasContent } = useLazy(context.isOpen, { eager })
 
   const contentRef = useTemplateRef('content')
 
@@ -123,9 +132,14 @@
     context.cancelEl.value?.focus()
   }
 
+  // Cancel writes its element in onMounted, which runs after this component's
+  // post-flush open watch on the first open. Focus again once that element exists.
+  watch(context.cancelEl, element => {
+    if (element && context.isOpen.value) element.focus()
+  })
+
   watch(context.isOpen, isOpen => {
     const element = contentRef.value?.element as HTMLDialogElement | undefined
-    /* v8 ignore next -- defensive guard, element is always present after mount */
     if (!element) return
 
     if (isOpen) {
@@ -134,7 +148,7 @@
     } else {
       element.close?.()
     }
-  })
+  }, { flush: 'post' })
 
   onMounted(() => {
     if (context.isOpen.value) {
@@ -189,6 +203,7 @@
 
 <template>
   <Atom
+    v-if="hasContent"
     ref="content"
     :as
     :renderless

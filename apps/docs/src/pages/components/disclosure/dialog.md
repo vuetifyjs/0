@@ -65,6 +65,18 @@ The Dialog component leverages the native `showModal()` API for proper modal beh
 
 ## Recipes
 
+### Mount the panel before it opens
+
+The dialog element is absent until the first open, then it stays mounted. Pass `eager` to render it immediately, including while it is still closed:
+
+```vue
+<template>
+  <Dialog.Content eager>
+    <!-- Panel is in the document before the first open -->
+  </Dialog.Content>
+</template>
+```
+
 ### Click-Outside Dismissal
 
 By default, clicking the backdrop closes the dialog. Set `closeOnClickOutside` to `false` on `Dialog.Content` to prevent this:

@@ -124,6 +124,7 @@
     class="md1-dialog"
     :close-on-click-outside="outside"
     :close-on-escape="dismissible"
+    eager
     v-bind="{ ...hooks, ...name }"
     :namespace
     :scrim="false"
@@ -138,6 +139,7 @@
     v-else
     class="md1-dialog"
     :close-on-click-outside="outside"
+    eager
     v-bind="{ ...hooks, ...name }"
     :namespace
     :scrim="false"

@@ -197,6 +197,7 @@
 
       <Dialog.Content
         class="md1-data-table__dialog"
+        eager
         :scrim="false"
       >
         <div class="md1-data-table__dialog-sheet">

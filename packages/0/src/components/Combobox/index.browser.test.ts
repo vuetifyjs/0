@@ -53,6 +53,7 @@ async function createCombobox (options: {
   'positionAdapter'?: PopoverAdapter
   'items'?: Array<{ id?: string, value: string, disabled?: boolean }>
   'openOn'?: 'focus' | 'input'
+  'boot'?: boolean
 } = {}) {
   const {
     items = [
@@ -61,6 +62,7 @@ async function createCombobox (options: {
       { value: 'Cherry' },
     ],
     openOn = 'focus',
+    boot = true,
     ...props
   } = options
 
@@ -120,7 +122,7 @@ async function createCombobox (options: {
 
   // Open dropdown to boot lazy content and register items
   await nextTick()
-  if (!props.disabled) {
+  if (boot && !props.disabled) {
     context!.open()
     await nextTick()
     // Close again for a clean starting state
@@ -151,6 +153,20 @@ async function createCombobox (options: {
 }
 
 describe('combobox', () => {
+  it('should keep the listbox out of the document until the first open', async () => {
+    const { wrapper, open, close } = await createCombobox({ boot: false })
+
+    expect(wrapper.find('[role="listbox"]').exists()).toBe(false)
+
+    open()
+    await nextTick()
+    expect(wrapper.find('[role="listbox"]').exists()).toBe(true)
+
+    close()
+    await nextTick()
+    expect(wrapper.find('[role="listbox"]').exists()).toBe(true)
+  })
+
   describe('selection behavior', () => {
     it('should select item on click', async () => {
       const selected = ref<string>()

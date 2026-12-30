@@ -132,6 +132,18 @@ Use this for a searchable catalog that is too long to paint at once. For a few d
 
 ## Recipes
 
+### Mount the panel before it opens
+
+The listbox is absent until the first open, then it stays mounted. Pass `eager` on `Combobox.Content` to render it immediately, including while it is still closed:
+
+```vue
+<template>
+  <Combobox.Content eager>
+    <!-- Listbox is in the document before the first open -->
+  </Combobox.Content>
+</template>
+```
+
 ### Form Submission
 
 Set `name` on Root to auto-render hidden inputs for form submission — one per selected value in multi-select mode:

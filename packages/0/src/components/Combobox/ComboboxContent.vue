@@ -11,7 +11,9 @@
  * useClickOutside as commit-then-close of the query (ignores leftover
  * virtual focus); Escape still cancels via close() only.
  *
- * Uses `useLazy` to defer slot rendering until the dropdown is first opened.
+ * The listbox element mounts on the first open and stays mounted, so a closed
+ * combobox that has never opened is absent from the document. `eager` mounts
+ * it immediately.
  */
 
 <script lang="ts">
@@ -121,11 +123,12 @@
 
 <template>
   <Atom
+    v-if="hasContent"
     ref="content"
     v-bind="slotProps.attrs"
     :as
     :renderless
   >
-    <slot v-if="hasContent" v-bind="slotProps" />
+    <slot v-bind="slotProps" />
   </Atom>
 </template>

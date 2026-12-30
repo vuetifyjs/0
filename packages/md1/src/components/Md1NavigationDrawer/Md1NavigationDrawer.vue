@@ -220,6 +220,7 @@
       v-bind="{ ...attrs, ...hooks }"
       :aria-label="label"
       class="md1-navigation-drawer"
+      eager
       :scrim="false"
     >
       <nav class="md1-navigation-drawer__sheet">
