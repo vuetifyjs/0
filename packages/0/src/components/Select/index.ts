@@ -43,8 +43,10 @@ import Value from './SelectValue.vue'
  * </script>
  *
  * <template>
+ *   <label id="fruit-label">Fruit</label>
+ *
  *   <Select.Root v-model="selected">
- *     <Select.Activator>
+ *     <Select.Activator aria-labelledby="fruit-label">
  *       <Select.Value v-slot="{ selectedValue }">
  *         {{ selectedValue }}
  *       </Select.Value>
@@ -81,11 +83,14 @@ export const Select = {
    * </script>
    *
    * <template>
+   *   <label id="fruit-label">Fruit</label>
+   *
    *   <Select.Root v-model="selected">
-   *     <Select.Activator>
+   *     <Select.Activator aria-labelledby="fruit-label">
    *       <Select.Value />
- *       <Select.Placeholder>Choose...</Select.Placeholder>
+   *       <Select.Placeholder>Choose...</Select.Placeholder>
    *     </Select.Activator>
+   *
    *     <Select.Content>
    *       <Select.Item id="a" value="A">Option A</Select.Item>
    *     </Select.Content>
@@ -106,7 +111,7 @@ export const Select = {
    * </script>
    *
    * <template>
-   *   <Select.Activator>
+   *   <Select.Activator label="Fruit">
    *     Click to open
    *   </Select.Activator>
    * </template>

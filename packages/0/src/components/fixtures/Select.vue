@@ -13,8 +13,10 @@
 </script>
 
 <template>
+  <label id="fruit-label">Fruit</label>
+
   <Select.Root v-model="selected">
-    <Select.Activator>
+    <Select.Activator aria-labelledby="fruit-label">
       <Select.Value v-slot="{ selectedValue }">{{ selectedValue }}</Select.Value>
       <Select.Placeholder>Pick a fruit</Select.Placeholder>
     </Select.Activator>
