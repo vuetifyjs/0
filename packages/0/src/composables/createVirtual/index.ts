@@ -39,7 +39,7 @@ import { useResizeObserver } from '#v0/composables/useResizeObserver'
 import { IN_BROWSER } from '#v0/constants/globals'
 
 // Utilities
-import { isFunction, isNumber } from '#v0/utilities'
+import { isFunction, isNumber, isUndefined } from '#v0/utilities'
 import { computed, nextTick, onScopeDispose, readonly, ref, shallowRef, toRef, toValue, watch } from 'vue'
 
 // Types
@@ -75,15 +75,36 @@ export interface VirtualOptions<T = unknown> {
    */
   height?: number | string
   /**
-   * The number of extra items to render.
+   * Extra items rendered before and after the viewport.
+   *
+   * A number is fixed for the lifetime of the instance. Pass a getter or a
+   * ref when the count changes while the list is mounted; the next scroll
+   * reads it.
+   *
+   * @default 5
+   *
+   * @example
+   * ```ts
+   * const extra = shallowRef(5)
+   * const virtual = createVirtual(items, { overscan: extra })
+   * extra.value = 20
+   * ```
    */
-  overscan?: number
+  overscan?: MaybeRefOrGetter<number>
   /**
    * The direction of the scrolling.
    */
   direction?: VirtualDirection
   /**
-   * The anchor of the scrolling.
+   * Which row stays put when the items change.
+   *
+   * `'auto'` keeps the visible rows in place when `itemKey` is set and the
+   * scroller is past the top. A list sitting at the top stays there, so a
+   * prepend remains visible. Without `itemKey`, `'auto'` leaves the scroll
+   * position alone. `'start'` and `'end'` pin those edges. A function
+   * returns the index to pin.
+   *
+   * @default 'auto'
    */
   anchor?: VirtualAnchor
   /**
@@ -526,7 +547,7 @@ export function createVirtual<T = unknown> (
   const {
     itemHeight: _itemHeight,
     height,
-    overscan = 5,
+    overscan: _overscan = 5,
     direction = 'forward',
     anchor = 'auto',
     anchorSmooth = true,
@@ -546,6 +567,11 @@ export function createVirtual<T = unknown> (
 
   function estimate () {
     return itemHeight.value || FALLBACK_HEIGHT
+  }
+
+  function rowOverscan () {
+    const value = toValue(_overscan)
+    return isNumber(value) && Number.isFinite(value) ? value : 5
   }
   // Packed buffers. A holey array stayed slower than a packed tail add, and a
   // ref read per row dominated the walk before that.
@@ -582,6 +608,11 @@ export function createVirtual<T = unknown> (
   let anchorIndex = -1
   let anchorOffset = 0
   let markerOffset = 0
+  let keptToken = 0
+  // Set in a sync watch so a scrollTo can tell whether the items change is
+  // already queued. The pre watch still runs after that scroll.
+  let itemChange = false
+  let honorScroll = false
   let lastScrollAt = 0
   let clampHeight = 0
   let clampToken = 0
@@ -639,15 +670,27 @@ export function createVirtual<T = unknown> (
     update()
   })
 
+  // Copy of the previous order. A caller can unshift the same array before this
+  // watch flushes, and the offsets still describe that previous order.
+  let seenItems = items.value.slice()
+
   function syncItems (newItems: readonly T[]) {
-    captureAnchor()
-    const length = newItems.length
+    const oldItems = seenItems
+    const nextItems = newItems.slice()
+    seenItems = nextItems
+    const honor = honorScroll
+    honorScroll = false
+    itemChange = false
+    const kept = !honor && anchor === 'auto' ? planKept(oldItems, nextItems) : undefined
+    if (!kept) captureAnchor()
+
+    const length = nextItems.length
     const keyOf = itemKey
 
     // Same length and nothing to reattach: offsets already match the heights.
     // No itemKey keeps index-aligned measurements, so a same-length swap does not move them.
     if (heights.length === length && offsets.length === length && (!keyOf || measured.size === 0)) {
-      restoreAnchor()
+      if (!applyKept(kept)) restoreAnchor()
       return
     }
 
@@ -660,9 +703,11 @@ export function createVirtual<T = unknown> (
       const fallback = estimate()
       if (heights.length !== length) heights = new Float64Array(length)
       if (offsets.length !== length) offsets = new Float64Array(length)
-      measured = reattach(newItems, keyOf, measured, heights, offsets, fallback)
-      update()
-      restoreAnchor()
+      measured = reattach(nextItems, keyOf, measured, heights, offsets, fallback)
+      if (!applyKept(kept)) {
+        update()
+        restoreAnchor()
+      }
       return
     }
 
@@ -674,11 +719,87 @@ export function createVirtual<T = unknown> (
     nextRows.set(prevRows.subarray(0, copy))
     heights = nextRows
     writeOffsets()
-    update()
-    restoreAnchor()
+    if (!applyKept(kept)) {
+      update()
+      restoreAnchor()
+    }
   }
 
   watch(items, syncItems, { immediate: true })
+
+  watch(items, () => {
+    itemChange = true
+  }, { flush: 'sync' })
+
+  // 'auto' plus an item key keeps the visible run on screen. Sitting at the
+  // top does not: a prepend should stay visible there. A broken run (the
+  // visible keys were sorted or filtered out) leaves the scroll position.
+  function planKept (oldItems: readonly T[], newItems: readonly T[]) {
+    const node = element.value
+    const keyOf = itemKey
+    if (!keyOf || !node || oldItems === newItems || pending) return undefined
+    if (node.scrollTop <= markerOffset) return undefined
+
+    const top = listTop()
+    const start = findOffset(offsets, top)
+    const origin = oldItems[start]
+    if (isUndefined(origin)) return undefined
+
+    const key = keyOf(origin, start)
+    let next = -1
+    for (const [index, newItem] of newItems.entries()) {
+      if (keyOf(newItem!, index) === key) {
+        next = index
+        break
+      }
+    }
+    if (next < 0) return undefined
+
+    const edge = findOffset(offsets, top + (viewportOf() || 0))
+    const last = Math.min(edge, oldItems.length - 1)
+    for (let index = start; index <= last; index++) {
+      const moved = next + index - start
+      const prev = oldItems[index]
+      const item = newItems[moved]
+      if (isUndefined(prev) || isUndefined(item) || keyOf(item, moved) !== keyOf(prev, index)) {
+        return undefined
+      }
+    }
+
+    return {
+      index: next,
+      offset: top - (offsets[start] || 0),
+    }
+  }
+
+  // The window has to include the anchor for the patch that follows, but the
+  // scroll position is written after that patch. Writing it before commits a
+  // layout, and a renderless scroller — no padding on the scrollport — then
+  // applies the same spacer delta again through native overflow-anchor.
+  function applyKept (kept: { index: number, offset: number } | undefined) {
+    if (!kept) return false
+
+    const node = element.value
+    if (!node) return true
+
+    const list = (offsets[kept.index] || 0) + kept.offset
+    const top = portTop(list)
+    applyWindow(list)
+
+    if (!IN_BROWSER) {
+      node.scrollTop = top
+      return true
+    }
+
+    const token = ++keptToken
+    queueMicrotask(() => {
+      if (token !== keptToken || element.value !== node) return
+
+      node.scrollTop = top
+      update()
+    })
+    return true
+  }
 
   watch(element, () => {
     /* v8 ignore next -- defensive: watch fires only when element is present */
@@ -787,7 +908,7 @@ export function createVirtual<T = unknown> (
   ) {
     anchorItem = anchor
     endItem = edge
-    const placed = placeWindow(offsets, heights, anchor, edge, length, overscan, fallback)
+    const placed = placeWindow(offsets, heights, anchor, edge, length, rowOverscan(), fallback)
     if (first.value !== placed.start) first.value = placed.start
     if (last.value !== placed.end) last.value = placed.end
     if (offset.value !== placed.offset) offset.value = placed.offset
@@ -983,6 +1104,11 @@ export function createVirtual<T = unknown> (
     const node = element.value
     if (!node || token !== clampToken) return
 
+    // Drop a keep that has not written yet. A scroll after the items change
+    // is the caller's position; one before it still lets the anchor run.
+    keptToken++
+    if (itemChange) honorScroll = true
+
     if (behavior === 'smooth') {
       node.scrollTo({ top, behavior: 'smooth' })
       update()
@@ -1087,6 +1213,7 @@ export function createVirtual<T = unknown> (
     // element, update() and checkEdges() bail instead of firing edge callbacks
     element.value = undefined
     pin = false
+    keptToken++
 
     if (!IN_BROWSER) return
 

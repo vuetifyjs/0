@@ -144,7 +144,7 @@
   const virtual = createVirtual<T>(_items, {
     itemHeight,
     height: _height,
-    overscan,
+    overscan: toRef(() => overscan),
     direction,
     anchor,
     anchorSmooth,
