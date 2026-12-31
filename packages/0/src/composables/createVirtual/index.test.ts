@@ -387,6 +387,40 @@ describe('createVirtual', () => {
     expect(virtualDefault.items.value.length).toBe(virtualExplicit.items.value.length)
   })
 
+  it('should read overscan again when a getter changes', async () => {
+    const native = globalThis.requestAnimationFrame
+    globalThis.requestAnimationFrame = callback => {
+      queueMicrotask(() => callback(0))
+      return 1
+    }
+
+    try {
+      const items = shallowRef(Array.from({ length: 100 }, (_, i) => i))
+      const extra = shallowRef(0)
+      const virtual = createVirtual(items, { itemHeight: 50, height: 500, overscan: extra })
+
+      virtual.element.value = mockContainer
+      await nextTick()
+      await nextTick()
+
+      // Mid-list, so both sides of the margin are in range.
+      mockContainer.scrollTop = 2000
+      virtual.scroll()
+      await nextTick()
+      await nextTick()
+
+      const initial = virtual.items.value.length
+      extra.value = 20
+      virtual.scroll()
+      await nextTick()
+      await nextTick()
+
+      expect(virtual.items.value.length).toBeGreaterThan(initial + 30)
+    } finally {
+      globalThis.requestAnimationFrame = native
+    }
+  })
+
   describe('reverse direction', () => {
     it('should scroll to bottom initially with reverse direction', async () => {
       const items = shallowRef(Array.from({ length: 100 }, (_, i) => i))
@@ -488,6 +522,134 @@ describe('createVirtual', () => {
       await nextTick()
 
       expect(anchorFn).toHaveBeenCalled()
+    })
+
+    it('should keep the visible row when prepending with an item key', async () => {
+      const items = shallowRef(Array.from({ length: 30 }, (_, id) => ({ id })))
+      const virtual = createVirtual(items, {
+        itemHeight: 50,
+        height: 200,
+        overscan: 0,
+        itemKey: item => item.id,
+      })
+
+      virtual.element.value = mockContainer
+      await nextTick()
+
+      mockContainer.scrollTop = 400
+      virtual.scroll()
+      await nextTick()
+
+      items.value = [
+        ...Array.from({ length: 4 }, (_, id) => ({ id: id + 100 })),
+        ...items.value,
+      ]
+
+      await nextTick()
+
+      expect(mockContainer.scrollTop).toBe(600)
+    })
+
+    it('should keep the visible row when the same array is prepended', async () => {
+      const items = shallowRef(Array.from({ length: 30 }, (_, id) => ({ id })))
+      const virtual = createVirtual(items, {
+        itemHeight: 50,
+        height: 200,
+        overscan: 0,
+        itemKey: item => item.id,
+      })
+
+      virtual.element.value = mockContainer
+      await nextTick()
+
+      mockContainer.scrollTop = 400
+      virtual.scroll()
+      await nextTick()
+
+      items.value.unshift(...Array.from({ length: 4 }, (_, id) => ({ id: id + 100 })))
+      items.value = items.value.slice()
+      await nextTick()
+
+      expect(mockContainer.scrollTop).toBe(600)
+    })
+
+    it('should keep the scrolled row when scrollTo runs before a prepend', async () => {
+      const items = shallowRef(Array.from({ length: 30 }, (_, id) => ({ id })))
+      const virtual = createVirtual(items, {
+        itemHeight: 50,
+        height: 200,
+        overscan: 0,
+        itemKey: item => item.id,
+      })
+
+      virtual.element.value = mockContainer
+      await nextTick()
+
+      virtual.scrollTo(10)
+      items.value = [
+        ...Array.from({ length: 4 }, (_, id) => ({ id: id + 100 })),
+        ...items.value,
+      ]
+      await nextTick()
+
+      expect(mockContainer.scrollTop).toBe(700)
+    })
+
+    it('should keep a scrollTo that runs after a prepend in the same turn', async () => {
+      const items = shallowRef(Array.from({ length: 30 }, (_, id) => ({ id })))
+      const virtual = createVirtual(items, {
+        itemHeight: 50,
+        height: 200,
+        overscan: 0,
+        itemKey: item => item.id,
+      })
+
+      virtual.element.value = mockContainer
+      await nextTick()
+
+      items.value = [
+        ...Array.from({ length: 4 }, (_, id) => ({ id: id + 100 })),
+        ...items.value,
+      ]
+      virtual.scrollTo(10)
+      await nextTick()
+
+      expect(mockContainer.scrollTop).toBe(500)
+    })
+
+    it('should stay at the top when prepending with an item key', async () => {
+      const items = shallowRef(Array.from({ length: 30 }, (_, id) => ({ id })))
+      const virtual = createVirtual(items, {
+        itemHeight: 50,
+        height: 200,
+        itemKey: item => item.id,
+      })
+
+      virtual.element.value = mockContainer
+      await nextTick()
+
+      mockContainer.scrollTop = 0
+      items.value = [{ id: 100 }, ...items.value]
+      await nextTick()
+
+      expect(mockContainer.scrollTop).toBe(0)
+    })
+
+    it('should leave the scroll position alone when prepending without an item key', async () => {
+      const items = shallowRef(Array.from({ length: 30 }, (_, id) => id))
+      const virtual = createVirtual(items, { itemHeight: 50, height: 200 })
+
+      virtual.element.value = mockContainer
+      await nextTick()
+
+      mockContainer.scrollTop = 400
+      virtual.scroll()
+      await nextTick()
+
+      items.value = [...Array.from({ length: 4 }, (_, id) => id + 100), ...items.value]
+      await nextTick()
+
+      expect(mockContainer.scrollTop).toBe(400)
     })
   })
 

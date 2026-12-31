@@ -110,10 +110,11 @@ flowchart LR
 | Option | Type | Default | Notes |
 | - | - | - | - |
 | `marker` | `MaybeRefOrGetter<HTMLElement \| null>` | — | Element at the top of the list. Its offset is removed from the scroll position, so a header or padding above the list does not shift the window. |
-| `itemKey` | `(item, index) => string \| number` | — | Keeps a measured height on that item when the array is prepended, filtered, or reordered. Without it, heights stay on the index. |
+| `overscan` | `MaybeRefOrGetter<number>` | `5` | Extra rows on each side of the viewport. A ref is read on the next scroll. |
+| `itemKey` | `(item, index) => string \| number` | — | Keeps a measured height on that item when the array is prepended, filtered, or reordered. With the default anchor, it also keeps those visible rows in place. Without it, heights stay on the index and the scroll position is left alone. |
 | `ownElement` | `boolean` | `true` | Set to `false` when a parent owns the scroll element. The engine then skips its momentum and overscroll styles. |
 
-`scrollTo` places the visible window before it writes the scroll position, and retries if the browser clamps that write. A `scrollTo` made before `element` is assigned runs once the element is set. Each visible item includes `key`, which is the `itemKey` result, or the index when no key function was passed.
+`scrollTo` places the visible window before it writes the scroll position, and retries if the browser clamps that write. A `scrollTo` made before `element` is assigned runs once the element is set. One made in the same turn, after the items change, keeps the position it wrote. Each visible item includes `key`, which is the `itemKey` result, or the index when no key function was passed.
 
 ## Reactivity
 
