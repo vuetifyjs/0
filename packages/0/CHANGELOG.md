@@ -1,5 +1,13 @@
 # @vuetify/v0
 
+## 1.5.2
+
+### Patch Changes
+
+- [#1190](https://github.com/vuetifyjs/0/pull/1190) [`a89e096`](https://github.com/vuetifyjs/0/commit/a89e09674c3fe15349452b55d2dcdf67cca86dd8) Thanks [@johnleider](https://github.com/johnleider)! - fix(Combobox): server rendering no longer throws `HTMLElement is not defined`
+
+- [#1191](https://github.com/vuetifyjs/0/pull/1191) [`6bb85c5`](https://github.com/vuetifyjs/0/commit/6bb85c51feb5e34aee87772051b0ca48502b3a87) Thanks [@johnleider](https://github.com/johnleider)! - fix(Select): documented examples name the combobox, and existing markup is unchanged
+
 ## 1.5.1
 
 ### Patch Changes
