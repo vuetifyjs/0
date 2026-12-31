@@ -81,10 +81,10 @@
   },
   "Combobox": {
     "coverage": {
-      "statements": 8.3,
-      "functions": 0,
-      "branches": 0,
-      "overall": 4.2
+      "statements": 93.8,
+      "functions": 88.9,
+      "branches": 100,
+      "overall": 93.6
     }
   },
   "DataGrid": {
@@ -185,10 +185,10 @@
   },
   "Menu": {
     "coverage": {
-      "statements": 25,
-      "functions": null,
-      "branches": 0,
-      "overall": 15
+      "statements": 83.1,
+      "functions": 90.5,
+      "branches": 84.2,
+      "overall": 85.5
     }
   },
   "NumberField": {
@@ -257,10 +257,10 @@
   },
   "Radio": {
     "coverage": {
-      "statements": 7.1,
-      "functions": 0,
-      "branches": 0,
-      "overall": 3.6
+      "statements": 76.5,
+      "functions": 71.4,
+      "branches": 80,
+      "overall": 75.7
     }
   },
   "Rating": {
@@ -401,10 +401,10 @@
   },
   "Treeview": {
     "coverage": {
-      "statements": 8.3,
-      "functions": 0,
+      "statements": 100,
+      "functions": 100,
       "branches": 0,
-      "overall": 4.2
+      "overall": 80
     }
   },
   "Virtualizer": {
@@ -2691,10 +2691,10 @@
   },
   "createFocusTraversal": {
     "coverage": {
-      "statements": 97.4,
+      "statements": 97.5,
       "functions": 100,
       "branches": 100,
-      "overall": 98.7
+      "overall": 98.8
     }
   },
   "createForm": {
@@ -3999,10 +3999,10 @@
   },
   "createNested": {
     "coverage": {
-      "statements": 97,
+      "statements": 97.3,
       "functions": 94.4,
       "branches": 99.3,
-      "overall": 96.7
+      "overall": 96.8
     },
     "benchmarks": {
       "_groups": {
@@ -10217,10 +10217,10 @@
   },
   "useLocale": {
     "coverage": {
-      "statements": 96.4,
-      "functions": 93.3,
+      "statements": 92,
+      "functions": 83.3,
       "branches": 100,
-      "overall": 96.2
+      "overall": 91
     }
   },
   "useLogger": {
@@ -10265,10 +10265,10 @@
   },
   "usePopover": {
     "coverage": {
-      "statements": 91.4,
+      "statements": 93.5,
       "functions": 96.7,
       "branches": 95.5,
-      "overall": 93.8
+      "overall": 94.9
     }
   },
   "usePresence": {
