@@ -240,7 +240,7 @@ Public composables and utilities. `(mature)`, `(stable)`, and `(draft)` are mark
 
 **Plugins:**
 
-- `useBreakpoints` — Reactive viewport detection for building responsive layouts with named breakpoints. (stable)
+- `useBreakpoints` — Reactive viewport detection for building responsive layouts with named breakpoints. (mature)
 - `useDate` — Date manipulation with a plain JavaScript Date default. Pass V0DateAdapter for Temporal. Locale-aware formatting through an adapter.
 - `useFeatures` — Manage feature flags and variations across your application.
 - `useHydration` — Control SSR hydration timing to prevent mismatches and optimize client-side rendering.
@@ -266,14 +266,14 @@ Public composables and utilities. `(mature)`, `(stable)`, and `(draft)` are mark
 - `useFocusTrap` — Confines Tab and Shift+Tab to a root element, focuses into it on activate, and restores the previously focused element on deactivate.
 - `useHotkey` — A composable for handling hotkey combinations and sequences with platform-aware modifiers and automatic cleanup.
 - `useImage` — Tracks image loading state as a reactive state machine with idle, loading, loaded, and error states.
-- `useIntersectionObserver` — A composable for detecting when elements enter or leave the viewport using the Intersection Observer API with automatic cleanup. (stable)
+- `useIntersectionObserver` — A composable for detecting when elements enter or leave the viewport using the Intersection Observer API with automatic cleanup. (mature)
 - `useLazy` — A composable for deferring content rendering until first activation, with optional reset on deactivation.
 - `useMediaQuery` — A composable for reactive CSS media query matching with automatic cleanup.
 - `useMutationObserver` — A composable for detecting DOM changes using the Mutation Observer API with automatic cleanup. (stable)
 - `usePopover` — Native popover API with a pluggable positioning adapter. Defaults to CSS-anchor positioning; swap in FloatingUIPopoverAdapter (or any PopoverAdapter) per instance or app-wide via createPopoverPlugin.
 - `usePresence` — Animation-agnostic mount lifecycle management.
 - `useRaf` — Throttles callbacks to the next animation frame with cancel-then-request deduplication. Cleans up automatically on scope disposal.
-- `useResizeObserver` — A composable for detecting element size changes using the Resize Observer API with automatic cleanup. (stable)
+- `useResizeObserver` — A composable for detecting element size changes using the Resize Observer API with automatic cleanup. (mature)
 - `useRovingFocus` — Keyboard navigation for composite widgets where arrow keys move focus between items, skipping disabled ones.
 - `useTimer` — A reactive timer composable with pause/resume support and remaining time tracking.
 - `useToggleScope` — A composable for conditionally managing Vue effect scopes based on reactive boolean conditions with automatic cleanup.

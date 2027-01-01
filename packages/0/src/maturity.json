@@ -206,7 +206,7 @@
       "description": "Computes how many items fit in a container based on available width, for responsive truncation in pagination, breadcrumbs, and similar UIs."
     },
     "useBreakpoints": {
-      "level": "stable",
+      "level": "mature",
       "since": "0.1.0",
       "category": "plugins",
       "description": "Reactive viewport detection for building responsive layouts with named breakpoints."
@@ -320,7 +320,7 @@
       "description": "Tracks image loading state as a reactive state machine with idle, loading, loaded, and error states."
     },
     "useIntersectionObserver": {
-      "level": "stable",
+      "level": "mature",
       "since": "0.1.0",
       "category": "system",
       "description": "A composable for detecting when elements enter or leave the viewport using the Intersection Observer API with automatic cleanup."
@@ -344,7 +344,7 @@
       "description": "A composable for detecting DOM changes using the Mutation Observer API with automatic cleanup."
     },
     "useResizeObserver": {
-      "level": "stable",
+      "level": "mature",
       "since": "0.1.0",
       "category": "system",
       "description": "A composable for detecting element size changes using the Resize Observer API with automatic cleanup."
