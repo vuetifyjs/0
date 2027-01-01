@@ -1,5 +1,17 @@
 # @vuetify/v0
 
+## 1.5.1
+
+### Patch Changes
+
+- [#1188](https://github.com/vuetifyjs/0/pull/1188) [`fd505cb`](https://github.com/vuetifyjs/0/commit/fd505cb46531b9249d167b1e349edd6eaf2215ed) Thanks [@johnleider](https://github.com/johnleider)! - fix(useBreakpoints): initialize display breakpoints on browsers without Array.prototype.toSorted
+
+- [#1181](https://github.com/vuetifyjs/0/pull/1181) [`82dad35`](https://github.com/vuetifyjs/0/commit/82dad3575dc3e53694723ccd83e00d418344040e) Thanks [@J-Sek](https://github.com/J-Sek)! - fix(CarouselIndicator, Menu, Radio, Tabs, Treeview, useRovingFocus, useVirtualFocus): leave navigation keys with Alt, Ctrl or Meta to the browser
+
+  Alt+Left moved the focus, switched the tab, radio or slide, collapsed a tree item or closed a submenu, and blocked going back in history. Ctrl+Home and Ctrl+End still jump to the first and last item in grid mode.
+
+- [#1182](https://github.com/vuetifyjs/0/pull/1182) [`869d411`](https://github.com/vuetifyjs/0/commit/869d411adfe92ec45fc4d2610ad02017bec0ebe7) Thanks [@johnleider](https://github.com/johnleider)! - fix(useLocale): controls keep their default labels without shipping the translation catalog
+
 ## 1.5.0
 
 ### Minor Changes

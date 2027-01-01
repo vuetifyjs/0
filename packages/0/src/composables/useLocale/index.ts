@@ -33,6 +33,8 @@ import { createTokens, flatten } from '#v0/composables/createTokens'
 // Adapters
 import { V0LocaleAdapter } from '#v0/composables/useLocale/adapters/v0'
 
+import { createLocaleFallback } from './consumer'
+
 // Utilities
 import { isNumber, isString } from '#v0/utilities'
 
@@ -203,16 +205,7 @@ export function createLocale (_options: LocaleOptions = {}): LocaleContext {
   } as LocaleContext
 }
 
-export function createLocaleFallback (): LocaleContext {
-  return {
-    size: 0,
-    t: (key: string) => key,
-    ti: () => undefined,
-    n: String,
-  } as unknown as LocaleContext
-}
-
-export const [createLocaleContext, createLocalePlugin, useLocale] =
+export const [createLocaleContext, createLocalePlugin] =
   /* @__PURE__ */ createPluginContext<LocalePluginOptions, LocaleContext>(
     'v0:locale',
     options => createLocale(options),
@@ -227,3 +220,5 @@ export const [createLocaleContext, createLocalePlugin, useLocale] =
       },
     },
   )
+
+export { createLocaleFallback, useLocale } from './consumer'

@@ -48,6 +48,20 @@ describe('createFocusTraversal', () => {
     document.body.replaceChildren()
   })
 
+  it.each(['altKey', 'ctrlKey', 'metaKey'])('should leave keys with %s to the browser', modifier => {
+    const activate = vi.fn()
+    const traversal = createFocusTraversal(items('a', 'b', 'c'), activate, { orientation: 'both' })
+    traversal.activeId.value = 'b'
+
+    for (const key of ['ArrowLeft', 'ArrowDown', 'Home', 'End']) {
+      const event = createKeyboardEvent(key, { [modifier]: true, cancelable: true })
+      traversal.onKeydown(event)
+      expect(event.defaultPrevented).toBe(false)
+    }
+
+    expect(activate).not.toHaveBeenCalled()
+  })
+
   describe('step', () => {
     it('should step forward by 1', () => {
       const activate = vi.fn()
@@ -893,6 +907,28 @@ describe('createFocusTraversal', () => {
 
         expect(traversal.activeId.value).toBe('f')
       })
+    })
+
+    it.each([
+      ['Alt', { altKey: true }, ['ArrowLeft', 'ArrowDown', 'Home', 'End']],
+      ['Meta', { metaKey: true }, ['ArrowLeft', 'ArrowDown', 'Home', 'End']],
+      ['Ctrl', { ctrlKey: true }, ['ArrowLeft', 'ArrowDown']],
+    ])('should leave keys with %s to the browser', (_, modifier, keys) => {
+      const activate = vi.fn()
+      const traversal = createFocusTraversal(
+        items('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'),
+        activate,
+        { columns: 3 },
+      )
+      traversal.activeId.value = 'e'
+
+      for (const key of keys) {
+        const event = createKeyboardEvent(key, { ...modifier, cancelable: true })
+        traversal.onKeydown(event)
+        expect(event.defaultPrevented).toBe(false)
+      }
+
+      expect(activate).not.toHaveBeenCalled()
     })
 
     // eslint-disable-next-line vitest/prefer-lowercase-title

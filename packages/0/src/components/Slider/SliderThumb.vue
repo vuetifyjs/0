@@ -17,7 +17,7 @@
   import { useSliderRoot } from './SliderRoot.vue'
 
   // Composables
-  import { useLocale } from '#v0/composables/useLocale'
+  import { useLocale } from '#v0/composables/useLocale/consumer'
 
   // Utilities
   import { isUndefined } from '#v0/utilities'

@@ -663,5 +663,22 @@ describe('written conventions', () => {
       { status: 'M', filename: 'packages/0/src/components/Atom/Atom.vue' },
       { status: 'A', filename: '.changeset/README.md' },
     ])).toContain('changeset')
+
+    expect(missingChangeset([
+      { status: 'M', filename: 'packages/md1/src/components/Md1Snackbar/Md1Snackbar.browser.test.ts' },
+    ])).toBe('')
+
+    expect(missingChangeset([
+      { status: 'M', filename: 'packages/0/src/composables/useDate/index.ssr.test.ts' },
+    ])).toBe('')
+
+    expect(missingChangeset([
+      { status: 'M', filename: 'packages/0/src/composables/createRegistry/index.bench.ts' },
+    ])).toBe('')
+
+    expect(missingChangeset([
+      { status: 'M', filename: 'packages/0/src/components/Atom/Atom.vue' },
+      { status: 'M', filename: 'packages/0/src/components/Atom/index.browser.test.ts' },
+    ])).toContain('changeset')
   })
 })

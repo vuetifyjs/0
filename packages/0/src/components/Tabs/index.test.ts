@@ -142,4 +142,72 @@ describe('tabs', () => {
       expect(focusSecond).not.toHaveBeenCalled()
     })
   })
+
+  describe('modifier keys', () => {
+    function event (name: string, modifiers: Pick<KeyboardEventInit, 'altKey' | 'ctrlKey' | 'metaKey'> = {}) {
+      return new KeyboardEvent('keydown', { key: name, cancelable: true, ...modifiers })
+    }
+
+    function mountPair () {
+      const selected = ref('tab-1')
+      const captured: Record<string, { attrs: { onKeydown: (e: KeyboardEvent) => void } }> = {}
+
+      mount(Tabs.Root, {
+        props: {
+          'modelValue': selected.value,
+          'onUpdate:modelValue': (v: unknown) => {
+            selected.value = v as string
+          },
+        },
+        slots: {
+          default: () => [
+            h(Tabs.Item as never, { value: 'tab-1' }, {
+              default: (props: { attrs: { onKeydown: (e: KeyboardEvent) => void } }) => {
+                captured.tab1 = props
+                return h('button', props.attrs, 'Tab 1')
+              },
+            }),
+            h(Tabs.Item as never, { value: 'tab-2' }, {
+              default: (props: { attrs: { onKeydown: (e: KeyboardEvent) => void } }) => {
+                captured.tab2 = props
+                return h('button', props.attrs, 'Tab 2')
+              },
+            }),
+          ],
+        },
+      })
+
+      return { selected, captured }
+    }
+
+    it.each([
+      ['Alt', { altKey: true }],
+      ['Ctrl', { ctrlKey: true }],
+      ['Meta', { metaKey: true }],
+    ] as const)('should leave navigation keys with %s to the browser', async (_name, modifiers) => {
+      const { selected, captured } = mountPair()
+      await nextTick()
+
+      for (const key of ['ArrowRight', 'ArrowLeft', 'Home', 'End']) {
+        const pressed = event(key, modifiers)
+        captured.tab1!.attrs.onKeydown(pressed)
+        expect(pressed.defaultPrevented).toBe(false)
+      }
+
+      await nextTick()
+      expect(selected.value).toBe('tab-1')
+    })
+
+    it('should ignore a key that is not navigation', async () => {
+      const { selected, captured } = mountPair()
+      await nextTick()
+
+      const pressed = event('a')
+      captured.tab1!.attrs.onKeydown(pressed)
+      await nextTick()
+
+      expect(pressed.defaultPrevented).toBe(false)
+      expect(selected.value).toBe('tab-1')
+    })
+  })
 })

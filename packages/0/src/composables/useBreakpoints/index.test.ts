@@ -136,6 +136,24 @@ describe('createBreakpoints', () => {
         expect(context.breakpoints).toBeDefined()
       })
 
+      it('should resolve sorted breakpoints when Array.prototype.toSorted is missing', () => {
+        const supplied = { xs: 900, sm: 0 }
+        const descriptor = Object.getOwnPropertyDescriptor(Array.prototype, 'toSorted')
+
+        try {
+          delete (Array.prototype as { toSorted?: unknown }).toSorted
+
+          const context = createBreakpoints({ ssr: { clientWidth: 1000 }, breakpoints: supplied })
+
+          expect(context.name.value).toBe('xs')
+          expect(supplied).toEqual({ xs: 900, sm: 0 })
+        } finally {
+          if (descriptor) {
+            Object.defineProperty(Array.prototype, 'toSorted', descriptor)
+          }
+        }
+      })
+
       it('should handle numeric mobile breakpoint', () => {
         const customOptions = {
           namespace: 'v0:breakpoints',
