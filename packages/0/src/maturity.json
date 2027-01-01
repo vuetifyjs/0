@@ -410,7 +410,7 @@
       "description": "Animation-agnostic mount lifecycle management."
     },
     "useRovingFocus": {
-      "level": "stable",
+      "level": "preview",
       "since": "0.1.8",
       "category": "system",
       "description": "Keyboard navigation for composite widgets where arrow keys move focus between items, skipping disabled ones."

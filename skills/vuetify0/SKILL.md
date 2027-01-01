@@ -274,7 +274,7 @@ Public composables and utilities. `(mature)`, `(stable)`, and `(draft)` are mark
 - `usePresence` — Animation-agnostic mount lifecycle management.
 - `useRaf` — Throttles callbacks to the next animation frame with cancel-then-request deduplication. Cleans up automatically on scope disposal.
 - `useResizeObserver` — A composable for detecting element size changes using the Resize Observer API with automatic cleanup. (stable)
-- `useRovingFocus` — Keyboard navigation for composite widgets where arrow keys move focus between items, skipping disabled ones. (stable)
+- `useRovingFocus` — Keyboard navigation for composite widgets where arrow keys move focus between items, skipping disabled ones.
 - `useTimer` — A reactive timer composable with pause/resume support and remaining time tracking. (stable)
 - `useToggleScope` — A composable for conditionally managing Vue effect scopes based on reactive boolean conditions with automatic cleanup.
 - `useTypeahead` — Prefix-matches typed characters against a list, accumulates them for one second, and cycles on a repeated letter.
