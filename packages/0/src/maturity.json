@@ -410,7 +410,7 @@
       "description": "Animation-agnostic mount lifecycle management."
     },
     "useRovingFocus": {
-      "level": "preview",
+      "level": "stable",
       "since": "0.1.8",
       "category": "system",
       "description": "Keyboard navigation for composite widgets where arrow keys move focus between items, skipping disabled ones."
@@ -434,7 +434,7 @@
       "description": "Respect or override the user's `prefers-reduced-motion` setting, with a reactive flag and a body data attribute for CSS-only consumers."
     },
     "useRtl": {
-      "level": "preview",
+      "level": "stable",
       "since": "0.1.7",
       "category": "plugins",
       "description": "Right-to-left text direction management with reactive state and subtree overrides."
@@ -446,7 +446,7 @@
       "description": "Validation rule management with Standard Schema support and custom aliases."
     },
     "useTimer": {
-      "level": "preview",
+      "level": "stable",
       "since": "0.1.9",
       "category": "system",
       "description": "A reactive timer composable with pause/resume support and remaining time tracking."
@@ -790,7 +790,7 @@
       "category": "utilities"
     },
     "findMatchRanges": {
-      "level": "preview",
+      "level": "stable",
       "since": "1.2.0",
       "category": "utilities",
       "description": "Finds match ranges of a query in a string, optionally folding accents on either side."
@@ -872,7 +872,7 @@
       "category": "utilities"
     },
     "isThenable": {
-      "level": "preview",
+      "level": "stable",
       "since": "1.0.0-alpha.4",
       "category": "utilities"
     },
