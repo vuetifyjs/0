@@ -249,7 +249,7 @@ Public composables and utilities. `(mature)`, `(stable)`, and `(draft)` are mark
 - `useNotifications` — Notification lifecycle management with severity levels, state mutations, toast queuing, and auto-dismiss.
 - `usePermissions` — Role-based access control with actions, subjects, and context-aware conditions.
 - `useReducedMotion` — Respect or override the user's `prefers-reduced-motion` setting, with a reactive flag and a body data attribute for CSS-only consumers.
-- `useRtl` — Right-to-left text direction management with reactive state and subtree overrides.
+- `useRtl` — Right-to-left text direction management with reactive state and subtree overrides. (stable)
 - `useRules` — Validation rule management with Standard Schema support and custom aliases.
 - `useStack` — Overlay z-index coordinator with automatic stacking order and parent-child nesting support.
 - `useStorage` — Reactive storage with automatic serialization, caching, and SSR-safe operations. (stable)
@@ -275,7 +275,7 @@ Public composables and utilities. `(mature)`, `(stable)`, and `(draft)` are mark
 - `useRaf` — Throttles callbacks to the next animation frame with cancel-then-request deduplication. Cleans up automatically on scope disposal.
 - `useResizeObserver` — A composable for detecting element size changes using the Resize Observer API with automatic cleanup. (stable)
 - `useRovingFocus` — Keyboard navigation for composite widgets where arrow keys move focus between items, skipping disabled ones.
-- `useTimer` — A reactive timer composable with pause/resume support and remaining time tracking.
+- `useTimer` — A reactive timer composable with pause/resume support and remaining time tracking. (stable)
 - `useToggleScope` — A composable for conditionally managing Vue effect scopes based on reactive boolean conditions with automatic cleanup.
 - `useTypeahead` — Prefix-matches typed characters against a list, accumulates them for one second, and cycles on a repeated letter.
 - `useVirtualFocus` — A composable for keyboard navigation where DOM focus stays on a single control element while a visual highlight moves across items.
@@ -296,7 +296,7 @@ Public composables and utilities. `(mature)`, `(stable)`, and `(draft)` are mark
 
 - `apca`
 - `clamp` — Clamps a value between a minimum and maximum (stable)
-- `findMatchRanges` — Finds match ranges of a query in a string, optionally folding accents on either side.
+- `findMatchRanges` — Finds match ranges of a query in a string, optionally folding accents on either side. (stable)
 - `foreground`
 - `getActiveElement` — Walks open shadow roots to the deepest focused element. Returns null under SSR.
 - `hexToRgb`
@@ -312,7 +312,7 @@ Public composables and utilities. `(mature)`, `(stable)`, and `(draft)` are mark
 - `isPrimitive` — Checks if a value is a primitive (string, number, or boolean) (stable)
 - `isString` — Checks if a value is a string (mature)
 - `isSymbol` — Checks if a value is a symbol (mature)
-- `isThenable` — Checks if a value is a thenable (any object with a `.then` method).
+- `isThenable` — Checks if a value is a thenable (any object with a `.then` method). (stable)
 - `isUndefined` — Checks if a value is undefined (mature)
 - `isV0Error` — Type guard for v0-thrown errors.
 - `mergeDeep` — Deeply merges source objects into a target object, returning a new object (stable)
