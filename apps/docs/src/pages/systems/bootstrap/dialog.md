@@ -27,7 +27,7 @@ Bootstrap's `<dialog class="dialog">` with the open state, backdrop click, and E
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/dialog/"
+  href="https://getbootstrap.com/docs/6.0/components/dialog/"
   title="Dialog"
 />
 

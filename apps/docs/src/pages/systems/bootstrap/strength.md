@@ -22,7 +22,7 @@ A meter for a level you already computed. It does not read a password and it doe
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/forms/password-strength/"
+  href="https://getbootstrap.com/docs/6.0/forms/password-strength/"
   title="Password strength"
 />
 

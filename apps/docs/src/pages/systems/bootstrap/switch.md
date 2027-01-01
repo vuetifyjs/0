@@ -25,7 +25,7 @@ A switch. The class switch is the wrapper. Inside it, a checkbox carries role sw
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/forms/switch/"
+  href="https://getbootstrap.com/docs/6.0/forms/switch/"
   title="Switch"
 />
 

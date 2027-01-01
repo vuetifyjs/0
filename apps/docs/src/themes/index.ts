@@ -824,7 +824,7 @@ export const themes = {
       'github': '#24292f',
     },
   },
-  // Bootstrap 6 pin f6cc0f2. Role colors are the theme-color bases (blue,
+  // Bootstrap 6 pin 03f96cae (6.0.0-alpha.2). Role colors are the theme-color bases (blue,
   // indigo, red, cyan, green, yellow at 500). Neutrals are the gray bg and fg
   // steps. Warning and info text is gray-900, the published contrast.
   'bootstrap-dark': {

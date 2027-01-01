@@ -24,7 +24,7 @@ A breadcrumb trail. Dividers are their own items, written between the crumbs.
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/breadcrumb/"
+  href="https://getbootstrap.com/docs/6.0/components/breadcrumb/"
   title="Breadcrumb"
 />
 

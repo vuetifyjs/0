@@ -24,7 +24,7 @@ A stack of sections where one is open at a time. Each section is a native disclo
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/accordion/"
+  href="https://getbootstrap.com/docs/6.0/components/accordion/"
   title="Accordion"
 />
 

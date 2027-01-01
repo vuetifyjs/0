@@ -24,7 +24,7 @@ A small label. The default is `span.badge`. Color is a theme class.
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/badge/"
+  href="https://getbootstrap.com/docs/6.0/components/badge/"
   title="Badges"
 />
 

@@ -27,7 +27,7 @@ Bootstrap's `<dialog class="drawer">` with the open state, backdrop click, and E
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/drawer/"
+  href="https://getbootstrap.com/docs/6.0/components/drawer/"
   title="Drawer"
 />
 

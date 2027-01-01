@@ -23,7 +23,7 @@ Choice chips, or a field that turns typed text into chips. `v-model` is a list o
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/forms/chips/"
+  href="https://getbootstrap.com/docs/6.0/components/chips/"
   title="Chips"
 />
 

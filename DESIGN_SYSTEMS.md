@@ -38,7 +38,7 @@ Original **design systems** ship in this order. Compat work does not wait on it.
 | `@paper/material` (`Md*`) | design system | after Onyx | Complete pinned MD3. Vuetify consumes it (`VBtn` wraps `MdButton`). Ships after Onyx so Material is one language among several, not Paper's definition. |
 | `@paper/genesis` (`Gn*`) | kit | shipping | Docs primitives. Purpose-scoped, `--v0-*` only. |
 | `@paper/bulma` (`Bu*`) | compat | shipping | Bulma markup, v0 JS. |
-| `@paper/bootstrap` (`B*`) | compat | in progress | Bootstrap 6 markup, v0 JS. Scaffolded against a pinned `v6-dev` SHA. May ship alongside Onyx / Material. |
+| `@paper/bootstrap` (`B*`) | compat | in progress | Bootstrap 6 markup, v0 JS. Pinned to `6.0.0-alpha.2`. May ship alongside Onyx / Material. |
 | daisyUI | compat | external ([daisyfy](https://github.com/J-Sek/v0-daisyui)) | Named; not in-repo. |
 
 ## Three classes

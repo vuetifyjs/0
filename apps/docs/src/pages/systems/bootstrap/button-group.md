@@ -23,7 +23,7 @@ A row of buttons that read as one control. The slot is the buttons.
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/button-group/"
+  href="https://getbootstrap.com/docs/6.0/components/button-group/"
   title="Button group"
 />
 

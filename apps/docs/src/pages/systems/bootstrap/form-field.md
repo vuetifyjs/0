@@ -26,7 +26,7 @@ A `.form-field` around the label, the control, the help text, and the feedback. 
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/forms/floating-labels/"
+  href="https://getbootstrap.com/docs/6.0/forms/floating-labels/"
   title="Floating labels"
 />
 

@@ -24,7 +24,7 @@ A list of links. You choose which one is active. It does not switch panes.
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/nav/"
+  href="https://getbootstrap.com/docs/6.0/components/nav/"
   title="Navs"
 />
 

@@ -26,7 +26,7 @@ A `.toast` that opens with `v-model`. It hides itself after a delay, and that de
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/toasts/"
+  href="https://getbootstrap.com/docs/6.0/components/toasts/"
   title="Toasts"
 />
 

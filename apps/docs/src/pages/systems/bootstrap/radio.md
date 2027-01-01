@@ -25,7 +25,7 @@ A radio. The radio class sits on the input. Several of them share one model, and
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/forms/radio/"
+  href="https://getbootstrap.com/docs/6.0/forms/radio/"
   title="Radio"
 />
 

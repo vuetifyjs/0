@@ -25,7 +25,7 @@ A panel that opens and closes in place. The trigger is your button; this compone
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/collapse/"
+  href="https://getbootstrap.com/docs/6.0/components/collapse/"
   title="Collapse"
 />
 

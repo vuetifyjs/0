@@ -24,7 +24,7 @@ An avatar image or initials, with an optional status dot.
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/avatar/"
+  href="https://getbootstrap.com/docs/6.0/components/avatar/"
   title="Avatars"
 />
 

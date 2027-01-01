@@ -24,7 +24,7 @@ A field with an icon or a text prefix inside the control. The root is a label wi
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/forms/form-adorn/"
+  href="https://getbootstrap.com/docs/6.0/forms/form-adorn/"
   title="Form adorn"
 />
 

@@ -25,7 +25,7 @@ A `<div class="form-text">` for the hint under a control.
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/forms/form-control/"
+  href="https://getbootstrap.com/docs/6.0/forms/form-control/"
   title="Form control"
 />
 

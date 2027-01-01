@@ -23,7 +23,7 @@ A native range input. `v-model` is the number. Step snapping is the slider, not 
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/forms/range/"
+  href="https://getbootstrap.com/docs/6.0/forms/range/"
   title="Range"
 />
 

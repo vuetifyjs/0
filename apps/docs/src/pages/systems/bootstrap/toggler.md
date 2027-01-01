@@ -22,7 +22,7 @@ A click toggles a class, or some other attribute, on this element or on one you 
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/toggler/"
+  href="https://getbootstrap.com/docs/6.0/components/toggler/"
   title="Toggler"
 />
 

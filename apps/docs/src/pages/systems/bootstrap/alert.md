@@ -24,7 +24,7 @@ A status message you can dismiss. `v-model` shows it. Closing fades, then the el
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/alert/"
+  href="https://getbootstrap.com/docs/6.0/components/alert/"
   title="Alerts"
 />
 

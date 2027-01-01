@@ -24,7 +24,7 @@ One column in a row. With no width it shares the row equally. A span, a breakpoi
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/layout/columns/"
+  href="https://getbootstrap.com/docs/6.0/layout/columns/"
   title="Columns"
 />
 

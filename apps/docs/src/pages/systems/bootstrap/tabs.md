@@ -25,7 +25,7 @@ A tablist and its panes. `v-model` is the selected value. Arrow keys move betwee
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/nav/#tabs"
+  href="https://getbootstrap.com/docs/6.0/components/nav/#tabs"
   title="Tabs"
 />
 

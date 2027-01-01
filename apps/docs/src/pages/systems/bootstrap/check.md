@@ -25,7 +25,7 @@ A checkbox. The check class sits on the input. The label is the next element, no
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/forms/checkbox/"
+  href="https://getbootstrap.com/docs/6.0/forms/checkbox/"
   title="Checkbox"
 />
 

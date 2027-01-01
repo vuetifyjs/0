@@ -24,7 +24,7 @@ A bar with a brand and a nav. Below the expand breakpoint the nav lives in a dra
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/navbar/"
+  href="https://getbootstrap.com/docs/6.0/components/navbar/"
   title="Navbar"
 />
 

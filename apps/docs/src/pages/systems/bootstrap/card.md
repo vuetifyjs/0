@@ -24,7 +24,7 @@ A card. The root is a `section`. Header, body, title, subtitle, and text are par
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/card/"
+  href="https://getbootstrap.com/docs/6.0/components/card/"
   title="Cards"
 />
 

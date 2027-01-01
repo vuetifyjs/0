@@ -24,7 +24,7 @@ A scroll container and a set of links. The link for the section in view gets the
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/scrollspy/"
+  href="https://getbootstrap.com/docs/6.0/components/scrollspy/"
   title="Scrollspy"
 />
 

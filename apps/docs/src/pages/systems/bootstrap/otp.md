@@ -24,7 +24,7 @@ A row of single-character boxes for a verification code. `v-model` is the joined
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/forms/otp-input/"
+  href="https://getbootstrap.com/docs/6.0/forms/otp-input/"
   title="OTP"
 />
 

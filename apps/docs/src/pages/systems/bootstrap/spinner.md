@@ -24,7 +24,7 @@ A border or grow spinner, or the separate rotate icon, with a visually hidden lo
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/spinner/"
+  href="https://getbootstrap.com/docs/6.0/components/spinner/"
   title="Spinners"
 />
 

@@ -25,7 +25,7 @@ A placeholder span. Width is a class you pass in. Wave, pulse, and glow sit on t
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/placeholder/"
+  href="https://getbootstrap.com/docs/6.0/components/placeholder/"
   title="Placeholders"
 />
 

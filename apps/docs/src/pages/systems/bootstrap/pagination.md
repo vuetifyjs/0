@@ -25,7 +25,7 @@ A pagination list. The page model is 1-based.
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/pagination/"
+  href="https://getbootstrap.com/docs/6.0/components/pagination/"
   title="Pagination"
 />
 

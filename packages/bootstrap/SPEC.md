@@ -19,19 +19,15 @@ component Bootstrap does not document. Tier 2 is named below and stays labeled.
 
 ## Upstream pin
 
-- **Peer:** `bootstrap@>=6.0.0-0`, optional, the day that version exists on npm.
-  It is **not** in `package.json` yet. pnpm `autoInstallPeers` tries to resolve
-  every peer range, and `>=6.0.0-0` matches nothing (latest published is
-  5.3.8), which fails the workspace install. Add the peer and
-  `peerDependenciesMeta.optional` in the same commit that flips `PIN.md` to a
-  real npm version. Zero-config consumers load the CSS off a CDN. The package
-  never imports it.
-- **npm:** unreleased as of the pin date. `package.json` on `v6-dev` says
-  `6.0.0-alpha1`; that string is not a published artifact. Latest npm release
-  is still 5.3.x. Bootstrap 5 is unsupported.
-- **SHA:** `f6cc0f2cde9cbf3d73759ada24a39555d2de3a12` (`twbs/bootstrap` `v6-dev`,
-  2026-10-07). Flip the pin to the published version when one exists.
-- **Docs:** https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/
+- **Peer:** `bootstrap@>=6.0.0-0`, optional, declared in `package.json` with
+  `peerDependenciesMeta.optional`. The range matches the published 6.0.0
+  prereleases. Zero-config consumers load the CSS off a CDN. The package
+  never imports `bootstrap`.
+- **npm:** `6.0.0-alpha.2` on the `next` dist-tag, published 2026-11-23.
+  `latest` is 5.3.9. Bootstrap 5 is unsupported.
+- **SHA:** `03f96cae5c9f8c66908d684a19ac1ac6897870ab` (the `6.0.0-alpha.2`
+  release commit, 2026-11-23). `main` is past this release and is not the pin.
+- **Docs:** https://getbootstrap.com/docs/6.0/
 - No stylesheet artifact. No owned token prefix. `createBootstrapPlugin()` is
   optional. It sets `data-bs-theme` and, when a theme color is passed, the
   matching `--bs-*` variable. It does not write `--v0-*` or a package prefix.

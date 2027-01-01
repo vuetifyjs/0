@@ -25,7 +25,7 @@ A `.invalid-feedback` message, or `.valid-feedback` when `valid` is set.
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/forms/validation/"
+  href="https://getbootstrap.com/docs/6.0/forms/validation/"
   title="Validation"
 />
 

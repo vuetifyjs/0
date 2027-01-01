@@ -26,7 +26,7 @@ An `<input type="file" class="form-control">`. `v-model` is the `FileList`, or `
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/forms/form-control/"
+  href="https://getbootstrap.com/docs/6.0/forms/form-control/"
   title="Form control"
 />
 

@@ -25,7 +25,7 @@ A form control that opens a menu of options. The selected value is `v-model`. Th
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/forms/combobox/"
+  href="https://getbootstrap.com/docs/6.0/forms/combobox/"
   title="Combobox"
 />
 

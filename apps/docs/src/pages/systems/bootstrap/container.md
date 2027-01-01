@@ -24,7 +24,7 @@ The width wrapper around a row. It is a container, a fluid container, or a conta
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/layout/containers/"
+  href="https://getbootstrap.com/docs/6.0/layout/containers/"
   title="Containers"
 />
 

@@ -25,7 +25,7 @@ A nav row that measures its items and moves the ones that do not fit into a menu
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/nav-overflow/"
+  href="https://getbootstrap.com/docs/6.0/components/nav-overflow/"
   title="Nav overflow"
 />
 

@@ -25,7 +25,7 @@ A progress bar with a value, optional stripes, and an animated stripe.
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/progress/"
+  href="https://getbootstrap.com/docs/6.0/components/progress/"
   title="Progress"
 />
 

@@ -24,7 +24,7 @@ An ordered list of steps. Every step up through the current one is active. Click
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/stepper/"
+  href="https://getbootstrap.com/docs/6.0/components/stepper/"
   title="Stepper"
 />
 

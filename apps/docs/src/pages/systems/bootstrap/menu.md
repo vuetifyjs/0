@@ -27,7 +27,7 @@ A trigger button and a `.menu` of items. `v-model` toggles `.show`. Arrows move 
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/menu/"
+  href="https://getbootstrap.com/docs/6.0/components/menu/"
   title="Menu"
 />
 

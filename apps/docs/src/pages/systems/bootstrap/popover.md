@@ -26,7 +26,7 @@ A panel anchored to a button. Click toggles it, and Escape closes it.
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/popover/"
+  href="https://getbootstrap.com/docs/6.0/components/popover/"
   title="Popovers"
 />
 

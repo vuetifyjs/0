@@ -29,7 +29,7 @@ Vue components that render Bootstrap 6 markup. You load the stylesheet. This pac
 `@paper/bootstrap` renders the elements and classes from the Bootstrap 6 docs, and [Vuetify0](/) supplies the behavior. Your stylesheet does not change. There is no class prefix to learn, and no CSS in this package.
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/getting-started/install/"
+  href="https://getbootstrap.com/docs/6.0/getting-started/install/"
   title="Bootstrap 6"
 />
 
@@ -59,12 +59,12 @@ bun add @paper/bootstrap
 
 :::
 
-Bootstrap itself is an **optional** peer once 6.x is published. Until then, load the pinned stylesheet. The package never imports it.
+Bootstrap itself is an **optional** peer (`bootstrap@>=6.0.0-0`). Load the pinned stylesheet. The package never imports it.
 
 ```html
 <link
   rel="stylesheet"
-  href="https://cdn.jsdelivr.net/gh/twbs/bootstrap@f6cc0f2cde9cbf3d73759ada24a39555d2de3a12/dist/css/bootstrap.min.css"
+  href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css"
 >
 ```
 
@@ -116,11 +116,11 @@ app.use(createBootstrapPlugin())
 `{ theme: false }` installs nothing. Use that when the app already has a theme plugin and will attach `BootstrapThemeAdapter` itself.
 
 > [!NOTE]
-> Bootstrap **6** only. The 5.x line is unsupported. 6 is not on npm yet. The sandbox and the conformance fixtures are pinned to `f6cc0f2` on `v6-dev`.
+> Bootstrap **6** only. The 5.x line is unsupported. The pin is npm `6.0.0-alpha.2` (`03f96cae`, 2026-11-23). The sandbox and the conformance fixtures follow that release.
 
 ## What conformance means
 
-Every component is diffed against the markup published in the [Bootstrap 6 docs](https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/) at the pinned commit. The fixtures live beside the source in `packages/bootstrap/harness/fixtures/`, and the conformance suite asserts that the rendered DOM matches, element for element, class for class.
+The suite diffs each component against the markup in the [Bootstrap 6 docs](https://getbootstrap.com/docs/6.0/) at the pinned release. Fixtures live beside the source in `packages/bootstrap/harness/fixtures/`. The conformance suite checks that the rendered DOM matches, element for element, class for class.
 
 Where the two differ, the difference is deliberate and declared:
 

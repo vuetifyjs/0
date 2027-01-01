@@ -25,7 +25,7 @@ The dismiss icon. It is a button. You wire the click.
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/close-button/"
+  href="https://getbootstrap.com/docs/6.0/components/close-button/"
   title="Close button"
 />
 

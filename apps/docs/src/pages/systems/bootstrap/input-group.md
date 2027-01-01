@@ -25,7 +25,7 @@ An input group. The root is `div.input-group`. Text add-ons are `span.input-grou
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/forms/input-group/"
+  href="https://getbootstrap.com/docs/6.0/forms/input-group/"
   title="Input group"
 />
 

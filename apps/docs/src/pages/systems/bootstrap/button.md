@@ -24,7 +24,7 @@ A button, or a link that acts as one. The face class is the only button class on
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/button/"
+  href="https://getbootstrap.com/docs/6.0/components/button/"
   title="Buttons"
 />
 

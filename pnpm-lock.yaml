@@ -927,6 +927,9 @@ importers:
       '@vuetify/v0':
         specifier: workspace:^
         version: link:../0
+      bootstrap:
+        specifier: '>=6.0.0-0'
+        version: 6.0.0-alpha.2(@floating-ui/dom@1.8.0)(vanilla-calendar-pro@3.4.3)
     devDependencies:
       '@vitest/browser-playwright':
         specifier: 'catalog:'
@@ -4273,6 +4276,12 @@ packages:
   boolbase@1.0.0:
     resolution: {integrity: sha512-JZOSA7Mo9sNGB8+UjSgzdLtokWAky1zbztM3WRLCbZ70/3cTANmQmOdR7y2g+J0e2WXywy1yS468tY+IruqEww==}
 
+  bootstrap@6.0.0-alpha.2:
+    resolution: {integrity: sha512-AX+LxV8OVqkCOyXGnShIUYLupJ7TSjXwzPUM//xt3YaR01xQoQWXfFNfWFo3rjIuDdTqeZC3k0dXKkf/i6X03A==}
+    peerDependencies:
+      '@floating-ui/dom': ^1.8.0
+      vanilla-calendar-pro: ^3.4.0
+
   brace-expansion@1.1.16:
     resolution: {integrity: sha512-IDw48K2/2kRkg9LdJxurvq3lV3aBgq0REY89duEqFRthjlPdXHKMj7EnQOXVckxzgisinf3nHfrcE2FufFLXMw==}
 
@@ -7487,6 +7496,9 @@ packages:
   validate-npm-package-name@5.0.1:
     resolution: {integrity: sha512-OljLrQ9SQdOUqTaQxqL5dEfZWrXExyyWsozYlAWFawPVNuD83igl7uJD2RTkNMbniIYgt8l81eCJGIdQF7avLQ==}
     engines: {node: ^14.17.0 || ^16.13.0 || >=18.0.0}
+
+  vanilla-calendar-pro@3.4.3:
+    resolution: {integrity: sha512-OoaZ/gsNlX7Ldv8kDrHRgiMvepPlaC10O5IZys5UWjxYJSJ0l7ouHlxkCKwSvQFZa7iNtcWlMGRVb4hL6jveew==}
 
   varint@6.0.0:
     resolution: {integrity: sha512-cXEIW6cfr15lFv563k4GuVuW/fiwjknytD37jIOLSdSWuOI6WnO/oKwmP2FQTU2l01LP8/M5TSAJpzUaGe3uWg==}
@@ -11052,6 +11064,11 @@ snapshots:
   birpc@4.2.0: {}
 
   boolbase@1.0.0: {}
+
+  bootstrap@6.0.0-alpha.2(@floating-ui/dom@1.8.0)(vanilla-calendar-pro@3.4.3):
+    dependencies:
+      '@floating-ui/dom': 1.8.0
+      vanilla-calendar-pro: 3.4.3
 
   brace-expansion@1.1.16:
     dependencies:
@@ -14620,6 +14637,8 @@ snapshots:
   uuid@11.1.1: {}
 
   validate-npm-package-name@5.0.1: {}
+
+  vanilla-calendar-pro@3.4.3: {}
 
   varint@6.0.0: {}
 

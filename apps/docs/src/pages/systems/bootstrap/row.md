@@ -24,7 +24,7 @@ The flex row inside a container. Columns sit in the default slot. An optional co
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/layout/grid/"
+  href="https://getbootstrap.com/docs/6.0/layout/grid/"
   title="Grid"
 />
 

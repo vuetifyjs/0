@@ -24,7 +24,7 @@ A stacked slideshow. The current slide is the active item. Previous and next mov
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/carousel/"
+  href="https://getbootstrap.com/docs/6.0/components/carousel/"
   title="Carousel"
 />
 

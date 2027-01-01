@@ -26,7 +26,7 @@ A tip on a button or a link. It stays open while the pointer is on the trigger o
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/tooltip/"
+  href="https://getbootstrap.com/docs/6.0/components/tooltip/"
   title="Tooltips"
 />
 

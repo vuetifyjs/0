@@ -24,7 +24,7 @@ A list group of items, links, or buttons, with an optional single active id.
 <DocsPageFeatures :frontmatter />
 
 <DocsBootstrapReference
-  href="https://v6-dev--twbs-bootstrap.netlify.app/docs/6.0/components/list-group/"
+  href="https://getbootstrap.com/docs/6.0/components/list-group/"
   title="List group"
 />
 

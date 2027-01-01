@@ -1,5 +1,6 @@
 /**
- * Bootstrap 6 static ramps (pin f6cc0f2).
+ * Bootstrap 6 static ramps (pin 03f96cae, 6.0.0-alpha.2).
+ * `_colors.scss` seeds are unchanged from f6cc0f2, so these hexes were not re-sampled.
  *
  * Stop 500 is the oklch seed. The other stops are that pin's
  * `color-mix` tints and shades, stored as the sRGB hex Chromium paints.
